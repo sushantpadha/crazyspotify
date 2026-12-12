@@ -42,7 +42,7 @@ Phases: `backlog` → `grilled` → `specced` → `ticketed` → `building` → 
 | C Playback & library | `playback-library` | done | Hand-tested 2026-12-11. Daemon pin bump moved to E3. |
 | D UX | `ux` | done | Hand-tested 2026-12-11. D06 reviewed + fixed (session 4). |
 | F Settings menu + full-screen view | `settings` | **done** (merged to main, reviewed) | Grilled 2026-12-11. Spec `.scratch/settings/spec.md`. |
-| G Playlist editing | `playlists` | building (G01 daemon done; G02 waits on live check) | Grilled 2026-12-11. Daemon first. Spec `.scratch/playlists/spec.md`. |
+| G Playlist editing | `playlists` | **done** (merged to main, reviewed) | Grilled 2026-12-11. Daemon first. Spec `.scratch/playlists/spec.md`. |
 | E Robustness & shipping | `shipping` | E1/E2 **done** (merged, reviewed); E3 release left | Grilled 2026-12-11. E3 last. Spec `.scratch/shipping/spec.md`. |
 
 ---

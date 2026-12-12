@@ -32,12 +32,11 @@ Per-lane flow: `.scratch/ROADMAP.md` ("Per-lane flow"). Ticket worktree recipe a
   (`6a0c146`, `156ebbb`), pushed. playlists/01 (daemon) done earlier.
 - User-facing notes and veto list: `.scratch/REVIEW-FOR-USER.md`. Raise it first.
 
+- playlists/02 + review fix merged to `main` (`b6c3ac7`); live playlist check passed 2026-12-12.
+
 Next:
-1. **Live playlist check (needs the user running `make run`)**: via daemon :4040 create
-   `lazyspotify-test`, rename, remove. Must pass before playlists/02.
-2. playlists/02: worktree off `main` (has full screen + `cache.Invalidate`), branch `t/g02-editing-keys`,
-   merge into `lane/playlists`; then review.
-3. shipping/04 fork release last (daemon tag after G merges).
+1. shipping/04 fork release: tag daemon fork (`lazyspotify-queue` tip) and app; outward-facing, confirm with user first.
+2. Open UX question in REVIEW-FOR-USER (J/K across pages).
 
 ## User decisions pending
 
