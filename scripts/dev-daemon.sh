@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the patched go-librespot daemon for local development.
 #
-# Clones dubeyKartikay/go-librespot next to this repo (../go-librespot) if it is
+# Clones the daemon_repo from packaging/release-manifest.yaml next to this repo (../go-librespot) if it is
 # not there yet, checks out the commit pinned in packaging/release-manifest.yaml
 # on first clone, and builds target/crazyspotify-librespot. `make run` and
 # `make build` compile that path into the app, so no config edit is needed.
