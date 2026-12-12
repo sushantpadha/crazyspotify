@@ -8,13 +8,13 @@
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #12131a; --bg2: #181a24; --line: #2a2d3d;
   --fg: #c0caf5; --dim: #6b7089;
   --cyan: #7dcfff; --amber: #e0af68; --purple: #bb9af7; --pink: #ff3ea5;
-  --pixel: "Press Start 2P", monospace;
+  --pixel: "Pixelify Sans", monospace;
   --mono: "JetBrains Mono", ui-monospace, monospace;
 }
 * { box-sizing: border-box; }
@@ -42,7 +42,7 @@ code { color: var(--amber); }
 }
 
 nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; gap: 12px; flex-wrap: wrap; }
-nav .brand { display: flex; align-items: center; gap: 10px; font: 12px var(--pixel); color: var(--fg); border: 0; }
+nav .brand { display: flex; align-items: center; gap: 10px; font: 600 18px var(--pixel); color: var(--fg); border: 0; }
 nav .brand img { width: 28px; image-rendering: pixelated; }
 nav .links { display: flex; gap: 18px; font-size: 13px; flex-wrap: wrap; }
 nav .links a { border: 0; color: var(--dim); }
@@ -55,7 +55,7 @@ nav .links a:hover { color: var(--cyan); }
 }
 .badge a { color: var(--purple); }
 h1 {
-  font: clamp(26px, 6vw, 52px)/1.2 var(--pixel); margin: 0 0 18px;
+  font: 700 clamp(40px, 9vw, 84px)/1.1 var(--pixel); letter-spacing: .02em; margin: 0 0 18px;
   background: linear-gradient(90deg, var(--pink), var(--purple) 55%, var(--cyan));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
@@ -68,7 +68,7 @@ h1 {
 .install pre { flex: 1; margin: 0; padding: 14px 16px; overflow-x: auto; font-size: 13px; }
 .install pre::before { content: "$ "; color: var(--pink); }
 .copy {
-  font: 10px var(--pixel); background: var(--cyan); color: var(--bg); border: 0;
+  font: 600 14px var(--pixel); letter-spacing: .05em; background: var(--cyan); color: var(--bg); border: 0;
   padding: 12px 14px; margin-right: 10px; cursor: pointer;
 }
 .copy:hover { background: var(--pink); }
@@ -83,7 +83,7 @@ h1 {
 .term .bar span { margin-left: auto; font-size: 12px; color: var(--dim); }
 
 section { padding: 72px 0 8px; }
-h2 { font: 16px/1.5 var(--pixel); color: var(--amber); margin: 0 0 8px; }
+h2 { font: 600 24px/1.4 var(--pixel); color: var(--amber); margin: 0 0 8px; }
 h2::before { content: "> "; color: var(--pink); }
 .sub { color: var(--dim); margin: 0 0 28px; }
 
@@ -95,7 +95,7 @@ h2::before { content: "> "; color: var(--pink); }
 .tour { display: grid; gap: 56px; }
 .shot { display: grid; grid-template-columns: 1fr 1.5fr; gap: 28px; align-items: center; }
 .shot:nth-child(even) .text { order: 2; }
-.shot h3 { font: 11px/1.6 var(--pixel); color: var(--purple); margin: 0 0 12px; }
+.shot h3 { font: 600 18px/1.4 var(--pixel); color: var(--purple); margin: 0 0 12px; }
 .shot p { margin: 0; color: var(--dim); }
 .shot .px { padding: 6px; }
 .pair { display: grid; gap: 10px; }
@@ -113,7 +113,7 @@ ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: g
 ol.steps li { counter-increment: s; padding: 14px 18px 14px 58px; position: relative; color: var(--dim); }
 ol.steps li::before {
   content: counter(s); position: absolute; left: 18px; top: 14px;
-  font: 12px/22px var(--pixel); color: var(--bg); background: var(--amber); width: 24px; text-align: center;
+  font: 700 15px/24px var(--pixel); color: var(--bg); background: var(--amber); width: 24px; text-align: center;
 }
 ol.steps b { color: var(--fg); font-weight: 600; }
 
@@ -145,13 +145,13 @@ footer p { margin: 0 0 8px; }
 <header class="hero">
   <div class="badge">a fork of <a href="https://github.com/dubeyKartikay/lazyspotify">lazyspotify</a> by Kartikay Dubey</div>
   <h1>crazyspotify</h1>
-  <p class="tag"><b>A terminal Spotify client for Linux.</b> Queue, synced lyrics, a visualizer, playlist editing and themes, in a TUI instead of an Electron app.<span class="cursor"></span></p>
+  <p class="tag"><b>A terminal Spotify client for Linux.</b> It has a play queue, synced lyrics, a visualizer, playlist editing and themes. It runs in a terminal and replaces the Spotify desktop app.<span class="cursor"></span></p>
 
   <div class="install px">
     <pre id="cmd">curl -fsSL https://raw.githubusercontent.com/sushantpadha/crazyspotify/main/install.sh | sh</pre>
     <button class="copy" data-copy="cmd">COPY</button>
   </div>
-  <p class="note">Ubuntu 24.04 / 26.04, amd64 · needs Spotify Premium · <a href="#install">first run</a></p>
+  <p class="note">For Ubuntu 24.04 and 26.04 on amd64. You need Spotify Premium. See <a href="#install">first run</a>.</p>
 
   <div class="term px">
     <div class="bar"><i></i><i></i><i></i><span>~ crazyspotify</span></div>
@@ -161,22 +161,21 @@ footer p { margin: 0 0 8px; }
 
 <section id="features">
   <h2>what it does</h2>
-  <p class="sub">No Spotify app needed. A background daemon streams the audio and shows up as a Spotify Connect device; the TUI controls it.</p>
+  <p class="sub">You don't need the Spotify app. A background daemon streams the audio and shows up as a Spotify Connect device, and the terminal UI controls the daemon.</p>
   <div class="grid">
-    <div class="card px"><h3>Library</h3><p>Playlists, albums, liked songs and followed artists, loaded from a disk cache and refreshed in the background.</p></div>
+    <div class="card px"><h3>Library</h3><p>Your playlists, albums, liked songs and followed artists load from a disk cache and refresh in the background.</p></div>
     <div class="card px"><h3>Search and filter</h3><p>Search all of Spotify, or filter any list as you type.</p></div>
-    <div class="card px"><h3>Queue</h3><p>Add songs, jump to one, or remove one.</p></div>
-    <div class="card px"><h3>Playlist editing</h3><p>Create, rename, reorder and delete playlists. Like songs and add them to playlists.</p></div>
-    <div class="card px"><h3>Lyrics and visualizer</h3><p>Synced lyrics from lrclib.net and a cava visualizer, both opt-in.</p></div>
-    <div class="card px"><h3>Resume and history</h3><p>Pick up your last track where you stopped. Browse recent songs and playlists.</p></div>
-    <div class="card px"><h3>Settings and themes</h3><p>Theme, cassette style and panel width, saved to your config.</p></div>
-    <div class="card px"><h3>Hooks</h3><p>Run a command on every track change and write now-playing JSON for status bars.</p></div>
+    <div class="card px"><h3>Queue</h3><p>Add songs to the queue, jump to one, or remove one.</p></div>
+    <div class="card px"><h3>Playlist editing</h3><p>Create, rename, reorder and delete playlists. Like a song or add it to a playlist.</p></div>
+    <div class="card px"><h3>Lyrics and visualizer</h3><p>Lyrics come from lrclib.net and the visualizer uses cava. Both are off until you turn them on.</p></div>
+    <div class="card px"><h3>Resume and history</h3><p>It resumes your last track where you stopped and keeps a list of recent songs and playlists.</p></div>
+    <div class="card px"><h3>Settings and themes</h3><p>Change the theme, cassette style and panel width from a menu. Changes are saved to your config.</p></div>
+    <div class="card px"><h3>Hooks</h3><p>It can run a command on every track change and writes the current track to a JSON file for status bars.</p></div>
   </div>
 </section>
 
 <section id="tour">
   <h2>the tour</h2>
-  <p class="sub">Screenshots from <code>make demo</code>, which runs against a fake library.</p>
   <div class="tour">
     <div class="shot">
       <div class="text"><h3>The cassette</h3><p>The player is a tape with the track, artist and progress on it. <kbd>z</kbd> is zen mode, which hides everything else.</p></div>
@@ -187,7 +186,7 @@ footer p { margin: 0 0 8px; }
       <div class="px"><img loading="lazy" src="assets/screens/library.png" alt="Library in the side panel"></div>
     </div>
     <div class="shot">
-      <div class="text"><h3>The queue</h3><p><kbd>a</kbd> adds a song and <kbd>Q</kbd> shows the queue. Jump to a song or remove one from there.</p></div>
+      <div class="text"><h3>The queue</h3><p><kbd>a</kbd> adds a song and <kbd>Q</kbd> shows the queue. From the queue you can jump to a song or remove one.</p></div>
       <div class="px"><img loading="lazy" src="assets/screens/queue.png" alt="Queue overlay"></div>
     </div>
     <div class="shot">
@@ -202,11 +201,11 @@ footer p { margin: 0 0 8px; }
       <div class="px"><img loading="lazy" src="assets/screens/recent.png" alt="Recent tracks"></div>
     </div>
     <div class="shot">
-      <div class="text"><h3>Synced lyrics</h3><p><kbd>y</kbd> shows lyrics under the player. They come from lrclib.net, so turning them on sends the track title, artist, album and duration there. Off by default.</p></div>
+      <div class="text"><h3>Synced lyrics</h3><p><kbd>y</kbd> shows lyrics under the player. They come from lrclib.net, so turning them on sends the track title, artist, album and duration there. They are off by default.</p></div>
       <div class="px"><img loading="lazy" src="assets/screens/lyrics.png" alt="Synced lyrics"></div>
     </div>
     <div class="shot">
-      <div class="text"><h3>Visualizer</h3><p><kbd>v</kbd> turns on a visualizer. It needs <code>cava</code>: <code>sudo apt install cava</code>.</p></div>
+      <div class="text"><h3>Visualizer</h3><p><kbd>v</kbd> turns on a visualizer. It needs <code>cava</code>, which you can install with <code>sudo apt install cava</code>.</p></div>
       <div class="px"><img loading="lazy" src="assets/screens/visualizer.png" alt="Visualizer"></div>
     </div>
     <div class="shot">
@@ -214,7 +213,7 @@ footer p { margin: 0 0 8px; }
       <div class="px"><img loading="lazy" src="assets/screens/fullscreen.png" alt="Full-screen view with a pinned playlist"></div>
     </div>
     <div class="shot">
-      <div class="text"><h3>Settings and themes</h3><p><kbd>,</kbd> opens settings. Pick a theme (default, gruvbox or mono), a minimal cassette or a panel width. Changes apply at once and are saved.</p></div>
+      <div class="text"><h3>Settings and themes</h3><p><kbd>,</kbd> opens settings. Pick a theme (default, gruvbox or mono), a minimal cassette or a panel width. Changes apply at once and are saved to your config.</p></div>
       <div class="pair">
         <div class="px"><img loading="lazy" src="assets/screens/settings.png" alt="Settings menu"></div>
         <div class="px"><img loading="lazy" src="assets/screens/theme-gruvbox.png" alt="Gruvbox theme"></div>
@@ -225,16 +224,16 @@ footer p { margin: 0 0 8px; }
 
 <section id="keys">
   <h2>keys</h2>
-  <p class="sub"><kbd>enter</kbd> opens or plays, <kbd>backspace</kbd> goes back. <kbd>?</kbd> in the app lists the rest.</p>
+  <p class="sub"><kbd>enter</kbd> opens or plays and <kbd>backspace</kbd> goes back. Press <kbd>?</kbd> in the app for the full list.</p>
   <div class="keys">
     <div class="key"><div class="caps"><kbd>space</kbd></div><span>play / pause</span></div>
     <div class="key"><div class="caps"><kbd>n</kbd><kbd>N</kbd></div><span>next / previous</span></div>
-    <div class="key"><div class="caps"><kbd>←</kbd><kbd>→</kbd></div><span>seek</span></div>
+    <div class="key"><div class="caps"><kbd>left</kbd><kbd>right</kbd></div><span>seek</span></div>
     <div class="key"><div class="caps"><kbd>j</kbd><kbd>k</kbd></div><span>volume down / up</span></div>
     <div class="key"><div class="caps"><kbd>s</kbd><kbd>r</kbd></div><span>shuffle / repeat</span></div>
-    <div class="key"><div class="caps"><kbd>P</kbd></div><span>panel: side, full, closed</span></div>
+    <div class="key"><div class="caps"><kbd>P</kbd></div><span>side panel / full screen / closed</span></div>
     <div class="key"><div class="caps"><kbd>/</kbd><kbd>f</kbd></div><span>search / filter</span></div>
-    <div class="key"><div class="caps"><kbd>a</kbd><kbd>Q</kbd></div><span>queue / show queue</span></div>
+    <div class="key"><div class="caps"><kbd>a</kbd><kbd>Q</kbd></div><span>add to queue / show queue</span></div>
     <div class="key"><div class="caps"><kbd>L</kbd><kbd>+</kbd></div><span>like / add to playlist</span></div>
     <div class="key"><div class="caps"><kbd>y</kbd><kbd>v</kbd><kbd>z</kbd></div><span>lyrics / visualizer / zen</span></div>
     <div class="key"><div class="caps"><kbd>o</kbd></div><span>output device</span></div>
@@ -244,18 +243,18 @@ footer p { margin: 0 0 8px; }
 
 <section id="install">
   <h2>install and first run</h2>
-  <p class="sub">Needs Spotify Premium. Other distros can <a href="https://github.com/sushantpadha/crazyspotify#build-from-source">build from source</a>.</p>
+  <p class="sub">You need Spotify Premium. On other distros, <a href="https://github.com/sushantpadha/crazyspotify#build-from-source">build from source</a> instead.</p>
   <ol class="steps">
-    <li class="px"><b>Install.</b> The script fetches the latest <code>.deb</code> from <a href="https://github.com/sushantpadha/crazyspotify/releases">Releases</a> and installs it with apt.</li>
-    <li class="px"><b>Register an app</b> on the <a href="https://developer.spotify.com/dashboard">Spotify Developer Dashboard</a>. Set the Redirect URI to <code>http://127.0.0.1:8287/callback</code> and tick "Web API" and "Web Playback SDK". Development mode is fine.</li>
-    <li class="px"><b>Add the Client ID.</b> Run <code>crazyspotify</code> once; it creates <code>~/.config/crazyspotify/config.yml</code>. Put your Client ID under <code>auth.client_id</code>.</li>
-    <li class="px"><b>Log in.</b> Run it again, open the login link and approve both Spotify screens.</li>
-    <li class="px"><b>Stuck?</b> <code>crazyspotify doctor</code> checks your setup and prints a fix for each failed check.</li>
+    <li class="px">Run the install command at the top of this page. The script fetches the latest <code>.deb</code> from <a href="https://github.com/sushantpadha/crazyspotify/releases">Releases</a> and installs it with apt.</li>
+    <li class="px">Register an app on the <a href="https://developer.spotify.com/dashboard">Spotify Developer Dashboard</a>. Set the Redirect URI to <code>http://127.0.0.1:8287/callback</code> and tick "Web API" and "Web Playback SDK". The app can stay in development mode.</li>
+    <li class="px">Run <code>crazyspotify</code> once. It creates <code>~/.config/crazyspotify/config.yml</code> and stops. Put your app's Client ID under <code>auth.client_id</code> in that file.</li>
+    <li class="px">Run <code>crazyspotify</code> again, open the login link and approve both Spotify screens.</li>
+    <li class="px">If something fails, <code>crazyspotify doctor</code> checks your setup and prints a fix for each failed check.</li>
   </ol>
 </section>
 
 <footer>
-  <p>crazyspotify is a fork of <a href="https://github.com/dubeyKartikay/lazyspotify">lazyspotify</a> by Kartikay Dubey, which gave it the core player, library browser and login flow. Playback runs on <a href="https://github.com/devgianlu/go-librespot">go-librespot</a> through <a href="https://github.com/sushantpadha/go-librespot">our fork</a>.</p>
+  <p>crazyspotify is a fork of <a href="https://github.com/dubeyKartikay/lazyspotify">lazyspotify</a> by Kartikay Dubey, which provides the core player, library browser and login flow. Playback runs on <a href="https://github.com/devgianlu/go-librespot">go-librespot</a> through <a href="https://github.com/sushantpadha/go-librespot">our fork</a>.</p>
   <p>Not affiliated with Spotify. MIT licensed. <a href="https://github.com/sushantpadha/crazyspotify">Source on GitHub</a>.</p>
 </footer>
 
