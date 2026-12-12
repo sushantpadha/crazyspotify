@@ -7,11 +7,11 @@ import (
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
-	"github.com/sushantpadha/lazify/core/logger"
-	"github.com/sushantpadha/lazify/core/output"
-	"github.com/sushantpadha/lazify/core/utils"
-	"github.com/sushantpadha/lazify/librespot"
-	"github.com/sushantpadha/lazify/ui/v1/overlay"
+	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/output"
+	"github.com/sushantpadha/crazyspotify/core/utils"
+	"github.com/sushantpadha/crazyspotify/librespot"
+	"github.com/sushantpadha/crazyspotify/ui/v1/overlay"
 )
 
 // C5 output device (ticket 06): o opens the output picker, saved device re-applied on ready.

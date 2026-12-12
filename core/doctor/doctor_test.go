@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/sushantpadha/lazify/core/auth"
-	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/crazyspotify/core/auth"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files")

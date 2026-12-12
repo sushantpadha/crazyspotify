@@ -7,9 +7,9 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/sushantpadha/lazify/core/textutil"
+	"github.com/sushantpadha/crazyspotify/core/textutil"
 
-	"github.com/sushantpadha/lazify/ui/v1/common"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 )
 
 func names(es []common.Entity) []string {

@@ -14,12 +14,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sushantpadha/lazify/core/logger"
-	"github.com/sushantpadha/lazify/core/state"
+	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/state"
 )
 
 // UserAgent is sent to LRCLIB, which asks clients to identify themselves.
-const UserAgent = "lazify (https://github.com/sushantpadha/lazify)"
+const UserAgent = "crazyspotify (https://github.com/sushantpadha/crazyspotify)"
 
 const (
 	defaultBaseURL = "https://lrclib.net"

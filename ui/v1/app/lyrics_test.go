@@ -9,9 +9,9 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	corelyrics "github.com/sushantpadha/lazify/core/lyrics"
-	"github.com/sushantpadha/lazify/core/utils"
-	"github.com/sushantpadha/lazify/librespot/models"
+	corelyrics "github.com/sushantpadha/crazyspotify/core/lyrics"
+	"github.com/sushantpadha/crazyspotify/core/utils"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 // lyricsInUse is set by useLyrics; otherwise the harness disables lyrics.

@@ -1,6 +1,6 @@
 # Configuration
 
-lazify reads `~/.config/lazify/config.yml`. The first run creates it with a placeholder client ID:
+crazyspotify reads `~/.config/crazyspotify/config.yml`. The first run creates it with a placeholder client ID:
 
 ```yaml
 auth:
@@ -13,17 +13,17 @@ changes right away and writes them back to `config.yml`, keeping your comments.
 Any key can be set from the environment by upper-casing it and replacing `.` and `-` with `_`,
 for example `AUTH_CLIENT_ID`, `LOG_LEVEL` or `LIBRESPOT_DAEMON_LOG_LEVEL`.
 
-If you build lazify yourself without a packaged daemon path, point `librespot.daemon.cmd` at the
+If you build crazyspotify yourself without a packaged daemon path, point `librespot.daemon.cmd` at the
 daemon binary:
 
 ```yaml
 librespot:
   daemon:
     cmd:
-      - /absolute/path/to/lazify-librespot
+      - /absolute/path/to/crazyspotify-librespot
 ```
 
-The generated daemon config lives in `~/.config/lazify/librespot/`. You don't need to edit it.
+The generated daemon config lives in `~/.config/crazyspotify/librespot/`. You don't need to edit it.
 
 ## App behaviour
 
@@ -41,15 +41,15 @@ The generated daemon config lives in `~/.config/lazify/librespot/`. You don't ne
 | `history.max_entries` | `500` | History size. |
 | `cache.enabled` | `true` | Caches library pages on disk so lists appear instantly. |
 | `cache.ttl` | `6h` | How long a cached page counts as fresh. Older pages still show at once and refresh in the background. |
-| `log_level` | `ERROR` | App log level. Logs go to `~/.config/lazify/lazify.log`. |
+| `log_level` | `ERROR` | App log level. Logs go to `~/.config/crazyspotify/crazyspotify.log`. |
 
-`lazify cache clear` (or "Clear cache" in the settings menu) deletes the cache.
+`crazyspotify cache clear` (or "Clear cache" in the settings menu) deletes the cache.
 
 ## Login and token store
 
 | Key | Required | Default | Notes |
 | --- | --- | --- | --- |
-| `log_level` | No | `ERROR` | App log level for `lazify`. |
+| `log_level` | No | `ERROR` | App log level for `crazyspotify`. |
 | `auth.client_id` | Yes | none | Your Spotify app client ID. |
 | `auth.host` | No | `127.0.0.1` | Host used for the local OAuth callback server. |
 | `auth.port` | No | `8287` | Port used for the local OAuth callback server. |
@@ -86,8 +86,8 @@ Environment variables can override config values by replacing `.` and `-` with `
 Scalar argv values (`auth.token-store.command.get`, `auth.token-store.command.set`, `librespot.daemon.cmd`) are shell-split whether they come from an environment override or a YAML string, so spaces separate arguments and quotes keep them together:
 
 ```bash
-export AUTH_TOKEN_STORE_COMMAND_GET='pass show lazify/token'
-export AUTH_TOKEN_STORE_COMMAND_SET='pass insert -m -f "lazify/token"'
+export AUTH_TOKEN_STORE_COMMAND_GET='pass show crazyspotify/token'
+export AUTH_TOKEN_STORE_COMMAND_SET='pass insert -m -f "crazyspotify/token"'
 ```
 
 Quoting follows POSIX shell rules. On Windows, prefer setting these argv values in `config.yml` instead of the environment, because backslashes act as escapes.
@@ -112,7 +112,7 @@ auth:
   token-store:
     backend: file
     file:
-      path: ~/.config/lazify/token.json
+      path: ~/.config/crazyspotify/token.json
 ```
 
 Password Store (`pass`):
@@ -123,17 +123,17 @@ auth:
   token-store:
     backend: command
     command:
-      get: [pass, show, lazify/token]
-      set: [pass, insert, -m, -f, lazify/token]
+      get: [pass, show, crazyspotify/token]
+      set: [pass, insert, -m, -f, crazyspotify/token]
       # `pass show` exits 1 when the entry is absent and 2 for GPG failures.
       not-found-exit-codes: [1]
 ```
 
-The `get` command is expected to fail when no token exists yet, so the first run still shows the login screen. The configured token key (`auth.token-store.key`) is exported to both commands as `LAZIFY_TOKEN_KEY`. Changing backends does not migrate existing tokens, so you log in once more after switching.
+The `get` command is expected to fail when no token exists yet, so the first run still shows the login screen. The configured token key (`auth.token-store.key`) is exported to both commands as `CRAZYSPOTIFY_TOKEN_KEY`. Changing backends does not migrate existing tokens, so you log in once more after switching.
 
 ## Track-change hook
 
-`hooks.on_track_change` runs a command each time the playing track changes. It is an argv list, run without a shell. `{title}`, `{artist}`, `{album}` and `{uri}` are replaced in each argument, and the same values are set as `LS_TITLE`, `LS_ARTIST`, `LS_ALBUM` and `LS_URI`. The command is killed after 2 seconds and when lazify exits.
+`hooks.on_track_change` runs a command each time the playing track changes. It is an argv list, run without a shell. `{title}`, `{artist}`, `{album}` and `{uri}` are replaced in each argument, and the same values are set as `LS_TITLE`, `LS_ARTIST`, `LS_ALBUM` and `LS_URI`. The command is killed after 2 seconds and when crazyspotify exits.
 
 Values are inserted as is, so a track called `--help` would be read as an option. Put `--` before the placeholders if the command supports it:
 
@@ -142,5 +142,5 @@ hooks:
   on_track_change: ["notify-send", "--", "{title}", "{artist}"]
 ```
 
-lazify also writes `$XDG_RUNTIME_DIR/lazify/now-playing.json` (title, artist, album, uri, duration_ms, playing) when the track or play state changes.
+crazyspotify also writes `$XDG_RUNTIME_DIR/crazyspotify/now-playing.json` (title, artist, album, uri, duration_ms, playing) when the track or play state changes.
 

@@ -10,9 +10,9 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/sushantpadha/lazify/internal/testkit/fakedaemon"
-	"github.com/sushantpadha/lazify/librespot"
-	"github.com/sushantpadha/lazify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/internal/testkit/fakedaemon"
+	"github.com/sushantpadha/crazyspotify/librespot"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 func newTestPlayer(t *testing.T, handler http.Handler) (*Player, func()) {

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/sushantpadha/lazify/core/cache"
+	"github.com/sushantpadha/crazyspotify/core/cache"
 )
 
 func cacheHandler(args []string) {

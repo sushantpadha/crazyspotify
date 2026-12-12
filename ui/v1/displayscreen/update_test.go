@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	ansi "github.com/charmbracelet/x/ansi"
-	"github.com/sushantpadha/lazify/ui/v1/common"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 )
 
 func TestScrollTextDoesNotGoBlankAcrossTicks(t *testing.T) {

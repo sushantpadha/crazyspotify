@@ -5,11 +5,11 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/sushantpadha/lazify/core/cache"
-	corelyrics "github.com/sushantpadha/lazify/core/lyrics"
-	coreplayer "github.com/sushantpadha/lazify/core/player"
-	"github.com/sushantpadha/lazify/core/ticker"
-	"github.com/sushantpadha/lazify/spotify"
+	"github.com/sushantpadha/crazyspotify/core/cache"
+	corelyrics "github.com/sushantpadha/crazyspotify/core/lyrics"
+	coreplayer "github.com/sushantpadha/crazyspotify/core/player"
+	"github.com/sushantpadha/crazyspotify/core/ticker"
+	"github.com/sushantpadha/crazyspotify/spotify"
 )
 
 // demoModel skips Init's daemon start and login: the clients are injected.
@@ -25,7 +25,7 @@ func (d demoModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 // RunDemo runs the real UI on injected clients, with no daemon, login or network.
-// Only cmd/lazify-demo calls it. A nil lyrics keeps the configured provider.
+// Only cmd/crazyspotify-demo calls it. A nil lyrics keeps the configured provider.
 func RunDemo(p *coreplayer.Player, api *spotify.SpotifyClient, lyrics corelyrics.Provider) error {
 	if lyrics != nil {
 		newLyricsProvider = func() corelyrics.Provider { return lyrics }

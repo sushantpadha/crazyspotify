@@ -5,10 +5,10 @@ import (
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
-	"github.com/sushantpadha/lazify/ui/v1/common"
-	"github.com/sushantpadha/lazify/ui/v1/fullscreen"
-	"github.com/sushantpadha/lazify/ui/v1/mediapanel"
-	"github.com/sushantpadha/lazify/ui/v1/workspace"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
+	"github.com/sushantpadha/crazyspotify/ui/v1/fullscreen"
+	"github.com/sushantpadha/crazyspotify/ui/v1/mediapanel"
+	"github.com/sushantpadha/crazyspotify/ui/v1/workspace"
 )
 
 func (m *Model) Mode() workspace.Mode { return m.mode }

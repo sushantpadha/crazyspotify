@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sushantpadha/lazify/core/logger"
-	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 	"golang.org/x/oauth2"
 )
 
@@ -35,9 +35,9 @@ type FileTokenStore struct {
 }
 
 // NewFileTokenStore builds a plaintext token store. An empty path resolves to
-// token.json inside the lazify config directory, and relative paths
+// token.json inside the crazyspotify config directory, and relative paths
 // resolve against that directory so the file does not depend on the working
-// directory lazify was started from.
+// directory crazyspotify was started from.
 func NewFileTokenStore(path string) (*FileTokenStore, error) {
 	path = strings.TrimSpace(path)
 	resolved, err := expandHome(path)

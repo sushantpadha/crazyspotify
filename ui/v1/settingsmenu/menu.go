@@ -5,9 +5,9 @@ package settingsmenu
 import (
 	"fmt"
 
-	"github.com/sushantpadha/lazify/core/settings"
-	"github.com/sushantpadha/lazify/core/utils"
-	"github.com/sushantpadha/lazify/ui/v1/overlay"
+	"github.com/sushantpadha/crazyspotify/core/settings"
+	"github.com/sushantpadha/crazyspotify/core/utils"
+	"github.com/sushantpadha/crazyspotify/ui/v1/overlay"
 )
 
 const (

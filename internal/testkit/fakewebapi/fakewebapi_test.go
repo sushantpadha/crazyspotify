@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sushantpadha/lazify/internal/testkit/fakewebapi"
+	"github.com/sushantpadha/crazyspotify/internal/testkit/fakewebapi"
 )
 
 func TestClientPagesFixtures(t *testing.T) {

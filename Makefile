@@ -1,13 +1,13 @@
-DAEMON := $(CURDIR)/target/lazify-librespot
+DAEMON := $(CURDIR)/target/crazyspotify-librespot
 # Compile in the locally built daemon (scripts/dev-daemon.sh) when it exists.
-LDFLAGS := $(if $(wildcard $(DAEMON)),-ldflags "-X github.com/sushantpadha/lazify/buildinfo.PackagedDaemonPath=$(DAEMON)")
+LDFLAGS := $(if $(wildcard $(DAEMON)),-ldflags "-X github.com/sushantpadha/crazyspotify/buildinfo.PackagedDaemonPath=$(DAEMON)")
 
 run:
-	go run $(LDFLAGS) ./cmd/lazify/main.go
+	go run $(LDFLAGS) ./cmd/crazyspotify/main.go
 
 build:
 	mkdir -p target
-	go build $(LDFLAGS) -o target/lazify ./cmd/lazify/main.go
+	go build $(LDFLAGS) -o target/crazyspotify ./cmd/crazyspotify/main.go
 
 daemon:
 	scripts/dev-daemon.sh
@@ -16,12 +16,12 @@ daemon:
 
 # Demo UI on invented data, no account needed. See docs/vhs.
 demo:
-	go run ./cmd/lazify-demo
+	go run ./cmd/crazyspotify-demo
 
 # Regenerate docs/assets (needs vhs, ttyd, ffmpeg on PATH).
 demo-assets:
 	mkdir -p target/vhs docs/assets/screens
-	go build -o target/lazify-demo ./cmd/lazify-demo
+	go build -o target/crazyspotify-demo ./cmd/crazyspotify-demo
 	for t in hero screens themes; do PATH="$(CURDIR)/target:$$PATH" vhs docs/vhs/$$t.tape || exit 1; done
 
 .PHONY: demo demo-assets

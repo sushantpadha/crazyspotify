@@ -3,7 +3,7 @@
 #
 # Clones dubeyKartikay/go-librespot next to this repo (../go-librespot) if it is
 # not there yet, checks out the commit pinned in packaging/release-manifest.yaml
-# on first clone, and builds target/lazify-librespot. `make run` and
+# on first clone, and builds target/crazyspotify-librespot. `make run` and
 # `make build` compile that path into the app, so no config edit is needed.
 #
 # Override the checkout location with DAEMON_SRC=/path/to/go-librespot.
@@ -13,7 +13,7 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "${repo_root}/scripts/release/common.sh"
 
 src="${DAEMON_SRC:-${repo_root}/../go-librespot}"
-out="${repo_root}/target/lazify-librespot"
+out="${repo_root}/target/crazyspotify-librespot"
 
 missing=()
 for pkg in libasound2-dev libogg-dev libvorbis-dev libflac-dev libmpg123-dev pkg-config; do

@@ -15,7 +15,7 @@ tag="$(daemon_tag)"
 commit="$(daemon_commit)"
 
 if [[ -z "${version}" ]]; then
-  echo "lazify_version is required" >&2
+  echo "crazyspotify_version is required" >&2
   exit 1
 fi
 

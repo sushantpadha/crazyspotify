@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/sushantpadha/lazify/core/auth"
-	"github.com/sushantpadha/lazify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/auth"
+	"github.com/sushantpadha/crazyspotify/core/logger"
 	"github.com/zmb3/spotify/v2"
 	"golang.org/x/oauth2"
 )

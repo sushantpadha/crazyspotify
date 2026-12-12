@@ -1,4 +1,4 @@
-Require lazify-demo
+Require crazyspotify-demo
 
 Set Shell "bash"
 Set FontSize 17

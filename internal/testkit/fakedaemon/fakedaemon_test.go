@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sushantpadha/lazify/core/player"
-	"github.com/sushantpadha/lazify/internal/testkit/fakedaemon"
-	"github.com/sushantpadha/lazify/librespot"
-	"github.com/sushantpadha/lazify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/core/player"
+	"github.com/sushantpadha/crazyspotify/internal/testkit/fakedaemon"
+	"github.com/sushantpadha/crazyspotify/librespot"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 func newPlayer(t *testing.T, s *fakedaemon.Server) *player.Player {

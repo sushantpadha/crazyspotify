@@ -26,11 +26,11 @@ func TestCommandTokenStoreRoundTrip(t *testing.T) {
 	requireSh(t)
 	ctx := context.Background()
 	secretPath := filepath.Join(t.TempDir(), "secret")
-	t.Setenv("LAZIFY_TEST_SECRET_FILE", secretPath)
+	t.Setenv("CRAZYSPOTIFY_TEST_SECRET_FILE", secretPath)
 
 	store, err := NewCommandTokenStore(
-		[]string{"sh", "-c", `cat "$LAZIFY_TEST_SECRET_FILE"`},
-		[]string{"sh", "-c", `cat > "$LAZIFY_TEST_SECRET_FILE"`},
+		[]string{"sh", "-c", `cat "$CRAZYSPOTIFY_TEST_SECRET_FILE"`},
+		[]string{"sh", "-c", `cat > "$CRAZYSPOTIFY_TEST_SECRET_FILE"`},
 		nil,
 		time.Second,
 	)
@@ -92,7 +92,7 @@ func TestCommandTokenStoreTrimsTrailingNewline(t *testing.T) {
 func TestCommandTokenStorePassesTokenKey(t *testing.T) {
 	requireSh(t)
 	store, err := NewCommandTokenStore(
-		[]string{"sh", "-c", `printf '{"access_token":"%s"}' "$LAZIFY_TOKEN_KEY"`},
+		[]string{"sh", "-c", `printf '{"access_token":"%s"}' "$CRAZYSPOTIFY_TOKEN_KEY"`},
 		[]string{"sh", "-c", `cat > /dev/null`},
 		nil,
 		time.Second,
@@ -326,8 +326,8 @@ func TestCommandTokenStoreSetReportsStderr(t *testing.T) {
 
 func TestCommandTokenStoreMissingCommandIsAnError(t *testing.T) {
 	store, err := NewCommandTokenStore(
-		[]string{"lazify-no-such-secret-tool"},
-		[]string{"lazify-no-such-secret-tool"},
+		[]string{"crazyspotify-no-such-secret-tool"},
+		[]string{"crazyspotify-no-such-secret-tool"},
 		nil,
 		time.Second,
 	)

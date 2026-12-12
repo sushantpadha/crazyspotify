@@ -1,8 +1,8 @@
 package v1
 
 import (
-	"github.com/sushantpadha/lazify/core/logger"
-	"github.com/sushantpadha/lazify/ui/v1/app"
+	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/ui/v1/app"
 )
 
 func RunTui() {

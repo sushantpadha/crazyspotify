@@ -15,10 +15,10 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/sushantpadha/lazify/ui/v1/theme"
+	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 
-	"github.com/sushantpadha/lazify/core/logger"
-	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 )
 
 const (
@@ -225,7 +225,7 @@ func (m *Model) start() tea.Cmd {
 func barCount(width int) int { return min(width/2, maxBars) }
 
 func startCava(bars, fps int) (*process, error) {
-	f, err := os.CreateTemp("", "lazify-cava-*.conf")
+	f, err := os.CreateTemp("", "crazyspotify-cava-*.conf")
 	if err != nil {
 		return nil, err
 	}

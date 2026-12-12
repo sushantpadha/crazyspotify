@@ -2,7 +2,7 @@
 // view state that survives a restart: that state and the pinned playlist.
 package workspace
 
-import "github.com/sushantpadha/lazify/core/state"
+import "github.com/sushantpadha/crazyspotify/core/state"
 
 // Mode is how much of the screen the browser takes.
 type Mode int

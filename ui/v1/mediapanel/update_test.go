@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/sushantpadha/lazify/ui/v1/common"
-	"github.com/sushantpadha/lazify/ui/v1/medialist"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
+	"github.com/sushantpadha/crazyspotify/ui/v1/medialist"
 )
 
 func TestApplySearchResetsPanelsToRoot(t *testing.T) {

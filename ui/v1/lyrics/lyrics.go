@@ -9,12 +9,12 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/sushantpadha/lazify/ui/v1/theme"
+	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 
-	"github.com/sushantpadha/lazify/core/logger"
-	core "github.com/sushantpadha/lazify/core/lyrics"
-	"github.com/sushantpadha/lazify/core/textutil"
-	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/crazyspotify/core/logger"
+	core "github.com/sushantpadha/crazyspotify/core/lyrics"
+	"github.com/sushantpadha/crazyspotify/core/textutil"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 )
 
 const (

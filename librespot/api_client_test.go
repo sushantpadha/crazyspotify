@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sushantpadha/lazify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 func newTestLibrespotClient(t *testing.T, handler http.Handler) (*LibrespotApiClient, func()) {

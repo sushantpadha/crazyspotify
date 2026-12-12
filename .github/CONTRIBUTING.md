@@ -1,6 +1,6 @@
-# Contributing to lazify
+# Contributing to crazyspotify
 
-Thanks for contributing to `lazify`.
+Thanks for contributing to `crazyspotify`.
 
 ## Before You Start
 
@@ -16,13 +16,13 @@ Thanks for contributing to `lazify`.
 - Go `1.25.6` or newer.
 - A Spotify Premium account if you want to exercise playback flows manually.
 - A working system keyring, or a headless token store backend (`auth.token-store.backend`).
-- The patched `lazify-librespot` daemon for source builds.
+- The patched `crazyspotify-librespot` daemon for source builds.
 
 ### Clone and Run
 
 ```bash
-git clone https://github.com/sushantpadha/lazify.git
-cd lazify
+git clone https://github.com/sushantpadha/crazyspotify.git
+cd crazyspotify
 make run
 ```
 
@@ -32,35 +32,35 @@ make run
 make build
 ```
 
-The binary is written to `target/lazify`.
+The binary is written to `target/crazyspotify`.
 
 ### Patched Daemon for Source Builds
 
-If you are running a manually built `lazify` binary, make sure
-`librespot.daemon.cmd` points to a working `lazify-librespot` binary.
+If you are running a manually built `crazyspotify` binary, make sure
+`librespot.daemon.cmd` points to a working `crazyspotify-librespot` binary.
 
 If you already have a packaged install, you can reuse its daemon path:
 
 ```bash
-lazify version
+crazyspotify version
 ```
 
 Look for:
 
 ```text
-packaged_daemon_path=/path/to/lazify-librespot
+packaged_daemon_path=/path/to/crazyspotify-librespot
 ```
 
 Save that path and add it to your config:
 
-- macOS config directory: `~/Library/Application Support/lazify/`
-- Linux config directory: `~/.config/lazify/`
+- macOS config directory: `~/Library/Application Support/crazyspotify/`
+- Linux config directory: `~/.config/crazyspotify/`
 
 ```yaml
 librespot:
   daemon:
     cmd:
-      - "/path/to/lazify-librespot"
+      - "/path/to/crazyspotify-librespot"
 ```
 
 If you do not have a packaged daemon available, build the patched daemon from
@@ -69,25 +69,25 @@ If you do not have a packaged daemon available, build the patched daemon from
 ```bash
 git clone https://github.com/sushantpadha/go-librespot.git
 cd go-librespot
-go build -o lazify-librespot ./cmd/daemon
+go build -o crazyspotify-librespot ./cmd/daemon
 ```
 
 Then point `librespot.daemon.cmd` at the absolute path to that
-`lazify-librespot` binary.
+`crazyspotify-librespot` binary.
 
 For a full manual source-build flow:
 
 ```bash
-git clone https://github.com/sushantpadha/lazify.git
-cd lazify
+git clone https://github.com/sushantpadha/crazyspotify.git
+cd crazyspotify
 make build
 ```
 
-This produces `target/lazify`. Once `librespot.daemon.cmd` is configured,
+This produces `target/crazyspotify`. Once `librespot.daemon.cmd` is configured,
 run the compiled binary directly:
 
 ```bash
-./target/lazify
+./target/crazyspotify
 ```
 
 ## Testing
@@ -137,4 +137,4 @@ For security issues, do not open a public issue. Follow the
 
 ## Credit
 
-lazify is a fork of [`dubeyKartikay/lazyspotify`](https://github.com/dubeyKartikay/lazyspotify).
+crazyspotify is a fork of [`dubeyKartikay/lazyspotify`](https://github.com/dubeyKartikay/lazyspotify).

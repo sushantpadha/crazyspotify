@@ -1,2 +1,2 @@
-target/lazify usr/bin/
-target/lazify-librespot usr/lib/lazify/
+target/crazyspotify usr/bin/
+target/crazyspotify-librespot usr/lib/crazyspotify/

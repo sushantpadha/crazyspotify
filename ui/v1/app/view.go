@@ -5,7 +5,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/sushantpadha/lazify/ui/v1/theme"
+	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 )
 
 func (m *Model) View() tea.View {

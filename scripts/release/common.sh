@@ -34,7 +34,7 @@ require_command() {
 }
 
 release_version() {
-  manifest_value "lazify_version" | sed 's/^v//'
+  manifest_value "crazyspotify_version" | sed 's/^v//'
 }
 
 daemon_repo() {

@@ -8,10 +8,10 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/sushantpadha/lazify/core/logger"
-	"github.com/sushantpadha/lazify/ui/v1/common"
-	"github.com/sushantpadha/lazify/ui/v1/overlay"
-	"github.com/sushantpadha/lazify/ui/v1/workspace"
+	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
+	"github.com/sushantpadha/crazyspotify/ui/v1/overlay"
+	"github.com/sushantpadha/crazyspotify/ui/v1/workspace"
 )
 
 // F03 full screen: P cycles the panel, t pins a playlist, + adds to the pin.

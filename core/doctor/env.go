@@ -9,10 +9,10 @@ import (
 	"os/exec"
 	"time"
 
-	"github.com/sushantpadha/lazify/core/auth"
-	"github.com/sushantpadha/lazify/core/utils"
-	"github.com/sushantpadha/lazify/librespot"
 	"github.com/godbus/dbus/v5"
+	"github.com/sushantpadha/crazyspotify/core/auth"
+	"github.com/sushantpadha/crazyspotify/core/utils"
+	"github.com/sushantpadha/crazyspotify/librespot"
 )
 
 // Env holds the config and every external probe, so tests can fake them.

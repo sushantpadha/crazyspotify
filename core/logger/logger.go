@@ -3,15 +3,15 @@ package logger
 import (
 	"strings"
 
-	"github.com/sushantpadha/lazify/core/utils"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/pkgerrors"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 )
 
 var Log zerolog.Logger
 
 func init() {
-	lumberjackLogger := utils.NewLumberjackLogger("lazify.log")
+	lumberjackLogger := utils.NewLumberjackLogger("crazyspotify.log")
 	zerolog.ErrorStackMarshaler = pkgerrors.MarshalStack
 	level, invalidLevel := appLogLevel(utils.GetConfig().LogLevel)
 	Log = zerolog.New(lumberjackLogger).Level(level).With().Timestamp().Caller().Stack().Logger()

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 )
 
 // rawView returns the rendered screen with its ANSI escapes, so colour
