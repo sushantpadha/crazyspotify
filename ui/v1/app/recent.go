@@ -5,10 +5,10 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/dubeyKartikay/lazyspotify/core/history"
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/common"
+	"github.com/sushantpadha/crazyspotify/core/history"
+	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/utils"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 )
 
 func newHistory() *history.Tracker {

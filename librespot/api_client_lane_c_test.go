@@ -7,8 +7,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dubeyKartikay/lazyspotify/internal/testkit/fakedaemon"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/internal/testkit/fakedaemon"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 func newFakeClient(t *testing.T) (*LibrespotApiClient, *fakedaemon.Server) {

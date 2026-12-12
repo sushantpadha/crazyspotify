@@ -2,7 +2,7 @@ package player
 
 import (
 	tea "charm.land/bubbletea/v2"
-	"github.com/dubeyKartikay/lazyspotify/core/ticker"
+	"github.com/sushantpadha/crazyspotify/core/ticker"
 )
 
 func (m *Model) Update(tea.Msg) tea.Cmd {

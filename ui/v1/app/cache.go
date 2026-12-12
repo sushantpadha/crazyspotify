@@ -2,10 +2,10 @@ package app
 
 import (
 	tea "charm.land/bubbletea/v2"
-	"github.com/dubeyKartikay/lazyspotify/core/cache"
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	"github.com/dubeyKartikay/lazyspotify/core/settings"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/common"
+	"github.com/sushantpadha/crazyspotify/core/cache"
+	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/settings"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 )
 
 // E1 library cache: core/cache serves list pages from disk and refetches stale

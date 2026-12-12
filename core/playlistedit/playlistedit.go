@@ -6,7 +6,7 @@ package playlistedit
 import (
 	"strings"
 
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 type Action int

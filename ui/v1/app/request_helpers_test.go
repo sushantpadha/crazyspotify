@@ -4,8 +4,8 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/common"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 	spotifyapi "github.com/zmb3/spotify/v2"
 )
 

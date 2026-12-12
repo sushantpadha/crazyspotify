@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dubeyKartikay/lazyspotify/core/cache"
-	"github.com/dubeyKartikay/lazyspotify/core/playlistedit"
-	"github.com/dubeyKartikay/lazyspotify/internal/testkit/fakedaemon"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/workspace"
+	"github.com/sushantpadha/crazyspotify/core/cache"
+	"github.com/sushantpadha/crazyspotify/core/playlistedit"
+	"github.com/sushantpadha/crazyspotify/internal/testkit/fakedaemon"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/ui/v1/workspace"
 )
 
 const (

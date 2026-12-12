@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/common"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 )
 
 // SearchFocused reports whether the search input has keyboard focus.

@@ -2,7 +2,7 @@ package displayscreen
 
 import (
 	"charm.land/lipgloss/v2"
-	"github.com/dubeyKartikay/lazyspotify/core/textutil"
+	"github.com/sushantpadha/crazyspotify/core/textutil"
 )
 
 func (m *Model) View() string {

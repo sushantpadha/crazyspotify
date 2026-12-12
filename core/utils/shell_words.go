@@ -9,7 +9,7 @@ import (
 
 // stringToShellWordsHook turns a string config value into an argv slice for
 // []string targets. Environment overrides arrive as strings, so
-// `AUTH_TOKEN_STORE_COMMAND_GET="pass show lazyspotify/token"` has to become
+// `AUTH_TOKEN_STORE_COMMAND_GET="pass show crazyspotify/token"` has to become
 // three arguments rather than one binary name with spaces.
 func stringToShellWordsHook(from reflect.Type, to reflect.Type, data any) (any, error) {
 	if from.Kind() != reflect.String || to != reflect.TypeOf([]string{}) {

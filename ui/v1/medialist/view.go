@@ -2,7 +2,7 @@ package medialist
 
 import (
 	"charm.land/lipgloss/v2"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/theme"
+	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 )
 
 func (m Model) View() string {

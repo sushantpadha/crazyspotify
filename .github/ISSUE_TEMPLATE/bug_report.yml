@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible problem in lazyspotify
+description: Report a reproducible problem in crazyspotify
 title: "[Bug]: "
 labels:
   - bug
@@ -22,7 +22,7 @@ body:
       label: Steps to reproduce
       description: List the exact steps needed to trigger the issue.
       placeholder: |
-        1. Start lazyspotify
+        1. Start crazyspotify
         2. Open ...
         3. Press ...
         4. Observe ...
@@ -46,16 +46,16 @@ body:
     id: logs
     attributes:
       label: Logs or screenshots
-      description: Paste relevant logs, terminal output, or screenshots if available. App logs are available in the lazyspotify config directory.
+      description: Paste relevant logs, terminal output, or screenshots if available. App logs are available in the crazyspotify config directory.
       placeholder: |
-        macOS: ~/Library/Application Support/lazyspotify/
-        Linux: ~/.config/lazyspotify/
+        macOS: ~/Library/Application Support/crazyspotify/
+        Linux: ~/.config/crazyspotify/
       render: shell
   - type: input
     id: version
     attributes:
-      label: lazyspotify version
-      description: Output of `lazyspotify version`, release tag, or commit SHA.
+      label: crazyspotify version
+      description: Output of `crazyspotify version`, release tag, or commit SHA.
       placeholder: v0.0.0
     validations:
       required: true

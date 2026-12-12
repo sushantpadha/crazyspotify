@@ -4,5 +4,10 @@ target/
 .context/
 .DS_Store
 dist/
-lazyspotify
+crazyspotify
 .serena/
+debian/files
+debian/*.substvars
+debian/debhelper-build-stamp
+debian/.debhelper/
+debian/crazyspotify/

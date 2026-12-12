@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -60,7 +60,7 @@ func makeLibrespotConfig(cfg utils.AppConfig) LibrespotConfig {
 	librespotConfig.ZeroconfEnabled = cfg.Librespot.Daemon.ZeroconfEnabled
 	librespotConfig.MprisEnabled = mprisEnabledForOS(runtime.GOOS)
 	librespotConfig.AudioBackend = audioBackendFor(runtime.GOOS, cfg.Librespot.Daemon.AudioBackend, runCommand)
-	librespotConfig.DeviceName = "lazyspotify"
+	librespotConfig.DeviceName = "crazyspotify"
 	librespotConfig.Credentials.Type = "device_auth"
 	librespotConfig.Server.Enabled = true
 	librespotConfig.Server.Address = cfg.Librespot.Host

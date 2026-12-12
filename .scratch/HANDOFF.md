@@ -1,65 +1,39 @@
-# Handoff: orchestrating the remaining lanes
+# Handoff
 
-Read this first in a fresh session, then `CLAUDE.md`, `.scratch/ROADMAP.md` and `.scratch/DECISIONS.md`.
+Read this first in a fresh session, then `CLAUDE.md`, `.scratch/ROADMAP.md` and `.scratch/release/spec.md`.
 
 ## Your role
 
-You are the orchestrator. The user decides **features and UX only** and does not want to be
-involved in analysing the app. You own everything technical: reading code, specs, tickets,
-delegation to subagents, merging, review, fixes. Never ask the user a codebase question; look it up.
-Per-lane flow: `.scratch/ROADMAP.md` ("Per-lane flow"). Ticket worktree recipe and lessons: `CLAUDE.md`.
+You are the orchestrator. The user decides features and UX only. You own everything technical.
+Per-lane flow: `.scratch/ROADMAP.md`. Ticket worktree recipe and lessons: `CLAUDE.md`.
 
-## State (2026-12-11, session 5)
+## State (2026-12-12, session 6)
 
-| Lane | State |
-|---|---|
-| A Foundation, B Headline | done |
-| C Playback & library | **done**, hand-tested by the user |
-| D UX (incl. D6 themes) | **done**, hand-tested by the user |
-| F Settings menu + full-screen view | **specced** (`.scratch/settings/spec.md`) |
-| G Playlist editing | **specced** (`.scratch/playlists/spec.md`), blocked by F |
-| E Robustness & shipping | **specced** (`.scratch/shipping/spec.md`) |
+- All feature lanes (A-G, E1/E2) are on `main`.
+- Lane R (`lane/release`, not merged, not pushed): project renamed **crazyspotify** (user's choice,
+  after `lazify` was tried first), module `github.com/sushantpadha/crazyspotify`. Tickets
+  `.scratch/release/issues/01-06` all resolved. Contains: `cmd/crazyspotify-demo` (fake Spotify,
+  `make demo`, `make demo-assets` with vhs+ttyd in `~/.local/bin`), new README + `docs/configuration.md`,
+  `.deb`-only release workflow (one `.deb` per Ubuntu 24.04/26.04), `install.sh`, CHANGELOG.
+- Verified: `make build`, `go vet`, `go test ./...`; `.deb` built locally and run extracted (help,
+  version, first-run config creation). NOT verified: install in a real container (docker was down;
+  the release workflow's smoke job does it), real login/playback with the packaged daemon.
+- Local dev: `make daemon` again (binary is now `target/crazyspotify-librespot`), and
+  `mv ~/.config/lazyspotify ~/.config/crazyspotify` (clean break, no migration code).
+  State dir moves the same way (`~/.local/state/lazyspotify` -> `crazyspotify`).
 
-- `main` == `origin/main` (pushed, user OK). Working tree clean. No ticket worktrees left.
-- Daemon: `../go-librespot` branch `lazyspotify-queue` (tip `f2d2c0a`) holds the queue endpoints and
-  all review fixes, plus the 1024-entry queue listing. Pushed to the user's fork
-  `sushantpadha/go-librespot` (remote `fork`). `make daemon` builds it locally. See "User decisions pending".
-- Specs/tickets of finished lanes stay in `.scratch/<lane>/` for reference; all tickets `resolved`.
+## Next (needs the user's go; outward-facing)
 
-## Pending work (2026-12-12 overnight run)
-
-- Done: settings/01–03 + review fixes, shipping/01–03 + review fixes, both lanes merged into `main`
-  (`6a0c146`, `156ebbb`), pushed. playlists/01 (daemon) done earlier.
-- User-facing notes and veto list: `.scratch/REVIEW-FOR-USER.md`. Raise it first.
-
-- playlists/02 + review fix merged to `main` (`b6c3ac7`); live playlist check passed 2026-12-12.
-
-Next:
-1. shipping/04 fork release: tag daemon fork (`lazyspotify-queue` tip) and app; outward-facing, confirm with user first.
-2. Open UX question in REVIEW-FOR-USER (J/K across pages).
-
-## User decisions pending
-
-- None blocking. Push only to the user's own forks/clones, never upstream.
-- Lane branches `lane/playback-library`, `lane/ux`, `cloud/finish-lanes-c-d` are merged; keep until
-  the user says to clean up.
+Publish sequence: `docs/distribution.md` "Publishing a release". In short:
+1. Daemon tag `v0.8.0-crazyspotify.1` at `e11f7d9` pushed to remote `fork` in `../go-librespot`.
+2. Create non-fork repo `sushantpadha/crazyspotify`, add remote `crazyspotify`, merge `lane/release`
+   into `main`, push `main`. Then run the Release workflow by hand (dry run, then publish=true),
+   only after the user says so: workflows are manual only, releases are a hard gate (CLAUDE.md).
+3. After it's green: a real-container check (`curl ... install.sh | sh` on 24.04).
 
 ## Known gaps carried forward
 
-- Resume: if the paused load fails, the pending seek stays until the next metadata event (`ponytail:` comment in `core/session`).
-- Daemon can take ~30 s to connect when a Spotify access point times out. E2 candidate (startup feedback).
-- `v` (visualizer) and `y` (lyrics) only work with the media panel closed.
-- `/player/output` with nothing playing records the device without probing it (daemon `ponytail:` comment).
-- Mono theme shows errors in the same white as titles; theme colour overrides can't come from env vars.
-
-## Dev setup (already done on this machine)
-
-`make daemon` (needs `libasound2-dev libogg-dev libvorbis-dev libflac-dev libmpg123-dev`), then
-`make run`. `make build` compiles in the local daemon path when `target/lazyspotify-librespot` exists.
-Logs: `~/.config/lazyspotify/lazyspotify.log`, `daemon.log`.
-Architecture explainer for the user: https://claude.ai/artifact/8N8hjJMZWVuuE1bXmQgrMf
-
-## Opening prompt for the next session
-
-> Read `.scratch/HANDOFF.md`, `CLAUDE.md`, `.scratch/ROADMAP.md` and `.scratch/DECISIONS.md`.
-> Continue as orchestrator: build the ticket waves listed under "Pending work".
+- Resume: if the paused load fails, the pending seek stays until the next metadata event.
+- `v` and `y` hotkeys: see DECISIONS; J/K stop at the loaded page edge (shipped as is, in README).
+- Mono theme shows errors in the same white as titles.
+- Old lane branches and the old `sushantpadha/lazyspotify` fork are kept until the user says to clean up.

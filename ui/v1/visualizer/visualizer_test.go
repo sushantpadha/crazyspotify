@@ -8,8 +8,8 @@ import (
 
 	"github.com/rs/zerolog"
 
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
+	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 )
 
 func TestMain(m *testing.M) {
@@ -25,7 +25,7 @@ func withFakeCava(t *testing.T) *Model {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
-	t.Setenv("LAZYSPOTIFY_STATE_DIR", t.TempDir())
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", t.TempDir())
 	cfg := utils.GetConfig()
 	cfg.Visualizer.Enabled, cfg.Visualizer.FPS = true, 20
 	t.Cleanup(utils.SetConfig(cfg))

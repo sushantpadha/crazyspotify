@@ -1,6 +1,6 @@
 package app
 
-import "github.com/dubeyKartikay/lazyspotify/ui/v1/common"
+import "github.com/sushantpadha/crazyspotify/ui/v1/common"
 
 // target is the item a lane C key (a, L, +) acts on.
 type target struct {

@@ -12,7 +12,7 @@ func TestModeCycles(t *testing.T) {
 }
 
 func TestSaveLoadRoundTrip(t *testing.T) {
-	t.Setenv("LAZYSPOTIFY_STATE_DIR", t.TempDir())
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", t.TempDir())
 	if got := Load(); got.Mode != Closed || got.PinURI != "" {
 		t.Fatalf("empty load = %+v", got)
 	}

@@ -23,7 +23,7 @@ type ShuffleRequest struct {
 }
 
 // IsReplayableContext reports whether contextURI is an album or playlist, the
-// only contexts lazyspotify plays a track inside or remembers.
+// only contexts crazyspotify plays a track inside or remembers.
 func IsReplayableContext(contextURI string) bool {
 	return strings.HasPrefix(contextURI, "spotify:album:") || strings.HasPrefix(contextURI, "spotify:playlist:")
 }

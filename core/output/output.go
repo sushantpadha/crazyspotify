@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/core/state"
+	"github.com/sushantpadha/crazyspotify/core/state"
 )
 
 const (

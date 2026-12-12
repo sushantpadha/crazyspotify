@@ -8,7 +8,7 @@ import (
 
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 func TestToWebSocketURL(t *testing.T) {
@@ -18,7 +18,7 @@ func TestToWebSocketURL(t *testing.T) {
 		want      string
 	}{
 		{name: "http", serverURL: "http://127.0.0.1:4040", want: "ws://127.0.0.1:4040"},
-		{name: "https", serverURL: "https://lazyspotify.test", want: "wss://lazyspotify.test"},
+		{name: "https", serverURL: "https://crazyspotify.test", want: "wss://crazyspotify.test"},
 		{name: "bare host", serverURL: "127.0.0.1:4040", want: "ws://127.0.0.1:4040"},
 	}
 

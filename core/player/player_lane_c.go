@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/dubeyKartikay/lazyspotify/librespot"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/librespot"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 // StatusError is a POST the daemon answered with status >= 400. Check it with errors.As.
@@ -147,7 +147,9 @@ func (p *Player) PlaylistRename(ctx context.Context, playlistURI, name string) e
 }
 
 func (p *Player) PlaylistRemoveTrack(ctx context.Context, playlistURI, uri string, position int) error {
-	return p.post("remove from playlist", func(c *librespot.LibrespotApiClient) int { return c.PlaylistRemoveTrack(ctx, playlistURI, uri, position) })
+	return p.post("remove from playlist", func(c *librespot.LibrespotApiClient) int {
+		return c.PlaylistRemoveTrack(ctx, playlistURI, uri, position)
+	})
 }
 
 func (p *Player) PlaylistMoveTrack(ctx context.Context, playlistURI, uri string, from, to int) error {

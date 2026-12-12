@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/logger"
 )
 
 const (
@@ -48,12 +48,12 @@ func lock(name string) func() {
 	return mu.Unlock
 }
 
-// Dir returns the state directory: $LAZYSPOTIFY_STATE_DIR, else
-// ~/Library/Application Support/lazyspotify/state on macOS, else
-// $XDG_STATE_HOME/lazyspotify, else ~/.local/state/lazyspotify.
+// Dir returns the state directory: $CRAZYSPOTIFY_STATE_DIR, else
+// ~/Library/Application Support/crazyspotify/state on macOS, else
+// $XDG_STATE_HOME/crazyspotify, else ~/.local/state/crazyspotify.
 // It is created 0700 on first Save.
 func Dir() (string, error) {
-	if dir := os.Getenv("LAZYSPOTIFY_STATE_DIR"); dir != "" {
+	if dir := os.Getenv("CRAZYSPOTIFY_STATE_DIR"); dir != "" {
 		return dir, nil
 	}
 	if runtime.GOOS == "darwin" {
@@ -61,16 +61,16 @@ func Dir() (string, error) {
 		if err != nil {
 			return "", fmt.Errorf("resolve state directory: %w", err)
 		}
-		return filepath.Join(base, "lazyspotify", "state"), nil
+		return filepath.Join(base, "crazyspotify", "state"), nil
 	}
 	if xdg := os.Getenv("XDG_STATE_HOME"); xdg != "" {
-		return filepath.Join(xdg, "lazyspotify"), nil
+		return filepath.Join(xdg, "crazyspotify"), nil
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", fmt.Errorf("resolve state directory: %w", err)
 	}
-	return filepath.Join(home, ".local", "state", "lazyspotify"), nil
+	return filepath.Join(home, ".local", "state", "crazyspotify"), nil
 }
 
 // path resolves name inside Dir. Nested names like "cache/x" are fine;

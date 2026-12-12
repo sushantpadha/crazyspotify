@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/dubeyKartikay/lazyspotify/internal/testkit/fakedaemon"
-	"github.com/dubeyKartikay/lazyspotify/librespot"
+	"github.com/sushantpadha/crazyspotify/internal/testkit/fakedaemon"
+	"github.com/sushantpadha/crazyspotify/librespot"
 )
 
 func TestLaneCWrappers(t *testing.T) {

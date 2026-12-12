@@ -44,7 +44,7 @@ func TestDaemonErrorOutputKeepsBoundedTail(t *testing.T) {
 }
 
 func TestNewDaemonProcessBuildsCommand(t *testing.T) {
-	process, err := NewDaemonProcess(context.Background(), []string{"librespot", "--config-dir", "/tmp/lazyspotify"})
+	process, err := NewDaemonProcess(context.Background(), []string{"librespot", "--config-dir", "/tmp/crazyspotify"})
 	if err != nil {
 		t.Fatalf("NewDaemonProcess() error = %v, want nil", err)
 	}
@@ -54,7 +54,7 @@ func TestNewDaemonProcessBuildsCommand(t *testing.T) {
 	if process.cancel == nil {
 		t.Fatal("process.cancel = nil, want cancel function")
 	}
-	wantArgs := []string{"librespot", "--config-dir", "/tmp/lazyspotify"}
+	wantArgs := []string{"librespot", "--config-dir", "/tmp/crazyspotify"}
 	if len(process.cmd.Args) != len(wantArgs) {
 		t.Fatalf("cmd.Args = %#v, want %#v", process.cmd.Args, wantArgs)
 	}

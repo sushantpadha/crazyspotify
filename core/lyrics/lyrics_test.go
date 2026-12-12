@@ -116,7 +116,7 @@ func TestLRCLIBStatus(t *testing.T) {
 }
 
 func TestLookupCachesFoundAndNotFound(t *testing.T) {
-	t.Setenv("LAZYSPOTIFY_STATE_DIR", t.TempDir())
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", t.TempDir())
 	p, calls := newClient(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("track_name") == "Missing" {
 			http.NotFound(w, r)
@@ -140,7 +140,7 @@ func TestLookupCachesFoundAndNotFound(t *testing.T) {
 }
 
 func TestLookupDoesNotCacheErrors(t *testing.T) {
-	t.Setenv("LAZYSPOTIFY_STATE_DIR", t.TempDir())
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", t.TempDir())
 	fail := true
 	p, calls := newClient(t, func(w http.ResponseWriter, r *http.Request) {
 		if fail {

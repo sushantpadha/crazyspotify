@@ -1,4 +1,4 @@
-// Package doctor runs the environment checks behind `lazyspotify doctor`.
+// Package doctor runs the environment checks behind `crazyspotify doctor`.
 package doctor
 
 import (

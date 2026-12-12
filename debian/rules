@@ -1,38 +1,33 @@
 #!/usr/bin/make -f
+# Builds the app from this tree and the daemon from $(DAEMON_SRC) (see
+# scripts/release/build-deb.sh). Tests run in CI, not here.
 
-export DH_VERBOSE = 1
 export CGO_ENABLED = 1
 export DEB_BUILD_OPTIONS = nodwz
-export GOPATH := $(CURDIR)/.go
-export GOMODCACHE := $(GOPATH)/pkg/mod
-export XDG_CACHE_HOME := $(CURDIR)/.cache
-export GOCACHE := $(XDG_CACHE_HOME)/go-build
 
-PACKAGE_DAEMON_PATH := /usr/lib/lazyspotify/lazyspotify-librespot
-VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/-[^-]*$$//; s/~.*$$//')
+PACKAGE_DAEMON_PATH := /usr/lib/crazyspotify/crazyspotify-librespot
+VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/-[^-]*$$//')
 COMMIT := $(if $(SOURCE_COMMIT),$(SOURCE_COMMIT),unknown)
 BUILD_DATE := $(if $(BUILD_DATE),$(BUILD_DATE),$(shell date -u +%Y-%m-%dT%H:%M:%SZ))
-DAEMON_VERSION := $(if $(DAEMON_VERSION),$(DAEMON_VERSION),v$(VERSION))
+BUILDINFO := github.com/sushantpadha/crazyspotify/buildinfo
 
 %:
 	dh $@
 
 override_dh_auto_build:
-	mkdir -p target $(GOMODCACHE) $(GOCACHE)
+	mkdir -p target
 	go build -trimpath -buildvcs=false \
-		-mod=vendor \
-		-ldflags "-X github.com/dubeyKartikay/lazyspotify/buildinfo.Version=$(VERSION) -X github.com/dubeyKartikay/lazyspotify/buildinfo.Commit=$(COMMIT) -X github.com/dubeyKartikay/lazyspotify/buildinfo.BuildDate=$(BUILD_DATE) -X github.com/dubeyKartikay/lazyspotify/buildinfo.PackagedDaemonPath=$(PACKAGE_DAEMON_PATH)" \
-		-o target/lazyspotify \
-		./cmd/lazyspotify
-	cd third_party/go-librespot && go build -trimpath -buildvcs=false \
-		-mod=vendor \
+		-ldflags "-X $(BUILDINFO).Version=$(VERSION) -X $(BUILDINFO).Commit=$(COMMIT) -X $(BUILDINFO).BuildDate=$(BUILD_DATE) -X $(BUILDINFO).PackagedDaemonPath=$(PACKAGE_DAEMON_PATH)" \
+		-o target/crazyspotify ./cmd/crazyspotify
+	cd "$(DAEMON_SRC)" && go build -trimpath -buildvcs=false \
 		-ldflags "-X github.com/devgianlu/go-librespot.version=$(DAEMON_VERSION)" \
-		-o $(CURDIR)/target/lazyspotify-librespot \
-		./cmd/daemon
+		-o $(CURDIR)/target/crazyspotify-librespot ./cmd/daemon
 
 override_dh_auto_test:
-	mkdir -p $(GOMODCACHE) $(GOCACHE)
-	go test -mod=vendor ./...
+
+# debian/install places the files. The repo Makefile has no install target, and make's
+# built-in `.sh:` rule would otherwise copy install.sh to ./install.
+override_dh_auto_install:
 
 override_dh_dwz:
 	true

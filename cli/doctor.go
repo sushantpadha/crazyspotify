@@ -3,7 +3,7 @@ package cli
 import (
 	"os"
 
-	"github.com/dubeyKartikay/lazyspotify/core/doctor"
+	"github.com/sushantpadha/crazyspotify/core/doctor"
 )
 
 func doctorHandler(args []string) {

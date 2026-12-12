@@ -14,8 +14,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 var timeout = 2 * time.Second
@@ -130,7 +130,7 @@ func (r *Runner) writeNowPlaying() {
 	if dir == "" || r.cur == nil {
 		return
 	}
-	dir = filepath.Join(dir, "lazyspotify")
+	dir = filepath.Join(dir, "crazyspotify")
 	b, _ := json.Marshal(map[string]any{
 		"title": r.cur.Name, "artist": strings.Join(r.cur.ArtistNames, ", "), "album": r.cur.AlbumName,
 		"uri": r.cur.URI, "duration_ms": r.cur.Duration, "playing": r.playing,

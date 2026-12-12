@@ -11,7 +11,7 @@ import (
 	"charm.land/bubbles/v2/list"
 	"charm.land/bubbles/v2/textinput"
 	"charm.land/lipgloss/v2"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 )
 
 // Theme is a set of named colours. Each field's config key is given beside it.

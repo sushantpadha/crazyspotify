@@ -7,8 +7,8 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/core/utils"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 type deviceAuthMsg struct{ code *models.DeviceAuth }
@@ -61,7 +61,7 @@ func (m *Model) deviceAuthView() string {
 		lipgloss.NewStyle().Bold(true).Render(auth.Code),
 		"",
 		expiry,
-		"Lazyspotify will continue after you approve.",
+		"Crazyspotify will continue after you approve.",
 		"",
 		hint,
 	)

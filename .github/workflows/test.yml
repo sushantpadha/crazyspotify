@@ -1,10 +1,8 @@
 name: Test
 
+# Manual only (maintainer's rule, see CLAUDE.md). Run with: gh workflow run test.yml
 on:
-  push:
-    branches:
-      - main
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

@@ -248,7 +248,7 @@ func TestFileTokenStoreDefaultsToConfigDir(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewFileTokenStore(\"\") error = %v, want nil", err)
 	}
-	want := filepath.Join(configDir, "lazyspotify", defaultTokenFileName)
+	want := filepath.Join(configDir, "crazyspotify", defaultTokenFileName)
 	if got := store.path; got != want {
 		t.Fatalf("path = %q, want %q", got, want)
 	}
@@ -267,7 +267,7 @@ func TestFileTokenStoreResolvesRelativePathFromConfigDir(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewFileTokenStore() error = %v, want nil", err)
 	}
-	want := filepath.Join(configDir, "lazyspotify", "secrets", "token.json")
+	want := filepath.Join(configDir, "crazyspotify", "secrets", "token.json")
 	if got := store.path; got != want {
 		t.Fatalf("path = %q, want %q", got, want)
 	}
@@ -277,11 +277,11 @@ func TestFileTokenStoreExpandsHome(t *testing.T) {
 	homeDir := t.TempDir()
 	t.Setenv("HOME", homeDir)
 
-	store, err := NewFileTokenStore("~/lazyspotify-token.json")
+	store, err := NewFileTokenStore("~/crazyspotify-token.json")
 	if err != nil {
 		t.Fatalf("NewFileTokenStore() error = %v, want nil", err)
 	}
-	want := filepath.Join(homeDir, "lazyspotify-token.json")
+	want := filepath.Join(homeDir, "crazyspotify-token.json")
 	if got := store.path; got != want {
 		t.Fatalf("path = %q, want %q", got, want)
 	}
@@ -320,7 +320,7 @@ func TestNewFileTokenStoreTrimsWhitespacePath(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewFileTokenStore() error = %v, want nil", err)
 	}
-	want := filepath.Join(configDir, "lazyspotify", defaultTokenFileName)
+	want := filepath.Join(configDir, "crazyspotify", defaultTokenFileName)
 	if got := store.path; got != want {
 		t.Fatalf("path = %q, want the default %q", got, want)
 	}

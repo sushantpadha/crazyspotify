@@ -1,10 +1,10 @@
-Require lazyspotify
+Require crazyspotify-demo
 
 Set Shell "bash"
-Set FontSize 28
-Set Width 1920
-Set Height 1080
-Set Padding 18
-Set Framerate 18
+Set FontSize 17
+Set Width 980
+Set Height 680
+Set Padding 14
+Set Framerate 20
 Set Theme "TokyoNight"
-Set TypingSpeed 50ms
+Set TypingSpeed 60ms

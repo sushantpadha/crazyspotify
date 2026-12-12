@@ -1,4 +1,4 @@
-module github.com/dubeyKartikay/lazyspotify
+module github.com/sushantpadha/crazyspotify
 
 go 1.25.6
 

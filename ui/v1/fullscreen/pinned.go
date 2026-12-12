@@ -2,8 +2,8 @@ package fullscreen
 
 import (
 	tea "charm.land/bubbletea/v2"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/common"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/medialist"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
+	"github.com/sushantpadha/crazyspotify/ui/v1/medialist"
 )
 
 // Pinned is the right column: the target playlist's tracks.

@@ -14,7 +14,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/dubeyKartikay/lazyspotify/spotify"
+	"github.com/sushantpadha/crazyspotify/spotify"
 	spotifyapi "github.com/zmb3/spotify/v2"
 )
 

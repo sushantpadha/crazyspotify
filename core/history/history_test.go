@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 var t0 = time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
@@ -123,7 +123,7 @@ func TestPlayCounting(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("LAZYSPOTIFY_STATE_DIR", t.TempDir())
+			t.Setenv("CRAZYSPOTIFY_STATE_DIR", t.TempDir())
 			tr, c := newTracker(t, true, 500)
 			n := run(tr, c, tc.steps)
 			if got := uris(tr.entries); fmt.Sprint(got) != fmt.Sprint(tc.want) {
@@ -137,7 +137,7 @@ func TestPlayCounting(t *testing.T) {
 }
 
 func TestTracksDedupe(t *testing.T) {
-	t.Setenv("LAZYSPOTIFY_STATE_DIR", t.TempDir())
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", t.TempDir())
 	tr, c := newTracker(t, true, 500)
 	run(tr, c, []step{
 		ev(meta("t1", "", 200)), ev(playing), wait(31),
@@ -154,7 +154,7 @@ func TestTracksDedupe(t *testing.T) {
 }
 
 func TestContexts(t *testing.T) {
-	t.Setenv("LAZYSPOTIFY_STATE_DIR", t.TempDir())
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", t.TempDir())
 	tr, c := newTracker(t, true, 500)
 	tr.SetContextName("spotify:playlist:p", "Road trip")
 	run(tr, c, []step{
@@ -181,7 +181,7 @@ func TestContexts(t *testing.T) {
 }
 
 func TestCapAndReload(t *testing.T) {
-	t.Setenv("LAZYSPOTIFY_STATE_DIR", t.TempDir())
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", t.TempDir())
 	tr, c := newTracker(t, true, 500)
 	tr.OnEvent(playing)
 	for i := range 501 {
@@ -205,7 +205,7 @@ func TestCapAndReload(t *testing.T) {
 
 func TestDisabledSavesNothing(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("LAZYSPOTIFY_STATE_DIR", dir)
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", dir)
 	tr, c := newTracker(t, false, 500)
 	if n := run(tr, c, []step{ev(meta("t1", "", 200)), ev(playing), wait(120)}); n != 0 {
 		t.Fatalf("notified %d", n)
@@ -247,7 +247,7 @@ func TestRelativeTime(t *testing.T) {
 }
 
 func TestPlaylistNameSurvivesRestartWithoutStash(t *testing.T) {
-	t.Setenv("LAZYSPOTIFY_STATE_DIR", t.TempDir())
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", t.TempDir())
 	const pl = "spotify:playlist:p"
 	tr, c := newTracker(t, true, 500)
 	tr.SetContextName(pl, "Road trip")

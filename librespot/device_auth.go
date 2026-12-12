@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 var ErrDeviceAuthUnsupported = errors.New("daemon does not support device authorization; rebuild the updated go-librespot fork")

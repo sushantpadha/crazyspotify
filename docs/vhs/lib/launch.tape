@@ -1,3 +1,5 @@
-Type "lazyspotify"
+Hide
+Type "crazyspotify-demo"
 Enter
-Sleep 2400ms
+Sleep 2500ms
+Show

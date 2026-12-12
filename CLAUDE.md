@@ -1,4 +1,4 @@
-# lazyspotify (fork)
+# crazyspotify (fork)
 
 Fork of `dubeyKartikay/lazyspotify` (Go, Bubble Tea v2 + lipgloss v2), driving its patched
 daemon `dubeyKartikay/go-librespot`. Target: Ubuntu 24.04/26.04, a handful of users.
@@ -9,6 +9,12 @@ and update its status table when a lane changes phase. `.scratch/HANDOFF.md` hol
 orchestration state and the next step; keep it current at the end of each session.
 
 ## Ground rules
+
+- **Releases are a hard gate.** GitHub Actions workflows are manual only (`workflow_dispatch`);
+  never add push, pull_request, tag or schedule triggers. Never run `gh workflow run release.yml`,
+  push a release tag or publish a GitHub Release without asking the user first and getting an
+  explicit yes for that version, every time. Prepare everything, list the exact commands, stop.
+  Steps: `docs/distribution.md`.
 
 - **Two repos.** `app` = this repo, `daemon` = the go-librespot fork. Only the queue feature (C1) and playlist editing (G) touch the daemon; its daemon work is done in that checkout and blocks the app-side ticket.
 - **Daemon before Web API.** Web API dev-mode quota is small and shared per developer account. The app uses the daemon for queue, repeat, output, liked songs and playlist edits (`librespot/api_client_lane_c.go`). Daemon API: `../go-librespot/api-spec.yml`.

@@ -1,308 +1,196 @@
-<div align="center">
-  <img width="220" src="./docs/assets/logo.png" alt="lazyspotify logo" />
-  <h1>lazyspotify</h1>
-  <p>A terminal Spotify client.</p>
-  <p>
-    <a href="https://github.com/dubeyKartikay/lazyspotify/releases"><img src="https://img.shields.io/github/v/release/dubeyKartikay/lazyspotify?label=release" alt="Release"/></a>
-    <a href="https://github.com/dubeyKartikay/lazyspotify/actions/workflows/release.yml"><img src="https://github.com/dubeyKartikay/lazyspotify/actions/workflows/release.yml/badge.svg" alt="Release workflow"/></a>
-    <a href="./LICENSE"><img src="https://img.shields.io/github/license/dubeyKartikay/lazyspotify" alt="License"/></a>
-  </p>
-</div>
+# crazyspotify
 
+Spotify in your terminal, with a spinning cassette deck, a play queue, lyrics and a visualizer.
 
-![LazySpotify](docs/assets/lazyspotify-start.png)
+![crazyspotify playing a playlist](docs/assets/hero.gif)
 
-## Requirements
-
-- A Spotify Premium account.
-- A working system keyring, or one of the headless token stores described in [Headless and non-keyring setups](#headless-and-non-keyring-setups).
-- The patched `lazyspotify-librespot` daemon with device authorization support (only if you are installing from source or running an unpackaged build).
-- For macOS source or ZIP installs, install the runtime audio libraries with `brew install flac libogg libvorbis mpg123`. Homebrew package installs handle these dependencies automatically.
-- On Linux, one of `wl-clipboard`, `xclip`, or `xsel` if you want clipboard support on the auth screen.
+crazyspotify starts its own Spotify player in the background (a small daemon that shows up as a
+device in Spotify Connect), so you don't need the Spotify desktop app. You browse your playlists, albums and liked songs, search, queue
+tracks and edit playlists, all from the keyboard. It needs Spotify Premium.
 
 ## Install
 
-### Homebrew
+On Ubuntu 24.04 or 26.04 (amd64), or a derivative such as Linux Mint or Pop!_OS:
 
-```bash
-brew tap dubeyKartikay/lazyspotify
-brew install lazyspotify
+```sh
+curl -fsSL https://raw.githubusercontent.com/sushantpadha/crazyspotify/main/install.sh | sh
 ```
 
-### Arch Linux
+The script downloads the latest `.deb` from
+[Releases](https://github.com/sushantpadha/crazyspotify/releases) and installs it with
+`sudo apt install`. You can also download `crazyspotify_<your Ubuntu version>_amd64.deb` yourself
+and run `sudo apt install ./crazyspotify_*.deb`. The package includes the player daemon.
 
-```bash
-yay -S lazyspotify-bin
-```
+## First run
 
-### Nix
+crazyspotify talks to Spotify through a Spotify app that you register yourself. It's free and
+takes about three minutes.
 
-Available in [Nixpkgs](https://search.nixos.org/packages?channel=unstable&query=lazyspotify#show=lazyspotify).
-
-```bash
-nix run nixpkgs#lazyspotify
-```
-
-### GitHub Releases
-
-Download the latest package from [GitHub Releases](https://github.com/dubeyKartikay/lazyspotify/releases).
-
-- macOS: `.zip`
-- Ubuntu/Debian: `.deb`
-- Fedora: `.rpm`
-- Arch: `.tar.gz`
-
-Example package installs:
-
-```bash
-sudo dpkg -i lazyspotify-*.deb
-sudo dnf install ./lazyspotify-*.rpm
-```
-
-### Build From Source
-
-Build the app:
-
-```bash
-git clone https://github.com/dubeyKartikay/lazyspotify.git
-cd lazyspotify
-make build
-```
-
-Then build the patched daemon from [`dubeyKartikay/go-librespot`](https://github.com/dubeyKartikay/go-librespot) and point `librespot.daemon.cmd` at that binary in your config.
-
-If you build `lazyspotify` yourself and do not compile in a packaged daemon path, `librespot.daemon.cmd` is required.
-
-## Demos
-
-### Play A Track From Playlist > Track
-
-![Play a track from a playlist](docs/assets/demos/playlist-track-play.gif)
-
-### Player Controls
-
-![Player controls](docs/assets/demos/player-controls.gif)
-
-### Library Navigation
-
-![Library navigation](docs/assets/demos/library-navigation.gif)
-
-### Search
-
-![Search navigation](docs/assets/demos/search-navigation.gif)
-
-## Set Up Your Spotify Client ID
-
-`lazyspotify` requires your own Spotify app client ID.
-
-1. Open the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
-2. Create a new app with:
-   - App name: `lazyspotify`
-   - App description: `terminal based spotify client`
-   - Website: `https://github.com/dubeyKartikay/lazyspotify`
-   - Redirect URIs: `http://127.0.0.1:8287/callback`
-   - APIs used: `Web API`, `Web Playback SDK`
+1. Open the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and log in.
+2. Click "Create app". Use any name and description. Set the Redirect URI to
+   `http://127.0.0.1:8287/callback` exactly, and tick "Web API" and "Web Playback SDK".
 3. Copy the app's Client ID.
-4. Put the Client ID in `config.yml` or export it as an environment variable. See [Configuration](https://github.com/dubeyKartikay/lazyspotify?tab=readme-ov-file#configuration).
+4. Run `crazyspotify` once. It creates `~/.config/crazyspotify/config.yml` and stops with a
+   "missing required config value" message. Open that file and replace
+   `your_spotify_app_client_id` with your Client ID:
 
-Minimal config:
+   ```yaml
+   auth:
+     client_id: your_spotify_app_client_id
+   ```
 
-```yaml
-auth:
-  client_id: your_spotify_app_client_id
+5. Run `crazyspotify` again. It shows a Spotify login link. Open it in your browser and approve
+   the login. The same page then continues to Spotify's device pairing screen with the code
+   already filled in. Approve that too.
+
+After that, crazyspotify starts straight into the player. Run `crazyspotify doctor` at any point
+to check your setup.
+
+## What you can do
+
+**Browse your library.** Press `P` to open the side panel with your playlists, albums, liked songs
+and followed artists. Lists come from a disk cache, so they appear instantly and refresh in the
+background.
+
+![Library in the side panel](docs/assets/screens/library.png)
+
+**Watch the cassette.** The player is drawn as a cassette tape with the track, artist and
+progress on it. Press `z` for zen mode, which shows only the player.
+
+![The cassette player](docs/assets/screens/player.png)
+
+**Queue up what's next.** Press `a` on any track to add it to the queue, and `Q` to see what's
+coming. In the queue you can jump to a track or remove one.
+
+![Queue overlay](docs/assets/screens/queue.png)
+
+**Find things fast.** Press `/` to search all of Spotify, or `f` to filter the list you're looking
+at as you type.
+
+![Search results](docs/assets/screens/search.png)
+
+![Filtering a playlist](docs/assets/screens/filter.png)
+
+**Pick up where you left off.** The next time you start crazyspotify, your last track is loaded,
+paused at the same spot. The Recent tab in the side panel lists what you played lately; `R`
+switches it between tracks and playlists/albums.
+
+![Recent tracks](docs/assets/screens/recent.png)
+
+**Sing along.** Press `y` for synced lyrics under the player. Lyrics come from lrclib.net, so this
+sends the track title, artist, album and duration there. It's off until you turn it on.
+
+![Synced lyrics](docs/assets/screens/lyrics.png)
+
+**See the music.** Press `v` for an audio visualizer. It needs `cava`
+(`sudo apt install cava`).
+
+![Visualizer](docs/assets/screens/visualizer.png)
+
+**Edit your playlists.** Wherever a playlist's songs are listed, `c` creates a playlist, `e`
+renames it, `x` removes a song, `J`/`K` move a song down or up, and `D` deletes the playlist.
+`L` likes a song and `+` adds it to a playlist.
+
+**Work in full screen.** Press `P` twice for a two-column view. Press `t` on a playlist to pin it
+on the right, then `+` adds whatever you select on the left straight into it.
+
+![Full-screen view with a pinned playlist](docs/assets/screens/fullscreen.png)
+
+**Make it yours.** Press `,` for the settings menu. Changes apply at once and are saved to your
+config file. You can switch the theme (default, gruvbox, mono), pick a minimal cassette, change the
+side panel width, and turn lyrics, the visualizer, resume and history on or off.
+
+![Settings menu](docs/assets/screens/settings.png)
+
+![Gruvbox theme](docs/assets/screens/theme-gruvbox.png)
+
+**Switch speakers.** Press `o` to pick the audio output device.
+
+**Hook into track changes.** crazyspotify can run a command each time the track changes (for
+example `notify-send`), and it keeps the current track in
+`$XDG_RUNTIME_DIR/crazyspotify/now-playing.json` for status bars. See
+[configuration](docs/configuration.md#track-change-hook).
+
+## Keys
+
+Press `?` in the app for the full list.
+
+| Key | Action |
+| --- | --- |
+| `space` / `p` | play / pause |
+| `n` / `N` | next / previous track |
+| `left` / `right` | seek |
+| `j` / `k` | volume down / up |
+| `s` / `r` | shuffle / cycle repeat (off, context, track) |
+| `P` | cycle the panel: closed, side, full screen |
+| `enter` / `backspace` | open / go back |
+| `tab` | next library tab (playlists, songs, albums, artists, recent); in full screen with a pinned playlist, switch column (`shift+tab` then cycles tabs) |
+| `/` / `f` | search / filter the list |
+| `a` / `Q` | add to queue / show queue |
+| `L` / `+` | like / add to playlist |
+| `c` `e` `x` `J` `K` `D` | create, rename, remove song, move down, move up, delete playlist |
+| `t` | pin a playlist in full screen |
+| `R` | in the Recent tab: switch tracks / playlists |
+| `y` / `v` / `z` | lyrics / visualizer / zen mode |
+| `o` | output device |
+| `,` | settings |
+| `ctrl+c` | quit |
+
+## Requirements
+
+- Ubuntu 24.04 or 26.04 on amd64 for the packages. Other Linux systems can build from source.
+- Spotify Premium.
+- A system keyring (GNOME Keyring or KWallet), which desktop Ubuntu has. On a server or over
+  SSH, use the file or command token store described in
+  [configuration](docs/configuration.md#headless-and-non-keyring-setups).
+- Optional: `cava` for the visualizer, and `wl-clipboard`, `xclip` or `xsel` to copy the login
+  link.
+
+## Troubleshooting
+
+Run `crazyspotify doctor`. It checks that a client ID is set, the saved login is readable, the
+daemon binary runs, port 4040 is free, audio is reachable, `cava` is installed and the keyring is
+available. Each failed check prints a fix.
+
+If the player daemon crashes, crazyspotify shows a crash screen with the daemon's last output.
+On that screen, `r` restarts the daemon and `q` quits.
+
+If lists look stale or wrong, `crazyspotify cache clear` empties the library cache.
+
+Logs are in `~/.config/crazyspotify/crazyspotify.log` and `daemon.log` next to it.
+
+To log in over SSH, open the login link in your local browser. When the browser fails to load
+`http://127.0.0.1:8287/callback`, copy the full URL from the address bar, press `p` on
+crazyspotify's login screen, paste it and press Enter.
+
+Some known limits: `J`/`K` can't move a song past the edge of the loaded page, and the queue view
+lists at most 1024 queued tracks.
+
+## Build from source
+
+You need Go 1.25 or newer (Ubuntu's `golang` package is older; get it from
+[go.dev/dl](https://go.dev/dl/)) and the audio development libraries. `make daemon` clones the
+patched daemon into `../go-librespot`, next to this repo, and builds it.
+
+```sh
+sudo apt install libasound2-dev libogg-dev libvorbis-dev libflac-dev libmpg123-dev
+git clone https://github.com/sushantpadha/crazyspotify.git && cd crazyspotify
+make daemon build
+./target/crazyspotify
 ```
 
-Environment override:
+`make demo` runs the app against a fake Spotify with an invented library, with no account needed.
+All options are listed in [docs/configuration.md](docs/configuration.md).
 
-```bash
-export AUTH_CLIENT_ID=your_spotify_app_client_id
-```
+## Credits
 
-If you change `auth.host`, `auth.port`, or `auth.redirect-endpoint`, update the Spotify app Redirect URI to match exactly.
+crazyspotify started as a fork of [lazyspotify](https://github.com/dubeyKartikay/lazyspotify) by
+Kartikay Dubey, which provides the core player, library browser and login flow. Playback runs on
+[go-librespot](https://github.com/devgianlu/go-librespot) through a patched fork
+([sushantpadha/go-librespot](https://github.com/sushantpadha/go-librespot)) that adds the queue
+and playlist-editing endpoints.
 
-## Logging In
+Most of the code added in this fork was written with AI. Claude Opus 5.5 planned the work and
+reviewed it, and Claude Sonnet 5.5 subagents wrote most of the code, all in Mogo.
 
-Spotify deprecated the token-based login the player daemon previously used, so lazyspotify now signs you in once per browser session:
-
-1. Start `lazyspotify`. On the first run you are asked to log in with your Spotify account through the browser (this uses your own client ID from the section above and powers browsing).
-2. After you approve, the same browser page continues straight to Spotify's device pairing screen with the code already filled in. Approve the pairing to connect the player daemon.
-3. The daemon stores its own credentials. On later runs lazyspotify starts silently: the login token comes from your configured token store and the player reuses the daemon's stored credentials. You only see the pairing screen again if Spotify invalidated the stored credentials.
-
-The token from your own client ID is only used for Web API requests (playlists, search, library). The player daemon authenticates itself through Spotify's device authorization flow, so it no longer depends on your client ID or token.
-
-### Logging in over SSH
-
-1. Run `lazyspotify` on the remote machine and open its login link in your local browser.
-2. Approve the Spotify login. The browser may show a connection error when it redirects to `http://127.0.0.1:8287/callback` on your local machine. Leave that tab open.
-3. Copy the **full URL from the address bar**. In lazyspotify, press **p**, paste that URL using your terminal's paste shortcut, and press **Enter**.
-4. If the player needs pairing, lazyspotify shows a Spotify pairing link and code. Open that link in the same browser and approve the pairing. The pairing page is hosted by Spotify and works from any machine.
-
-
-## Configuration
-
-Config file locations:
-
-- macOS: `~/Library/Application Support/lazyspotify/config.yml`
-- Linux: `~/.config/lazyspotify/config.yml`
-
-If the file is missing, lazyspotify creates `config.yml` with:
-
-```yaml
-auth:
-  client_id: your_spotify_app_client_id
-```
-
-Then replace `your_spotify_app_client_id` with your Spotify app Client ID.
-
-Minimal config for package installs:
-
-```yaml
-auth:
-  client_id: your_spotify_app_client_id
-```
-
-Minimal config for source or manual installs:
-
-```yaml
-auth:
-  client_id: your_spotify_app_client_id
-
-librespot:
-  daemon:
-    cmd:
-      - /absolute/path/to/lazyspotify-librespot
-```
-
-The generated daemon config is written automatically under the `librespot/` subdirectory inside the app config directory. You usually do not need to edit it manually.
-
-### Auth Settings
-
-| Key | Required | Default | Notes |
-| --- | --- | --- | --- |
-| `log_level` | No | `ERROR` | App log level for `lazyspotify`. |
-| `auth.client_id` | Yes | none | Your Spotify app client ID. |
-| `auth.host` | No | `127.0.0.1` | Host used for the local OAuth callback server. |
-| `auth.port` | No | `8287` | Port used for the local OAuth callback server. |
-| `auth.redirect-endpoint` | No | `/callback` | Callback path for Spotify OAuth. |
-| `auth.timeout` | No | `30` | Auth server shutdown timeout in seconds. |
-| `auth.keyring.service` | No | `spotify` | Keyring service name for stored tokens. |
-| `auth.token-store.key` | No | `token-v2` | Key under which the token is stored, for every backend. |
-| `auth.keyring.key` | No | none | Deprecated fallback, used when `auth.token-store.key` is empty. |
-| `auth.token-store.backend` | No | `keyring` | Where the login token is stored: `keyring`, `file`, or `command`. See [Headless and non-keyring setups](#headless-and-non-keyring-setups). |
-| `auth.token-store.file.path` | No | `token.json` in the config directory | Token file used by the `file` backend. `~` is expanded, relative paths resolve against the config directory, and the path must name a file. |
-| `auth.token-store.command.get` | For `command` | none | Argv that prints the stored token on stdout. It must exit non-zero **only** when no token exists yet. |
-| `auth.token-store.command.set` | For `command` | none | Argv that reads a token from stdin and stores it. |
-| `auth.token-store.command.not-found-exit-codes` | No | any non-zero exit | Exit codes from `get` that mean "no token stored yet". Set this to protect real failures from being treated as a missing token. |
-| `auth.token-store.command.timeout` | No | `10` | Timeout in seconds for each token store command. |
-
-### Librespot Settings
-
-| Key | Required | Default | Notes |
-| --- | --- | --- | --- |
-| `librespot.host` | No | `127.0.0.1` | Host for the local playback API server. |
-| `librespot.port` | No | `4040` | Port for the local playback API server. |
-| `librespot.timeout` | No | `180` | Playback API timeout in seconds. |
-| `librespot.retry-delay` | No | `100` | Retry delay in milliseconds. |
-| `librespot.max-retries` | No | `3` | Retry count for daemon calls. |
-| `librespot.seek-step-ms` | No | `5000` | Seek step size in milliseconds. |
-| `librespot.volume-step` | No | `20` | Volume step percentage (0-100) used for volume controls. |
-| `librespot.daemon.cmd` | Sometimes | none | Required for source/manual installs unless a packaged daemon path was compiled into the binary. |
-| `librespot.daemon.log_level` | No | `ERROR` | Log level written into the generated librespot daemon config. |
-| `librespot.daemon.zeroconf_enabled` | No | `false` | Enables zeroconf in the daemon config. |
-| `librespot.daemon.audio_backend` | No | auto | `alsa` or `pulseaudio`. Empty picks `pulseaudio` when `pactl info` works, else `alsa` (macOS always uses `audio-toolbox`). |
-
-Environment variables can override config values by replacing `.` and `-` with `_`. Examples: `LOG_LEVEL`, `AUTH_CLIENT_ID`, `AUTH_TOKEN_STORE_BACKEND`, `LIBRESPOT_DAEMON_LOG_LEVEL`.
-
-Scalar argv values (`auth.token-store.command.get`, `auth.token-store.command.set`, `librespot.daemon.cmd`) are shell-split whether they come from an environment override or a YAML string, so spaces separate arguments and quotes keep them together:
-
-```bash
-export AUTH_TOKEN_STORE_COMMAND_GET='pass show lazyspotify/token'
-export AUTH_TOKEN_STORE_COMMAND_SET='pass insert -m -f "lazyspotify/token"'
-```
-
-Quoting follows POSIX shell rules. On Windows, prefer setting these argv values in `config.yml` instead of the environment, because backslashes act as escapes.
-
-### Headless and non-keyring setups
-
-The default `keyring` backend needs a system keyring, which on Linux means Secret Service and D-Bus. Headless setups such as WSL instances, containers, and servers often cannot provide one. Set `auth.token-store.backend` to keep the login token somewhere else:
-
-- `keyring` (default): the system keyring.
-- `file`: a plaintext JSON file with `0600` permissions. Anyone who can read the file can read your Spotify token. A file that cannot be parsed is moved aside to `<path>.corrupt-<timestamp>` so the next login can rebuild it.
-- `command`: an external secret manager such as `pass` or `oo7`. `command.get` prints the token on stdout; `command.set` reads the token from stdin and stores it.
-
-Whatever the backend, a stored value that is not a usable token (`null`, `{}`, no access and no refresh token, or invalid JSON) is treated as missing, so the next login replaces it.
-
-`command.get` must exit non-zero **only** when no token exists yet. By default any non-zero exit means "log in again"; a locked `gpg-agent` or a broken `pass` install would then trigger a login that overwrites a still-valid entry. Set `not-found-exit-codes` to the codes that really mean "missing" so other failures stop the app with the command's stderr instead. Signal-killed commands, output larger than the internal limit, and unlisted exit codes always surface as errors.
-
-Plaintext file:
-
-```yaml
-auth:
-  client_id: your_spotify_app_client_id
-  token-store:
-    backend: file
-    file:
-      path: ~/.config/lazyspotify/token.json
-```
-
-Password Store (`pass`):
-
-```yaml
-auth:
-  client_id: your_spotify_app_client_id
-  token-store:
-    backend: command
-    command:
-      get: [pass, show, lazyspotify/token]
-      set: [pass, insert, -m, -f, lazyspotify/token]
-      # `pass show` exits 1 when the entry is absent and 2 for GPG failures.
-      not-found-exit-codes: [1]
-```
-
-The `get` command is expected to fail when no token exists yet, so the first run still shows the login screen. The configured token key (`auth.token-store.key`) is exported to both commands as `LAZYSPOTIFY_TOKEN_KEY`. Changing backends does not migrate existing tokens, so you log in once more after switching.
-
-### Track-change hook
-
-`hooks.on_track_change` runs a command each time the playing track changes. It is an argv list, run without a shell. `{title}`, `{artist}`, `{album}` and `{uri}` are replaced in each argument, and the same values are set as `LS_TITLE`, `LS_ARTIST`, `LS_ALBUM` and `LS_URI`. The command is killed after 2 seconds and when lazyspotify exits.
-
-Values are inserted as is, so a track called `--help` would be read as an option. Put `--` before the placeholders if the command supports it:
-
-```yaml
-hooks:
-  on_track_change: ["notify-send", "--", "{title}", "{artist}"]
-```
-
-lazyspotify also writes `$XDG_RUNTIME_DIR/lazyspotify/now-playing.json` (title, artist, album, uri, duration_ms, playing) when the track or play state changes.
-
-## Run
-
-Start the app with:
-
-```bash
-lazyspotify
-```
-
-If you built from source:
-
-```bash
-./target/lazyspotify
-```
-
-Print build metadata:
-
-```bash
-lazyspotify version
-```
-
-## Development
-
-```bash
-make run
-go test ./...
-```
-
-## Community
-
-- [Code of Conduct](./.github/CODE_OF_CONDUCT.md)
-- [Contributing Guide](./.github/CONTRIBUTING.md)
-- [Security Policy](./.github/SECURITY.md)
+crazyspotify is MIT licensed, like lazyspotify. See [LICENSE](LICENSE).

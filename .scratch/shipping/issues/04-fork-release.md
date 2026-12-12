@@ -1,6 +1,6 @@
 # E04: Fork release pipeline and daemon pin
 
-Status: ready-for-agent
+Status: wontfix (superseded by .scratch/release/issues/03-release-prep.md)
 Branch: t/e04-fork-release
 Blocked by: settings/03, playlists/02, shipping/01, shipping/02, shipping/03
 

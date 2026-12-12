@@ -3,7 +3,7 @@ package app
 import (
 	"context"
 	"fmt"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/theme"
+	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 	"os"
 	"strconv"
 	"strings"
@@ -11,26 +11,26 @@ import (
 
 	"charm.land/bubbles/v2/help"
 	tea "charm.land/bubbletea/v2"
-	uiauth "github.com/dubeyKartikay/lazyspotify/ui/v1/auth"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/common"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/lyrics"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/mediacenter"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/overlay"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/player"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/visualizer"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/workspace"
+	uiauth "github.com/sushantpadha/crazyspotify/ui/v1/auth"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
+	"github.com/sushantpadha/crazyspotify/ui/v1/lyrics"
+	"github.com/sushantpadha/crazyspotify/ui/v1/mediacenter"
+	"github.com/sushantpadha/crazyspotify/ui/v1/overlay"
+	"github.com/sushantpadha/crazyspotify/ui/v1/player"
+	"github.com/sushantpadha/crazyspotify/ui/v1/visualizer"
+	"github.com/sushantpadha/crazyspotify/ui/v1/workspace"
 
-	"github.com/dubeyKartikay/lazyspotify/core/cache"
-	"github.com/dubeyKartikay/lazyspotify/core/history"
-	"github.com/dubeyKartikay/lazyspotify/core/hooks"
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	coreplayer "github.com/dubeyKartikay/lazyspotify/core/player"
-	"github.com/dubeyKartikay/lazyspotify/core/session"
-	"github.com/dubeyKartikay/lazyspotify/core/ticker"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
-	"github.com/dubeyKartikay/lazyspotify/spotify"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/startup"
+	"github.com/sushantpadha/crazyspotify/core/cache"
+	"github.com/sushantpadha/crazyspotify/core/history"
+	"github.com/sushantpadha/crazyspotify/core/hooks"
+	"github.com/sushantpadha/crazyspotify/core/logger"
+	coreplayer "github.com/sushantpadha/crazyspotify/core/player"
+	"github.com/sushantpadha/crazyspotify/core/session"
+	"github.com/sushantpadha/crazyspotify/core/ticker"
+	"github.com/sushantpadha/crazyspotify/core/utils"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/spotify"
+	"github.com/sushantpadha/crazyspotify/ui/v1/startup"
 )
 
 type Model struct {
@@ -61,7 +61,7 @@ type Model struct {
 	now                func() time.Time
 	noticeUntil        time.Time       // when the current notice ends; see notice.go
 	wsSaved            workspace.Saved // last panel state written; see workspace.go
-	startup            startup.Status // daemon wait and crash screen; see crash.go
+	startup            startup.Status  // daemon wait and crash screen; see crash.go
 }
 
 type mediaLoadedMsg struct {
@@ -227,7 +227,7 @@ func (m *Model) start() error {
 		}
 	}
 	// Route the browser to the daemon's pairing page right after the
-	// lazyspotify login so the player is connected in the same browser
+	// crazyspotify login so the player is connected in the same browser
 	// session instead of asking the user to log in a second time.
 	m.authModel.Authenticator().SetPostAuthRedirect(m.player.PendingPairing)
 

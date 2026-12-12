@@ -1,2 +1,2 @@
-target/lazyspotify usr/bin/
-target/lazyspotify-librespot usr/lib/lazyspotify/
+target/crazyspotify usr/bin/
+target/crazyspotify-librespot usr/lib/crazyspotify/

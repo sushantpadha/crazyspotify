@@ -7,7 +7,7 @@ import (
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/overlay"
+	"github.com/sushantpadha/crazyspotify/ui/v1/overlay"
 )
 
 // C4 add to playlist (ticket 05): + opens the playlist picker overlay.

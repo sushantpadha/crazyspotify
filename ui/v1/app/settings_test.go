@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dubeyKartikay/lazyspotify/core/settings"
-	"github.com/dubeyKartikay/lazyspotify/core/state"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
+	"github.com/sushantpadha/crazyspotify/core/settings"
+	"github.com/sushantpadha/crazyspotify/core/state"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 )
 
 func readConfigYML(t *testing.T) string {
@@ -128,7 +128,7 @@ func TestSettingsThemeAppliesLive(t *testing.T) {
 
 func TestSettingsKeepComments(t *testing.T) {
 	dir := t.TempDir()
-	cfgPath := filepath.Join(dir, "config", "lazyspotify", "config.yml")
+	cfgPath := filepath.Join(dir, "config", "crazyspotify", "config.yml")
 	if err := os.MkdirAll(filepath.Dir(cfgPath), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -221,7 +221,7 @@ func TestVisualizerAndLyricsKeysWithPanelOpen(t *testing.T) {
 
 func TestSettingsMigrateLegacyOnStart(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("LAZYSPOTIFY_STATE_DIR", filepath.Join(dir, "state", "lazyspotify"))
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", filepath.Join(dir, "state", "crazyspotify"))
 	off := false
 	if err := state.Save("lyrics.json", struct {
 		Off *bool `json:"off"`

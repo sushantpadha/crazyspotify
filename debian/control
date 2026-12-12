@@ -1,12 +1,11 @@
-Source: lazyspotify
+Source: crazyspotify
 Section: sound
 Priority: optional
-Maintainer: lazyspotify maintainers <actions@github.com>
+Maintainer: Sushant Padha <sushant.padha@gmail.com>
 Rules-Requires-Root: no
 Build-Depends:
  debhelper-compat (= 13),
  gcc,
- golang-any,
  libasound2-dev,
  libflac-dev,
  libmpg123-dev,
@@ -14,15 +13,18 @@ Build-Depends:
  libvorbis-dev,
  pkgconf
 Standards-Version: 4.7.0
-Homepage: https://github.com/dubeyKartikay/lazyspotify
+Homepage: https://github.com/sushantpadha/crazyspotify
 
-Package: lazyspotify
+Package: crazyspotify
 Architecture: amd64
 Depends:
  ${misc:Depends},
  ${shlibs:Depends}
+Recommends:
+ cava,
+ wl-clipboard | xclip | xsel
 Description: Terminal Spotify client bundled with a patched go-librespot daemon
- lazyspotify is a terminal Spotify client that uses a patched go-librespot
+ crazyspotify is a terminal Spotify client that uses a patched go-librespot
  daemon for playback.
  .
  Linux users need a working Secret Service-compatible keyring at runtime.

@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/theme"
+	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 )
 
 type cassette struct {
@@ -207,7 +207,7 @@ func cassetteLabel() string {
 		Background(theme.Current().LabelBg).
 		Bold(true)
 	return accentStyle.Render(" ★ ") +
-		labelStyle.Render(" LAZYSPOTIFY ") +
+		labelStyle.Render(" CRAZYSPOTIFY ") +
 		accentStyle.Render("C-60") +
 		accentStyle.Render(" ★ ")
 }

@@ -4,12 +4,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/core/state"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/core/state"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 func TestSaverTracksPositionAndSavesEvery15s(t *testing.T) {
-	t.Setenv("LAZYSPOTIFY_STATE_DIR", t.TempDir())
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", t.TempDir())
 	clk := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
 	now := func() time.Time { return clk }
 	s, err := New(now)
@@ -70,7 +70,7 @@ func TestSaverTracksPositionAndSavesEvery15s(t *testing.T) {
 }
 
 func TestStoppedResumesFromStart(t *testing.T) {
-	t.Setenv("LAZYSPOTIFY_STATE_DIR", t.TempDir())
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", t.TempDir())
 	clk := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
 	s, err := New(func() time.Time { return clk })
 	if err != nil {

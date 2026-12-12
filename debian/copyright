@@ -1,9 +1,10 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: lazyspotify
-Source: https://github.com/dubeyKartikay/lazyspotify
+Upstream-Name: crazyspotify
+Source: https://github.com/sushantpadha/crazyspotify
 
 Files: *
-Copyright: 2026 Kartikay Dubey
+Copyright: 2026 Kartikay Dubey (original lazyspotify)
+           2026 Sushant Padha (crazyspotify fork)
 License: Expat
 
 Files: third_party/go-librespot/*

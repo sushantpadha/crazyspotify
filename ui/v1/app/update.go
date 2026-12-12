@@ -5,11 +5,11 @@ import (
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	"github.com/dubeyKartikay/lazyspotify/core/ticker"
-	uiauth "github.com/dubeyKartikay/lazyspotify/ui/v1/auth"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/common"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/player"
+	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/ticker"
+	uiauth "github.com/sushantpadha/crazyspotify/ui/v1/auth"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
+	"github.com/sushantpadha/crazyspotify/ui/v1/player"
 )
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {

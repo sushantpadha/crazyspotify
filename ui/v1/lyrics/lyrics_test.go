@@ -8,8 +8,8 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	core "github.com/dubeyKartikay/lazyspotify/core/lyrics"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
+	core "github.com/sushantpadha/crazyspotify/core/lyrics"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 )
 
 const bold = "\x1b[1m"
@@ -136,7 +136,7 @@ func TestNoLyricsAndHiding(t *testing.T) {
 }
 
 func TestStaleResponseIgnored(t *testing.T) {
-	t.Setenv("LAZYSPOTIFY_STATE_DIR", t.TempDir())
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", t.TempDir())
 	setOn(t, true)
 	p := &fakeProvider{res: synced()}
 	m := &Model{provider: p}
@@ -156,7 +156,7 @@ func TestStaleResponseIgnored(t *testing.T) {
 }
 
 func TestMetadataFetchRules(t *testing.T) {
-	t.Setenv("LAZYSPOTIFY_STATE_DIR", t.TempDir())
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", t.TempDir())
 	setOn(t, true)
 	p := &fakeProvider{err: errors.New("offline")}
 	m := &Model{provider: p}

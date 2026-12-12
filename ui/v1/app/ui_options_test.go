@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dubeyKartikay/lazyspotify/core/ticker"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
+	"github.com/sushantpadha/crazyspotify/core/ticker"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 )
 
 func withUI(t *testing.T, cassette, width string) {
@@ -23,7 +23,7 @@ func TestMinimalCassetteGolden(t *testing.T) {
 		h.Emit(testSongEvent())
 		h.Key("P")
 		v := h.View()
-		if strings.Contains(v, "LAZYSPOTIFY") {
+		if strings.Contains(v, "CRAZYSPOTIFY") {
 			t.Fatal("classic cassette still drawn")
 		}
 		assertGolden(t, fmt.Sprintf("cassette_minimal_%dx%d", sz[0], sz[1]), v)
@@ -76,7 +76,7 @@ func TestSettingsMenuAppliesCassetteAndPanelWidth(t *testing.T) {
 		t.Fatalf("panel_width = %q", got)
 	}
 	h.Key("esc")
-	if v := h.View(); strings.Contains(v, "LAZYSPOTIFY") || v == narrow {
+	if v := h.View(); strings.Contains(v, "CRAZYSPOTIFY") || v == narrow {
 		t.Fatalf("view did not follow the settings:\n%s", v)
 	}
 }

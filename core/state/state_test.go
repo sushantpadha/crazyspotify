@@ -17,7 +17,7 @@ type sample struct {
 func setup(t *testing.T) string {
 	t.Helper()
 	dir := filepath.Join(t.TempDir(), "state")
-	t.Setenv("LAZYSPOTIFY_STATE_DIR", dir)
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", dir)
 	return dir
 }
 
@@ -193,9 +193,9 @@ func TestDirEnvOverride(t *testing.T) {
 	if err != nil || got != dir {
 		t.Fatalf("Dir() = %q, %v; want %q", got, err, dir)
 	}
-	t.Setenv("LAZYSPOTIFY_STATE_DIR", "")
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", "")
 	t.Setenv("XDG_STATE_HOME", "/tmp/xdg")
-	want := "/tmp/xdg/lazyspotify"
+	want := "/tmp/xdg/crazyspotify"
 	if runtime.GOOS == "darwin" {
 		return
 	}
