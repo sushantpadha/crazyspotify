@@ -10,8 +10,8 @@ import (
 
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/lazify/core/logger"
+	"github.com/sushantpadha/lazify/librespot/models"
 )
 
 type eventSocket struct {

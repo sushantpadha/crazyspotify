@@ -9,9 +9,9 @@ import (
 	"os/exec"
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/core/auth"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
-	"github.com/dubeyKartikay/lazyspotify/librespot"
+	"github.com/sushantpadha/lazify/core/auth"
+	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/lazify/librespot"
 	"github.com/godbus/dbus/v5"
 )
 

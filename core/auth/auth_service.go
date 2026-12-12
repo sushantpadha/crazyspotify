@@ -55,7 +55,7 @@ func (a *AuthService) GetTokenChannel() chan *oauth2.Token {
 }
 
 // SetPostAuthRedirect registers a provider for a follow-up URL the browser
-// should be sent to after a successful login. lazyspotify uses it to route the
+// should be sent to after a successful login. lazify uses it to route the
 // user straight to the daemon's device pairing page in the same browser
 // session, so the player is connected without a second login.
 func (a *AuthService) SetPostAuthRedirect(provider func() (url string, code string, ok bool)) {

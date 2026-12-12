@@ -2,12 +2,12 @@ package mediacenter
 
 import (
 	tea "charm.land/bubbletea/v2"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/common"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/displayscreen"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/fullscreen"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/mediapanel"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/player"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/workspace"
+	"github.com/sushantpadha/lazify/ui/v1/common"
+	"github.com/sushantpadha/lazify/ui/v1/displayscreen"
+	"github.com/sushantpadha/lazify/ui/v1/fullscreen"
+	"github.com/sushantpadha/lazify/ui/v1/mediapanel"
+	"github.com/sushantpadha/lazify/ui/v1/player"
+	"github.com/sushantpadha/lazify/ui/v1/workspace"
 )
 
 type Model struct {

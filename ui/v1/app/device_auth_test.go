@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/lazify/librespot/models"
 )
 
 func TestDeviceAuthScreenAndApproval(t *testing.T) {

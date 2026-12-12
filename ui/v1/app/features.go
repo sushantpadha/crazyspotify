@@ -2,8 +2,8 @@ package app
 
 import (
 	tea "charm.land/bubbletea/v2"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/overlay"
+	"github.com/sushantpadha/lazify/librespot/models"
+	"github.com/sushantpadha/lazify/ui/v1/overlay"
 )
 
 // Lane C features (repeat, like, add to playlist, output, queue) each live in

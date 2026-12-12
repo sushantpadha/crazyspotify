@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/core/cache"
-	"github.com/dubeyKartikay/lazyspotify/core/settings"
-	"github.com/dubeyKartikay/lazyspotify/core/state"
+	"github.com/sushantpadha/lazify/core/cache"
+	"github.com/sushantpadha/lazify/core/settings"
+	"github.com/sushantpadha/lazify/core/state"
 )
 
 // cacheInUse is set by useCache; otherwise the harness turns the cache off so

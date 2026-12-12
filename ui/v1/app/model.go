@@ -3,7 +3,7 @@ package app
 import (
 	"context"
 	"fmt"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/theme"
+	"github.com/sushantpadha/lazify/ui/v1/theme"
 	"os"
 	"strconv"
 	"strings"
@@ -11,26 +11,26 @@ import (
 
 	"charm.land/bubbles/v2/help"
 	tea "charm.land/bubbletea/v2"
-	uiauth "github.com/dubeyKartikay/lazyspotify/ui/v1/auth"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/common"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/lyrics"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/mediacenter"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/overlay"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/player"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/visualizer"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/workspace"
+	uiauth "github.com/sushantpadha/lazify/ui/v1/auth"
+	"github.com/sushantpadha/lazify/ui/v1/common"
+	"github.com/sushantpadha/lazify/ui/v1/lyrics"
+	"github.com/sushantpadha/lazify/ui/v1/mediacenter"
+	"github.com/sushantpadha/lazify/ui/v1/overlay"
+	"github.com/sushantpadha/lazify/ui/v1/player"
+	"github.com/sushantpadha/lazify/ui/v1/visualizer"
+	"github.com/sushantpadha/lazify/ui/v1/workspace"
 
-	"github.com/dubeyKartikay/lazyspotify/core/cache"
-	"github.com/dubeyKartikay/lazyspotify/core/history"
-	"github.com/dubeyKartikay/lazyspotify/core/hooks"
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	coreplayer "github.com/dubeyKartikay/lazyspotify/core/player"
-	"github.com/dubeyKartikay/lazyspotify/core/session"
-	"github.com/dubeyKartikay/lazyspotify/core/ticker"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
-	"github.com/dubeyKartikay/lazyspotify/spotify"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/startup"
+	"github.com/sushantpadha/lazify/core/cache"
+	"github.com/sushantpadha/lazify/core/history"
+	"github.com/sushantpadha/lazify/core/hooks"
+	"github.com/sushantpadha/lazify/core/logger"
+	coreplayer "github.com/sushantpadha/lazify/core/player"
+	"github.com/sushantpadha/lazify/core/session"
+	"github.com/sushantpadha/lazify/core/ticker"
+	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/lazify/librespot/models"
+	"github.com/sushantpadha/lazify/spotify"
+	"github.com/sushantpadha/lazify/ui/v1/startup"
 )
 
 type Model struct {
@@ -227,7 +227,7 @@ func (m *Model) start() error {
 		}
 	}
 	// Route the browser to the daemon's pairing page right after the
-	// lazyspotify login so the player is connected in the same browser
+	// lazify login so the player is connected in the same browser
 	// session instead of asking the user to log in a second time.
 	m.authModel.Authenticator().SetPostAuthRedirect(m.player.PendingPairing)
 

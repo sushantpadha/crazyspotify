@@ -70,8 +70,8 @@ mkdir -p "${bundle_dir}/third_party/go-librespot"
 tar -C "${daemon_dir}" --exclude=.git -cf - . | tar -xf - -C "${bundle_dir}/third_party/go-librespot"
 
 cat > "${bundle_dir}/packaging/source-bundle-metadata.env" <<EOF
-LAZYSPOTIFY_VERSION=$(release_version)
-LAZYSPOTIFY_COMMIT=$(current_commit)
+LAZIFY_VERSION=$(release_version)
+LAZIFY_COMMIT=$(current_commit)
 DAEMON_REPO=$(daemon_repo)
 DAEMON_TAG=$(daemon_tag)
 DAEMON_COMMIT=$(daemon_commit)

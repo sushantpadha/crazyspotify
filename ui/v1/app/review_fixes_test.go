@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"charm.land/lipgloss/v2"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
+	"github.com/sushantpadha/lazify/core/utils"
 )
 
 // A filter that is open when the theme changes takes the new colours: the

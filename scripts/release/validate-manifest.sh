@@ -16,7 +16,7 @@ commit="$(daemon_commit)"
 bundle="$(bundle_version)"
 
 if [[ -z "${version}" ]]; then
-  echo "lazyspotify_version is required" >&2
+  echo "lazify_version is required" >&2
   exit 1
 fi
 

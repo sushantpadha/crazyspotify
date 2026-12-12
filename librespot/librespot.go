@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/core/daemon"
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/lazify/core/daemon"
+	"github.com/sushantpadha/lazify/core/logger"
+	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/lazify/librespot/models"
 )
 
 type Librespot struct {

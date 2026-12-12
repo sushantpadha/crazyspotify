@@ -8,7 +8,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
+	"github.com/sushantpadha/lazify/core/utils"
 )
 
 type Kind int

@@ -2,7 +2,7 @@ package mediacenter
 
 import (
 	"charm.land/lipgloss/v2"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
+	"github.com/sushantpadha/lazify/core/utils"
 )
 
 // panelCols is the side panel width in columns. Medium is the original fixed

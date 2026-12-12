@@ -195,8 +195,8 @@ func TestValidateStartupConfigAcceptsTokenStoreBackends(t *testing.T) {
 
 	commandCfg := validConfig()
 	commandCfg.Auth.TokenStore.Backend = TokenStoreBackendCommand
-	commandCfg.Auth.TokenStore.Command.Get = []string{"pass", "show", "lazyspotify/token"}
-	commandCfg.Auth.TokenStore.Command.Set = []string{"pass", "insert", "-m", "-f", "lazyspotify/token"}
+	commandCfg.Auth.TokenStore.Command.Get = []string{"pass", "show", "lazify/token"}
+	commandCfg.Auth.TokenStore.Command.Set = []string{"pass", "insert", "-m", "-f", "lazify/token"}
 	if err := validateStartupConfig(commandCfg); err != nil {
 		t.Fatalf("validateStartupConfig(command) error = %v, want nil", err)
 	}
@@ -227,7 +227,7 @@ func TestValidateStartupConfigRejectsIncompleteCommandTokenStore(t *testing.T) {
 		t.Fatalf("validateStartupConfig() = %q, want missing get command context", err.Error())
 	}
 
-	cfg.Auth.TokenStore.Command.Get = []string{"pass", "show", "lazyspotify/token"}
+	cfg.Auth.TokenStore.Command.Get = []string{"pass", "show", "lazify/token"}
 	err = validateStartupConfig(cfg)
 	if err == nil {
 		t.Fatal("validateStartupConfig() = nil, want error")
@@ -256,13 +256,13 @@ func TestLoadConfigReadsTokenStoreSettings(t *testing.T) {
 		"      get:",
 		"        - pass",
 		"        - show",
-		"        - lazyspotify/token",
+		"        - lazify/token",
 		"      set:",
 		"        - pass",
 		"        - insert",
 		"        - -m",
 		"        - -f",
-		"        - lazyspotify/token",
+		"        - lazify/token",
 		"      timeout: 25",
 		"",
 	}, "\n")
@@ -277,11 +277,11 @@ func TestLoadConfigReadsTokenStoreSettings(t *testing.T) {
 	if got := cfg.Auth.TokenStore.Backend; got != TokenStoreBackendCommand {
 		t.Fatalf("Auth.TokenStore.Backend = %q, want %q", got, TokenStoreBackendCommand)
 	}
-	wantGet := "pass show lazyspotify/token"
+	wantGet := "pass show lazify/token"
 	if got := strings.Join(cfg.Auth.TokenStore.Command.Get, " "); got != wantGet {
 		t.Fatalf("Auth.TokenStore.Command.Get = %q, want %q", got, wantGet)
 	}
-	wantSet := "pass insert -m -f lazyspotify/token"
+	wantSet := "pass insert -m -f lazify/token"
 	if got := strings.Join(cfg.Auth.TokenStore.Command.Set, " "); got != wantSet {
 		t.Fatalf("Auth.TokenStore.Command.Set = %q, want %q", got, wantSet)
 	}
@@ -344,13 +344,13 @@ func TestLoadConfigSplitsCommandEnvIntoArgv(t *testing.T) {
 	}{
 		{
 			name: "space separated",
-			env:  "pass show lazyspotify/token",
-			want: []string{"pass", "show", "lazyspotify/token"},
+			env:  "pass show lazify/token",
+			want: []string{"pass", "show", "lazify/token"},
 		},
 		{
 			name: "quoted arguments keep spaces",
-			env:  `pass insert -m -f "lazyspotify/work token"`,
-			want: []string{"pass", "insert", "-m", "-f", "lazyspotify/work token"},
+			env:  `pass insert -m -f "lazify/work token"`,
+			want: []string{"pass", "insert", "-m", "-f", "lazify/work token"},
 		},
 		{
 			name: "single quotes",
@@ -400,8 +400,8 @@ func TestLoadConfigSplitsCommandStringFromYAML(t *testing.T) {
 		"  token-store:",
 		"    backend: command",
 		"    command:",
-		"      get: pass show lazyspotify/token",
-		"      set: pass insert -m -f lazyspotify/token",
+		"      get: pass show lazify/token",
+		"      set: pass insert -m -f lazify/token",
 		"",
 	}, "\n")
 	if err := os.WriteFile(configPath, []byte(config), 0644); err != nil {
@@ -412,7 +412,7 @@ func TestLoadConfigSplitsCommandStringFromYAML(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadConfig() error = %v, want nil", err)
 	}
-	want := "pass show lazyspotify/token"
+	want := "pass show lazify/token"
 	if got := strings.Join(cfg.Auth.TokenStore.Command.Get, " "); got != want {
 		t.Fatalf("Command.Get = %q, want %q split into argv", got, want)
 	}
@@ -436,7 +436,7 @@ func TestLoadConfigRejectsUnbalancedCommandEnvQuotes(t *testing.T) {
 }
 
 func TestValidateTokenStoreConfigRejectsBadFilePaths(t *testing.T) {
-	for _, path := range []string{"~", "~/", "~other/token.json", "/var/lib/lazyspotify/"} {
+	for _, path := range []string{"~", "~/", "~other/token.json", "/var/lib/lazify/"} {
 		cfg := validConfig()
 		cfg.Auth.TokenStore.Backend = TokenStoreBackendFile
 		cfg.Auth.TokenStore.File.Path = path
@@ -455,8 +455,8 @@ func TestValidateTokenStoreConfigRejectsNonPositiveNotFoundExitCode(t *testing.T
 	for _, code := range []int{-1, 0} {
 		cfg := validConfig()
 		cfg.Auth.TokenStore.Backend = TokenStoreBackendCommand
-		cfg.Auth.TokenStore.Command.Get = []string{"pass", "show", "lazyspotify/token"}
-		cfg.Auth.TokenStore.Command.Set = []string{"pass", "insert", "-m", "-f", "lazyspotify/token"}
+		cfg.Auth.TokenStore.Command.Get = []string{"pass", "show", "lazify/token"}
+		cfg.Auth.TokenStore.Command.Set = []string{"pass", "insert", "-m", "-f", "lazify/token"}
 		cfg.Auth.TokenStore.Command.NotFoundExitCodes = []int{code}
 
 		err := validateStartupConfig(cfg)
@@ -486,8 +486,8 @@ func TestLoadConfigReadsTokenStoreKeyAndExitCodes(t *testing.T) {
 		"    backend: command",
 		"    key: custom-key",
 		"    command:",
-		"      get: [pass, show, lazyspotify/token]",
-		"      set: [pass, insert, -m, -f, lazyspotify/token]",
+		"      get: [pass, show, lazify/token]",
+		"      set: [pass, insert, -m, -f, lazify/token]",
 		"      not-found-exit-codes: [1, 3]",
 		"",
 	}, "\n")

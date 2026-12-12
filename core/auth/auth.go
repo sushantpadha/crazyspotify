@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
+	"github.com/sushantpadha/lazify/core/logger"
+	"github.com/sushantpadha/lazify/core/utils"
 	"github.com/zmb3/spotify/v2"
 	"golang.org/x/oauth2"
 )

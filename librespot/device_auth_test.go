@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/lazify/librespot/models"
 )
 
 func TestGetAuthCode(t *testing.T) {

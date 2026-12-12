@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/core/session"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
-	"github.com/dubeyKartikay/lazyspotify/internal/testkit/fakedaemon"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/lazify/core/session"
+	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/lazify/internal/testkit/fakedaemon"
+	"github.com/sushantpadha/lazify/librespot/models"
 )
 
 const resumePlaylist = "spotify:playlist:pl1"

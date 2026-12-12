@@ -1,7 +1,7 @@
-Source: lazyspotify
+Source: lazify
 Section: sound
 Priority: optional
-Maintainer: lazyspotify maintainers <actions@github.com>
+Maintainer: lazify maintainers <actions@github.com>
 Rules-Requires-Root: no
 Build-Depends:
  debhelper-compat (= 13),
@@ -14,15 +14,15 @@ Build-Depends:
  libvorbis-dev,
  pkgconf
 Standards-Version: 4.7.0
-Homepage: https://github.com/dubeyKartikay/lazyspotify
+Homepage: https://github.com/sushantpadha/lazify
 
-Package: lazyspotify
+Package: lazify
 Architecture: amd64
 Depends:
  ${misc:Depends},
  ${shlibs:Depends}
 Description: Terminal Spotify client bundled with a patched go-librespot daemon
- lazyspotify is a terminal Spotify client that uses a patched go-librespot
+ lazify is a terminal Spotify client that uses a patched go-librespot
  daemon for playback.
  .
  Linux users need a working Secret Service-compatible keyring at runtime.

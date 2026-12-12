@@ -6,11 +6,11 @@ import (
 	"charm.land/bubbles/v2/help"
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	"github.com/dubeyKartikay/lazyspotify/core/settings"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/overlay"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/settingsmenu"
+	"github.com/sushantpadha/lazify/core/logger"
+	"github.com/sushantpadha/lazify/core/settings"
+	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/lazify/ui/v1/overlay"
+	"github.com/sushantpadha/lazify/ui/v1/settingsmenu"
 )
 
 // F01 settings menu: , opens it, v and y flip their setting through the same

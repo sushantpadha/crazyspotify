@@ -8,9 +8,9 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/dubeyKartikay/lazyspotify/core/textutil"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/common"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/theme"
+	"github.com/sushantpadha/lazify/core/textutil"
+	"github.com/sushantpadha/lazify/ui/v1/common"
+	"github.com/sushantpadha/lazify/ui/v1/theme"
 )
 
 // maxFullLoad is the largest list the filter fetches in full before filtering.

@@ -8,7 +8,7 @@ export GOMODCACHE := $(GOPATH)/pkg/mod
 export XDG_CACHE_HOME := $(CURDIR)/.cache
 export GOCACHE := $(XDG_CACHE_HOME)/go-build
 
-PACKAGE_DAEMON_PATH := /usr/lib/lazyspotify/lazyspotify-librespot
+PACKAGE_DAEMON_PATH := /usr/lib/lazify/lazify-librespot
 VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/-[^-]*$$//; s/~.*$$//')
 COMMIT := $(if $(SOURCE_COMMIT),$(SOURCE_COMMIT),unknown)
 BUILD_DATE := $(if $(BUILD_DATE),$(BUILD_DATE),$(shell date -u +%Y-%m-%dT%H:%M:%SZ))
@@ -21,13 +21,13 @@ override_dh_auto_build:
 	mkdir -p target $(GOMODCACHE) $(GOCACHE)
 	go build -trimpath -buildvcs=false \
 		-mod=vendor \
-		-ldflags "-X github.com/dubeyKartikay/lazyspotify/buildinfo.Version=$(VERSION) -X github.com/dubeyKartikay/lazyspotify/buildinfo.Commit=$(COMMIT) -X github.com/dubeyKartikay/lazyspotify/buildinfo.BuildDate=$(BUILD_DATE) -X github.com/dubeyKartikay/lazyspotify/buildinfo.PackagedDaemonPath=$(PACKAGE_DAEMON_PATH)" \
-		-o target/lazyspotify \
-		./cmd/lazyspotify
+		-ldflags "-X github.com/sushantpadha/lazify/buildinfo.Version=$(VERSION) -X github.com/sushantpadha/lazify/buildinfo.Commit=$(COMMIT) -X github.com/sushantpadha/lazify/buildinfo.BuildDate=$(BUILD_DATE) -X github.com/sushantpadha/lazify/buildinfo.PackagedDaemonPath=$(PACKAGE_DAEMON_PATH)" \
+		-o target/lazify \
+		./cmd/lazify
 	cd third_party/go-librespot && go build -trimpath -buildvcs=false \
 		-mod=vendor \
 		-ldflags "-X github.com/devgianlu/go-librespot.version=$(DAEMON_VERSION)" \
-		-o $(CURDIR)/target/lazyspotify-librespot \
+		-o $(CURDIR)/target/lazify-librespot \
 		./cmd/daemon
 
 override_dh_auto_test:

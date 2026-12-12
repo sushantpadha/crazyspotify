@@ -34,7 +34,7 @@ require_command() {
 }
 
 release_version() {
-  manifest_value "lazyspotify_version" | sed 's/^v//'
+  manifest_value "lazify_version" | sed 's/^v//'
 }
 
 release_tag() {
@@ -58,7 +58,7 @@ bundle_version() {
 }
 
 artifact_prefix() {
-  printf 'lazyspotify-v%s' "$(release_version)"
+  printf 'lazify-v%s' "$(release_version)"
 }
 
 source_bundle_dirname() {
@@ -129,7 +129,7 @@ github_repository() {
     return
   fi
 
-  printf 'dubeyKartikay/lazyspotify\n'
+  printf 'sushantpadha/lazify\n'
 }
 
 release_asset_url() {
@@ -151,13 +151,13 @@ sha256_file() {
   shasum -a 256 "${path}" | awk '{ print $1 }'
 }
 
-lazyspotify_ldflags() {
+lazify_ldflags() {
   local version="$1"
   local commit="$2"
   local build_date="$3"
   local daemon_path="$4"
 
-  printf -- '-X github.com/dubeyKartikay/lazyspotify/buildinfo.Version=%s -X github.com/dubeyKartikay/lazyspotify/buildinfo.Commit=%s -X github.com/dubeyKartikay/lazyspotify/buildinfo.BuildDate=%s -X github.com/dubeyKartikay/lazyspotify/buildinfo.PackagedDaemonPath=%s' \
+  printf -- '-X github.com/sushantpadha/lazify/buildinfo.Version=%s -X github.com/sushantpadha/lazify/buildinfo.Commit=%s -X github.com/sushantpadha/lazify/buildinfo.BuildDate=%s -X github.com/sushantpadha/lazify/buildinfo.PackagedDaemonPath=%s' \
     "${version}" \
     "${commit}" \
     "${build_date}" \

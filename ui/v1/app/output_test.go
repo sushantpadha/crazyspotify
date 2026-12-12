@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dubeyKartikay/lazyspotify/core/output"
+	"github.com/sushantpadha/lazify/core/output"
 )
 
 func stubOutputs(h *harness, devs ...string) {

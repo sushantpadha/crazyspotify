@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	uiauth "github.com/dubeyKartikay/lazyspotify/ui/v1/auth"
+	uiauth "github.com/sushantpadha/lazify/ui/v1/auth"
 )
 
 func TestCallbackInputReceivesURLPunctuation(t *testing.T) {

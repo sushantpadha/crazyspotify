@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dubeyKartikay/lazyspotify/core/auth"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
+	"github.com/sushantpadha/lazify/core/auth"
+	"github.com/sushantpadha/lazify/core/utils"
 )
 
 func checkClientID(e Env) Result {
@@ -27,7 +27,7 @@ func checkTokenStore(e Env) Result {
 	case err == nil:
 		return Result{OK, backend + " store holds a saved login", ""}
 	case errors.Is(err, auth.ErrTokenNotFound):
-		return Result{Warn, backend + " store is readable but holds no login yet", "start lazyspotify and log in"}
+		return Result{Warn, backend + " store is readable but holds no login yet", "start lazify and log in"}
 	default:
 		return Result{Fail, fmt.Sprintf("%s store unreadable: %v", backend, err),
 			`check auth.token-store settings, or set auth.token-store.backend to "file"`}

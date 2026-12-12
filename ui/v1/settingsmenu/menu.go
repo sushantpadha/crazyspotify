@@ -5,9 +5,9 @@ package settingsmenu
 import (
 	"fmt"
 
-	"github.com/dubeyKartikay/lazyspotify/core/settings"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/overlay"
+	"github.com/sushantpadha/lazify/core/settings"
+	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/lazify/ui/v1/overlay"
 )
 
 const (

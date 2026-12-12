@@ -5,10 +5,10 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	"github.com/dubeyKartikay/lazyspotify/core/session"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/lazify/core/logger"
+	"github.com/sushantpadha/lazify/core/session"
+	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/lazify/librespot/models"
 )
 
 func newSession() *session.Saver {

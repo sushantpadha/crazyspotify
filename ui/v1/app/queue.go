@@ -10,10 +10,10 @@ import (
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
-	"github.com/dubeyKartikay/lazyspotify/core/player"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/common"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/overlay"
+	"github.com/sushantpadha/lazify/core/player"
+	"github.com/sushantpadha/lazify/librespot/models"
+	"github.com/sushantpadha/lazify/ui/v1/common"
+	"github.com/sushantpadha/lazify/ui/v1/overlay"
 )
 
 // C1 queue (ticket 07): a adds to the queue, Q opens the queue overlay.

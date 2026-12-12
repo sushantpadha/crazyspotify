@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
+	"github.com/sushantpadha/lazify/core/utils"
 )
 
 func (h *harness) typeText(s string) {

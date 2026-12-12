@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/lazify/librespot/models"
 )
 
 func meta(uri string) models.PlayerEvent {
@@ -58,7 +58,7 @@ func TestNowPlaying(t *testing.T) {
 	t.Setenv("XDG_RUNTIME_DIR", dir)
 	r := New(nil)
 	read := func() map[string]any {
-		b, err := os.ReadFile(filepath.Join(dir, "lazyspotify", "now-playing.json"))
+		b, err := os.ReadFile(filepath.Join(dir, "lazify", "now-playing.json"))
 		if err != nil {
 			t.Fatal(err)
 		}

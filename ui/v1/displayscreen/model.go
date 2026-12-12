@@ -2,10 +2,10 @@ package displayscreen
 
 import (
 	"charm.land/lipgloss/v2"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/theme"
+	"github.com/sushantpadha/lazify/ui/v1/theme"
 )
 
-const idleDisplay = "Lazyspotify: The cutest terminal music player"
+const idleDisplay = "Lazify: The cutest terminal music player"
 
 type Model struct {
 	width        int

@@ -4,9 +4,9 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
-	corelyrics "github.com/dubeyKartikay/lazyspotify/core/lyrics"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	corelyrics "github.com/sushantpadha/lazify/core/lyrics"
+	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/lazify/librespot/models"
 )
 
 // newLyricsProvider builds the configured lyrics source. Tests replace it so

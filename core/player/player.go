@@ -6,9 +6,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	"github.com/dubeyKartikay/lazyspotify/librespot"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/lazify/core/logger"
+	"github.com/sushantpadha/lazify/librespot"
+	"github.com/sushantpadha/lazify/librespot/models"
 )
 
 type Player struct {
@@ -41,7 +41,7 @@ func (p *Player) AuthCodes() <-chan *models.DeviceAuth {
 
 // PendingPairing reports the daemon's outstanding device authorization code,
 // if any. It backs the post-login browser redirect that pairs the daemon in
-// the same browser session as the lazyspotify login.
+// the same browser session as the lazify login.
 func (p *Player) PendingPairing() (string, string, bool) {
 	l, err := p.requireLibrespot()
 	if err != nil {

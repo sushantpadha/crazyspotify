@@ -1,5 +1,5 @@
-lazyspotify (0.1.0-1) UNRELEASED; urgency=medium
+lazify (0.1.0-1) UNRELEASED; urgency=medium
 
   * Add distribution packaging scaffolding.
 
- -- lazyspotify release automation <actions@github.com>  Mon, 13 Apr 2026 00:00:00 +0000
+ -- lazify release automation <actions@github.com>  Mon, 13 Apr 2026 00:00:00 +0000

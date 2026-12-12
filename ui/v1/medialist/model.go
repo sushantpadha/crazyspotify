@@ -4,8 +4,8 @@ import (
 	"charm.land/bubbles/v2/list"
 	"charm.land/bubbles/v2/paginator"
 	"charm.land/lipgloss/v2"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/common"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/theme"
+	"github.com/sushantpadha/lazify/ui/v1/common"
+	"github.com/sushantpadha/lazify/ui/v1/theme"
 )
 
 type State int

@@ -5,9 +5,9 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/common"
+	"github.com/sushantpadha/lazify/core/logger"
+	"github.com/sushantpadha/lazify/librespot/models"
+	"github.com/sushantpadha/lazify/ui/v1/common"
 	"github.com/zmb3/spotify/v2"
 )
 

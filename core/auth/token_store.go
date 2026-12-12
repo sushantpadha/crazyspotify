@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
+	"github.com/sushantpadha/lazify/core/logger"
+	"github.com/sushantpadha/lazify/core/utils"
 	"golang.org/x/oauth2"
 )
 

@@ -50,15 +50,15 @@ tar -C "${tmpdir}" -xzf "${source_bundle}"
 bundle_root="${tmpdir}/$(source_bundle_dirname)"
 load_bundle_metadata "${bundle_root}"
 
-export SOURCE_COMMIT="${LAZYSPOTIFY_COMMIT:-$(current_commit)}"
+export SOURCE_COMMIT="${LAZIFY_COMMIT:-$(current_commit)}"
 export BUILD_DATE="${BUILD_DATE:-$(build_date_utc)}"
 export DAEMON_VERSION="${DAEMON_VERSION:-${DAEMON_TAG:-$(default_daemon_version)}}"
 
 prepare_build_tree() {
   local build_flavor="$1"
   local parent_dir="${tmpdir}/${build_flavor}"
-  local build_root="${parent_dir}/lazyspotify-$(release_version)"
-  local orig_tarball="${parent_dir}/lazyspotify_$(release_version).orig.tar.gz"
+  local build_root="${parent_dir}/lazify-$(release_version)"
+  local orig_tarball="${parent_dir}/lazify_$(release_version).orig.tar.gz"
 
   mkdir -p "${build_root}"
   tar -C "${bundle_root}" -cf - . | tar -xf - -C "${build_root}"
@@ -66,16 +66,16 @@ prepare_build_tree() {
   # Debian source format 3.0 (quilt) expects an adjacent orig tarball whose top-level
   # directory matches the package versioned source tree.
   tar -C "${parent_dir}" \
-    --exclude="lazyspotify-$(release_version)/debian" \
+    --exclude="lazify-$(release_version)/debian" \
     -czf "${orig_tarball}" \
-    "lazyspotify-$(release_version)"
+    "lazify-$(release_version)"
 
   cat > "${build_root}/debian/changelog" <<EOF
-lazyspotify ($(release_version)-1~${series}1) ${series}; urgency=medium
+lazify ($(release_version)-1~${series}1) ${series}; urgency=medium
 
   * Release $(release_version).
 
- -- lazyspotify release automation <actions@github.com>  $(date -R)
+ -- lazify release automation <actions@github.com>  $(date -R)
 EOF
   printf '%s\n' "${build_root}"
 }

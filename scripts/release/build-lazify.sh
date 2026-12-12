@@ -52,7 +52,7 @@ fi
 load_bundle_metadata "${source_dir}"
 
 if [[ -z "${commit}" ]]; then
-  commit="${LAZYSPOTIFY_COMMIT:-$(current_commit)}"
+  commit="${LAZIFY_COMMIT:-$(current_commit)}"
 fi
 
 if [[ -z "${build_date}" ]]; then
@@ -68,7 +68,7 @@ mkdir -p "$(dirname "${output}")"
   go build \
     -trimpath \
     -buildvcs=false \
-    -ldflags "$(lazyspotify_ldflags "${version#v}" "${commit}" "${build_date}" "${daemon_path}")" \
+    -ldflags "$(lazify_ldflags "${version#v}" "${commit}" "${build_date}" "${daemon_path}")" \
     -o "${output}" \
-    ./cmd/lazyspotify
+    ./cmd/lazify
 )

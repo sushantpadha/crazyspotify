@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/dubeyKartikay/lazyspotify/librespot"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/lazify/librespot"
+	"github.com/sushantpadha/lazify/librespot/models"
 )
 
 // StatusError is a POST the daemon answered with status >= 400. Check it with errors.As.

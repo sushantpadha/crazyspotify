@@ -2,7 +2,7 @@ package player
 
 import (
 	"charm.land/lipgloss/v2"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/theme"
+	"github.com/sushantpadha/lazify/ui/v1/theme"
 )
 
 type ButtonKind int

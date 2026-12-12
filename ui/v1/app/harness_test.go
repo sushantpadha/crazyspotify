@@ -15,15 +15,15 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"github.com/rs/zerolog"
 
-	"github.com/dubeyKartikay/lazyspotify/core/cache"
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	coreplayer "github.com/dubeyKartikay/lazyspotify/core/player"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
-	"github.com/dubeyKartikay/lazyspotify/internal/testkit/fakedaemon"
-	"github.com/dubeyKartikay/lazyspotify/internal/testkit/fakewebapi"
-	"github.com/dubeyKartikay/lazyspotify/librespot"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/visualizer"
+	"github.com/sushantpadha/lazify/core/cache"
+	"github.com/sushantpadha/lazify/core/logger"
+	coreplayer "github.com/sushantpadha/lazify/core/player"
+	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/lazify/internal/testkit/fakedaemon"
+	"github.com/sushantpadha/lazify/internal/testkit/fakewebapi"
+	"github.com/sushantpadha/lazify/librespot"
+	"github.com/sushantpadha/lazify/librespot/models"
+	"github.com/sushantpadha/lazify/ui/v1/visualizer"
 )
 
 var update = flag.Bool("update", false, "rewrite testdata/*.golden files")
@@ -84,7 +84,7 @@ func newHarnessWith(t *testing.T, dir string, w, h int, setup func(*harness)) *h
 		"HOME":                  "home",
 		"XDG_CONFIG_HOME":       "config",
 		"XDG_STATE_HOME":        "state",
-		"LAZYSPOTIFY_STATE_DIR": "state/lazyspotify",
+		"LAZIFY_STATE_DIR": "state/lazify",
 	} {
 		t.Setenv(env, filepath.Join(dir, sub))
 	}

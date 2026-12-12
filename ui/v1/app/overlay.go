@@ -4,7 +4,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/overlay"
+	"github.com/sushantpadha/lazify/ui/v1/overlay"
 )
 
 // While m.overlay is open it gets every key press and is drawn centred over

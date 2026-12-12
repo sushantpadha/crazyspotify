@@ -15,7 +15,7 @@ func TestPackageMetadataUsesReleaseVersionAndAudioDependencies(t *testing.T) {
 		t.Run(kind, func(t *testing.T) {
 			dir := t.TempDir()
 			manifest := filepath.Join(dir, "manifest.yaml")
-			if err := os.WriteFile(manifest, []byte("lazyspotify_version: \"0.5.2\"\ndaemon_tag: \"v0.8.0\"\n"), 0600); err != nil {
+			if err := os.WriteFile(manifest, []byte("lazify_version: \"0.5.2\"\ndaemon_tag: \"v0.8.0\"\n"), 0600); err != nil {
 				t.Fatal(err)
 			}
 			archive := filepath.Join(dir, "artifact.tar.gz")
@@ -30,10 +30,10 @@ func TestPackageMetadataUsesReleaseVersionAndAudioDependencies(t *testing.T) {
 				outputs = []string{filepath.Join(dir, "PKGBUILD"), filepath.Join(dir, ".SRCINFO")}
 				cmd = exec.Command("bash", "./render-aur-metadata.sh", "--archive", archive, "--pkgbuild-output", outputs[0], "--srcinfo-output", outputs[1])
 			} else {
-				outputs = []string{filepath.Join(dir, "lazyspotify.rb")}
+				outputs = []string{filepath.Join(dir, "lazify.rb")}
 				cmd = exec.Command("bash", "./render-homebrew-formula.sh", "--source-bundle", archive, "--output", outputs[0], "--commit", "test-commit", "--build-date", "2026-10-15T00:00:00Z")
 			}
-			cmd.Env = append(os.Environ(), "MANIFEST_PATH="+manifest, "GITHUB_REPOSITORY=dubeyKartikay/lazyspotify")
+			cmd.Env = append(os.Environ(), "MANIFEST_PATH="+manifest, "GITHUB_REPOSITORY=sushantpadha/lazify")
 			if output, err := cmd.CombinedOutput(); err != nil {
 				t.Fatalf("render: %v: %s", err, output)
 			}

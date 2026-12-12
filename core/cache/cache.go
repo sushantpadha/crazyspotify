@@ -16,10 +16,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	"github.com/dubeyKartikay/lazyspotify/core/state"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
-	"github.com/dubeyKartikay/lazyspotify/spotify"
+	"github.com/sushantpadha/lazify/core/logger"
+	"github.com/sushantpadha/lazify/core/state"
+	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/lazify/spotify"
 	zspotify "github.com/zmb3/spotify/v2"
 )
 

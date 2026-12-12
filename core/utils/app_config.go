@@ -13,7 +13,7 @@ import (
 	"github.com/spf13/viper"
 )
 
-const SpotifyClientIDHelpURL = "https://github.com/dubeyKartikay/lazyspotify?tab=readme-ov-file#set-up-your-spotify-client-id"
+const SpotifyClientIDHelpURL = "https://github.com/sushantpadha/lazify?tab=readme-ov-file#set-up-your-spotify-client-id"
 
 const (
 	appConfigFileName           = "config.yml"
@@ -29,7 +29,7 @@ const (
 	maxVisualizerFPS = 30
 )
 
-// Token store backends select where lazyspotify keeps the Spotify OAuth token.
+// Token store backends select where lazify keeps the Spotify OAuth token.
 const (
 	TokenStoreBackendKeyring = "keyring"
 	TokenStoreBackendFile    = "file"
@@ -363,7 +363,7 @@ func ensureAppConfigFile() (string, error) {
 	return configDir, nil
 }
 
-// ConfigDir reports the lazyspotify config directory without creating it.
+// ConfigDir reports the lazify config directory without creating it.
 func ConfigDir() string {
 	return getConfigDir()
 }
@@ -373,7 +373,7 @@ func getConfigDir() string {
 	if err != nil {
 		return ""
 	}
-	configDir := filepath.Join(dir, "lazyspotify")
+	configDir := filepath.Join(dir, "lazify")
 	return configDir
 }
 

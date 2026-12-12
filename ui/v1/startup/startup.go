@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"charm.land/lipgloss/v2"
-	"github.com/dubeyKartikay/lazyspotify/ui/v1/theme"
+	"github.com/sushantpadha/lazify/ui/v1/theme"
 )
 
 // HintAfter is how long the wait runs before the doctor hint appears.
@@ -16,8 +16,8 @@ const HintAfter = 20 * time.Second
 
 const (
 	// ConnectingHint is shown once the wait passes HintAfter.
-	ConnectingHint = "still connecting; if this keeps happening run `lazyspotify doctor`"
-	crashHint      = "run `lazyspotify doctor` to check your setup"
+	ConnectingHint = "still connecting; if this keeps happening run `lazify doctor`"
+	crashHint      = "run `lazify doctor` to check your setup"
 )
 
 // Status tracks one wait for the daemon. The zero value is idle.

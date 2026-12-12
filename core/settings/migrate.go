@@ -4,8 +4,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/dubeyKartikay/lazyspotify/core/state"
-	"github.com/dubeyKartikay/lazyspotify/core/utils"
+	"github.com/sushantpadha/lazify/core/state"
+	"github.com/sushantpadha/lazify/core/utils"
 )
 
 // legacy maps the old on/off state files to the config key that replaced them.

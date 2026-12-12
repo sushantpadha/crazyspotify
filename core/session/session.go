@@ -5,9 +5,9 @@ package session
 import (
 	"time"
 
-	"github.com/dubeyKartikay/lazyspotify/core/logger"
-	"github.com/dubeyKartikay/lazyspotify/core/state"
-	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/sushantpadha/lazify/core/logger"
+	"github.com/sushantpadha/lazify/core/state"
+	"github.com/sushantpadha/lazify/librespot/models"
 )
 
 const (

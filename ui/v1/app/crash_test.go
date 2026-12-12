@@ -22,7 +22,7 @@ func TestCrashScreenGolden(t *testing.T) {
 	h := newHarness(t, 100, 40)
 	h.Send(crashMsg())
 	v := h.View()
-	for _, want := range []string{"daemon log line 01", "daemon log line 20", "lazyspotify doctor", "r restart · q quit"} {
+	for _, want := range []string{"daemon log line 01", "daemon log line 20", "lazify doctor", "r restart · q quit"} {
 		if !strings.Contains(v, want) {
 			t.Fatalf("crash view missing %q:\n%s", want, v)
 		}
@@ -50,15 +50,15 @@ func TestCrashRestartReturnsToReadinessWait(t *testing.T) {
 	}
 
 	_, cmd := h.m.Update(tea.KeyPressMsg(tea.Key{Code: 'r', Text: "r"}))
-	if v := h.View(); !strings.Contains(v, "Connecting to Spotify… 0s") || strings.Contains(v, "lazyspotify doctor") {
+	if v := h.View(); !strings.Contains(v, "Connecting to Spotify… 0s") || strings.Contains(v, "lazify doctor") {
 		t.Fatalf("after r, want the readiness wait at 0 s:\n%s", v)
 	}
 	h.listen(clk, 19*time.Second)
-	if v := h.View(); !strings.Contains(v, "Connecting to Spotify… 19s") || strings.Contains(v, "lazyspotify doctor") {
+	if v := h.View(); !strings.Contains(v, "Connecting to Spotify… 19s") || strings.Contains(v, "lazify doctor") {
 		t.Fatalf("want no hint at 19 s:\n%s", v)
 	}
 	h.listen(clk, time.Second)
-	if v := h.View(); !strings.Contains(v, "Connecting to Spotify… 20s") || !strings.Contains(v, "run `lazyspotify doctor`") {
+	if v := h.View(); !strings.Contains(v, "Connecting to Spotify… 20s") || !strings.Contains(v, "run `lazify doctor`") {
 		t.Fatalf("hint missing at 20 s:\n%s", v)
 	}
 
@@ -82,7 +82,7 @@ func TestCrashFitsSmallTerminal(t *testing.T) {
 	h := newHarness(t, 80, 24)
 	h.Send(crashMsg())
 	v := h.View()
-	for _, want := range []string{"The Spotify daemon stopped", "daemon log line 20", "lazyspotify doctor", "r restart · q quit"} {
+	for _, want := range []string{"The Spotify daemon stopped", "daemon log line 20", "lazify doctor", "r restart · q quit"} {
 		if !strings.Contains(v, want) {
 			t.Fatalf("80x24 crash view missing %q:\n%s", want, v)
 		}
