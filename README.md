@@ -5,17 +5,14 @@ TUI Spotify client for Linux because I hate Electron apps. Forked from
 
 ![crazyspotify playing a playlist](docs/assets/hero.gif)
 
-My laptop is mediocre, and the Spotify desktop app is an Electron app. Together they used more RAM
-than everything else I had open. So I took [lazyspotify](https://github.com/dubeyKartikay/lazyspotify),
-Kartikay Dubey's terminal Spotify player, and started adding things. Then my friends started
-asking for things too. A queue, lyrics, a visualizer, playlist editing, themes, a cassette that
-spins.
+crazyspotify plays Spotify from the terminal. It's a small side project. The Spotify desktop app
+is built on Electron and used too much RAM on my laptop, so I started from
+[lazyspotify](https://github.com/dubeyKartikay/lazyspotify) by Kartikay Dubey and added the
+features my friends and I wanted: a play queue, synced lyrics, a visualizer, playlist editing
+and themes.
 
-It was lazy. Now it's crazy.
-
-**Claude built almost all of it.** I picked the features, played with each build and complained.
-Claude planned and wrote the code. It's a fun little tool, not a product. Merging the good parts
-back into lazyspotify is a future plan.
+Claude wrote almost all of the new code. I plan to merge these changes back into lazyspotify
+later.
 
 ## Setup and features, but I value your time
 
@@ -32,8 +29,8 @@ curl -fsSL https://raw.githubusercontent.com/sushantpadha/crazyspotify/main/inst
 into the config. The app stays in Spotify's development mode, which is fine because you're its
 only user. Every friend registers their own. Exact steps are in [First run](#first-run).
 
-**Log in twice, once.** The first launch opens two Spotify approvals in your browser. One lets
-crazyspotify read your library and the other pairs the player. You won't see them again.
+**Log in.** The first launch opens two Spotify approvals in your browser. One lets
+crazyspotify read your library and the other pairs the player. You only do this once.
 
 **Something broken?** Run `crazyspotify doctor`. It checks your setup and tells you how to fix
 each thing it finds.
@@ -51,8 +48,8 @@ playlist editing needed things the original didn't have. The package installs it
 
 ### Your first five minutes
 
-1. Run `crazyspotify`. Your last track is waiting, paused where you left it.
-2. Press `P` to open your library. `tab` flips between playlists, songs, albums, artists and
+1. Run `crazyspotify`. Your last track is loaded, paused where you left it.
+2. Press `P` to open your library. `tab` switches between playlists, songs, albums, artists and
    recent.
 3. Use the up and down arrows, `enter` to open or play, `backspace` to go back.
 4. Press `/` to search all of Spotify, or `f` to filter the list in front of you.
@@ -88,7 +85,7 @@ load from a disk cache, so they show up at once and refresh in the background.
 ![Library in the side panel](docs/assets/screens/library.png)
 
 **Queue up what's next.** `a` adds a song and `Q` shows the queue. From there you can jump to a
-song or kick one out.
+song or remove one.
 
 ![Queue overlay](docs/assets/screens/queue.png)
 
@@ -109,8 +106,8 @@ on.
 
 ![Synced lyrics](docs/assets/screens/lyrics.png)
 
-**See the music.** `v` turns on a visualizer. It needs `cava`, which is one
-`sudo apt install cava` away.
+**See the music.** `v` turns on a visualizer. It needs `cava`. Install it with
+`sudo apt install cava`.
 
 ![Visualizer](docs/assets/screens/visualizer.png)
 
@@ -163,7 +160,7 @@ To do it by hand, download `crazyspotify_<your Ubuntu version>_amd64.deb` and ru
 
 5. Run `crazyspotify` again. It shows a Spotify login link. Open it and approve. The same page
    then moves on to Spotify's device pairing screen with the code already filled in. Approve that
-   too, and you're in.
+   too.
 
 <details>
 <summary>All the keys</summary>
@@ -213,7 +210,7 @@ Press `?` in the app for the same list.
 runs, port 4040 is free, audio works, `cava` is installed and the keyring is available. Each
 failed check prints a fix.
 
-If the daemon crashes, crazyspotify shows a crash screen with the daemon's last words. Press `r`
+If the daemon crashes, crazyspotify shows a crash screen with the daemon's last output. Press `r`
 to restart it or `q` to quit.
 
 If lists look stale or wrong, `crazyspotify cache clear` empties the library cache.
@@ -243,7 +240,7 @@ make daemon build
 ./target/crazyspotify
 ```
 
-`make demo` runs the app against a fake Spotify with a made-up library, so you can poke at it
+`make demo` runs the app against a fake Spotify with a made-up library, so you can try it
 without an account. Every option is in [docs/configuration.md](docs/configuration.md).
 
 </details>
