@@ -121,6 +121,9 @@ func (q *MoveQueue) Add(m Move) (start bool) {
 	return true
 }
 
+// Busy reports whether a move is in flight or waiting.
+func (q *MoveQueue) Busy() bool { return q.busy }
+
 // Head is the request to send now.
 func (q *MoveQueue) Head() Move { return q.pending[0] }
 

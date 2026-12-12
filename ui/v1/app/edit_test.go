@@ -5,8 +5,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dubeyKartikay/lazyspotify/core/cache"
+	"github.com/dubeyKartikay/lazyspotify/core/playlistedit"
 	"github.com/dubeyKartikay/lazyspotify/internal/testkit/fakedaemon"
 	"github.com/dubeyKartikay/lazyspotify/librespot/models"
+	"github.com/dubeyKartikay/lazyspotify/ui/v1/workspace"
 )
 
 const (
@@ -326,5 +329,59 @@ func TestFullHelpListsEditKeys(t *testing.T) {
 		if !strings.Contains(v, want) {
 			t.Fatalf("help lacks %q:\n%s", want, v)
 		}
+	}
+}
+
+func TestNamePromptTakesGlobalKeysAsText(t *testing.T) {
+	h := editHarness(t)
+	h.Key("c")
+	for _, k := range []string{"a", "L", "+", "Q", "t", "P", ",", "space", "q", "?"} {
+		h.Key(k)
+	}
+	if h.m.overlay == nil || !h.m.overlayOpen(editNameOverlayID) || len(h.daemon.Requests()) != 0 {
+		t.Fatalf("a global key got through: %+v", h.daemon.Requests())
+	}
+	h.Key("enter")
+	w := writes(h)
+	if len(w) != 1 || w[0].Body["name"] != "aL+QtP, q?" {
+		t.Fatalf("writes = %+v", w)
+	}
+}
+
+func TestDeletePinnedPersistsUnpin(t *testing.T) {
+	dir := t.TempDir()
+	h := newHarnessWith(t, dir, 120, 40, wsDaemon)
+	h.Key("P")
+	h.Key("t")
+	h.Key("D")
+	h.Key("y")
+	if s := workspace.Load(); s.PinURI != "" {
+		t.Fatalf("pin still saved: %+v", s)
+	}
+}
+
+func TestRenameDropsPlaylistCache(t *testing.T) {
+	useCache(t)
+	h := newHarnessWith(t, t.TempDir(), 120, 40, wsDaemon)
+	h.Key("P")
+	if len(cacheFiles(t, cache.Playlists)) == 0 {
+		t.Skip("playlist page not cached in this harness")
+	}
+	h.Key("e")
+	h.Key("ctrl+u")
+	typeText(h, "Renamed")
+	h.Key("enter")
+	if n := webPaths(h, "/me/playlists"); n < 2 {
+		t.Fatalf("playlist list not refetched live: %d", n)
+	}
+}
+
+func TestRemoveWaitsForMovesInFlight(t *testing.T) {
+	h := editHarness(t)
+	openSongs(h)
+	h.m.features[4].(*editFeature).moves.Add(playlistedit.Move{Playlist: pl01, URI: trR1, From: 0, To: 1}) // in flight
+	h.Key("x")
+	if len(writes(h)) != 0 || !strings.Contains(h.View(), "Still saving moves") {
+		t.Fatalf("x sent while a move was in flight: %+v", h.daemon.Requests())
 	}
 }

@@ -161,6 +161,10 @@ func (f *editFeature) loadLib(m *Model, retry *tea.KeyPressMsg) tea.Cmd {
 }
 
 func (f *editFeature) removeSong(m *Model, pl playlistedit.Playlist) tea.Cmd {
+	if f.moves.Busy() { // the row's position counts moves the daemon has not seen yet
+		m.showNotice("Still saving moves, try again")
+		return nil
+	}
 	e, _, _ := m.mediaCenter.Selection()
 	p := m.player
 	return func() tea.Msg {
