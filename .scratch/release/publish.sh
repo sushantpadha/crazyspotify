@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Walks through everything left for the crazyspotify v0.1.0 release.
-# Each step shows its commands and asks before running. Answer n to skip a step.
+# Walks through everything left for the crazyspotify v0.1.0 release, from moving your
+# local config to publishing. Each step shows its commands and asks first; n skips it.
+# The release itself is manual only: a dry run, then a separate yes to publish.
 set -euo pipefail
 
 APP=/mnt/linuxdata/projects/lazyspotify
@@ -17,7 +18,7 @@ step "1/6 Move your local config and state to the new name"
 for d in "$HOME/.config" "$HOME/.local/state"; do
   if [[ -d $d/lazyspotify && ! -e $d/crazyspotify ]]; then
     echo "  mv $d/lazyspotify $d/crazyspotify"
-    ask "  Move it?" && mv "$d/lazyspotify" "$d/crazyspotify"
+    if ask "  Move it?"; then mv "$d/lazyspotify" "$d/crazyspotify"; fi
   else
     echo "  $d: nothing to move"
   fi
@@ -25,12 +26,13 @@ done
 
 step "2/6 Build the daemon and app under the new names"
 cd "$APP"
+git diff --quiet && git diff --cached --quiet || { echo "Uncommitted changes in $APP; commit or stash them first." >&2; exit 1; }
 git checkout lane/release
 echo "  make daemon build"
-ask "  Build?" && make daemon build
+if ask "  Build?"; then make daemon build; fi
 
 step "3/6 Try it for real: log in, play a song, queue, like, then quit with ctrl+c"
-ask "  Run ./target/crazyspotify now?" && { ./target/crazyspotify || true; }
+if ask "  Run ./target/crazyspotify now?"; then ./target/crazyspotify || true; fi
 ask "  Did login and playback work? (n stops here)" || { echo "Stopped before publishing."; exit 1; }
 
 step "4/6 Tag the daemon on your fork (remote 'fork', never 'origin')"
@@ -52,8 +54,10 @@ if gh repo view "$REPO" >/dev/null 2>&1; then
   echo "  $REPO already exists"
 else
   echo "  gh repo create $REPO --public"
-  ask "  Create it?" && gh repo create "$REPO" --public \
-    --description "Spotify in your terminal, with a cassette deck, queue, lyrics and a visualizer"
+  if ask "  Create it?"; then
+    gh repo create "$REPO" --public \
+      --description "Spotify in your terminal, with a cassette deck, queue, lyrics and a visualizer"
+  fi
 fi
 git remote get-url crazyspotify >/dev/null 2>&1 \
   || git remote add crazyspotify "https://github.com/$REPO.git"
@@ -67,7 +71,7 @@ fi
 watch_latest() {
   sleep 10
   gh run watch -R "$REPO" --exit-status \
-    "$(gh run list -R "$REPO" -w Release -L 1 --json databaseId -q '.[0].databaseId')"
+    "$(gh run list -R "$REPO" -w Release -e workflow_dispatch -L 1 --json databaseId -q '.[0].databaseId')"
 }
 
 step "6/6 Release workflow (manual only): dry run first, then publish $VERSION"
