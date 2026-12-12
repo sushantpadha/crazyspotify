@@ -13,7 +13,7 @@ import (
 	"github.com/spf13/viper"
 )
 
-const SpotifyClientIDHelpURL = "https://github.com/sushantpadha/crazyspotify?tab=readme-ov-file#set-up-your-spotify-client-id"
+const SpotifyClientIDHelpURL = "https://github.com/sushantpadha/crazyspotify?tab=readme-ov-file#first-run"
 
 const (
 	appConfigFileName           = "config.yml"
@@ -279,7 +279,7 @@ func ValidateStartupConfig() error {
 
 func validateStartupConfig(cfg AppConfig) error {
 	if clientID := cfg.SpotifyClientID(); clientID == "" || clientID == spotifyClientIDPlaceholder {
-		return fmt.Errorf("missing required config value `auth.client_id`; see %s", SpotifyClientIDHelpURL)
+		return fmt.Errorf("missing required config value `auth.client_id`: put your Spotify app client ID in %s; see %s", filepath.Join(SafeGetConfigDir(), "config.yml"), SpotifyClientIDHelpURL)
 	}
 	return validateTokenStoreConfig(cfg)
 }

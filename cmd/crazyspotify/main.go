@@ -27,7 +27,7 @@ func main() {
 		cli.Run(flag.Args())
 		return
 	}
-	if flag.NArg() > 0 && (flag.Arg(0) == "doctor" || flag.Arg(0) == "cache") {
+	if flag.NArg() > 0 && (flag.Arg(0) == "doctor" || flag.Arg(0) == "cache" || flag.Arg(0) == "help") {
 		cli.Run(flag.Args())
 		return
 	}

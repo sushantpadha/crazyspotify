@@ -8,10 +8,11 @@ repo=sushantpadha/crazyspotify
 [ -r /etc/os-release ] || { echo "cannot read /etc/os-release" >&2; exit 1; }
 # shellcheck disable=SC1091
 . /etc/os-release
-[ "${ID:-}" = ubuntu ] || { echo "crazyspotify only ships Ubuntu packages (this is ${ID:-unknown})" >&2; exit 1; }
-case "$VERSION_ID" in
-  24.04|26.04) ;;
-  *) echo "unsupported Ubuntu $VERSION_ID (need 24.04 or 26.04)" >&2; exit 1 ;;
+# Ubuntu derivatives (Mint, Pop!_OS, ...) set UBUNTU_CODENAME to their Ubuntu base.
+case "${UBUNTU_CODENAME:-${VERSION_CODENAME:-}}" in
+  noble) VERSION_ID=24.04 ;;
+  resolute) VERSION_ID=26.04 ;;
+  *) echo "crazyspotify ships packages for Ubuntu 24.04 and 26.04 (and derivatives); this is ${PRETTY_NAME:-unknown}" >&2; exit 1 ;;
 esac
 
 deb="$(mktemp -d)/crazyspotify_${VERSION_ID}_amd64.deb"

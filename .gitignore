@@ -6,3 +6,8 @@ target/
 dist/
 crazyspotify
 .serena/
+debian/files
+debian/*.substvars
+debian/debhelper-build-stamp
+debian/.debhelper/
+debian/crazyspotify/

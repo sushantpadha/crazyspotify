@@ -25,5 +25,9 @@ override_dh_auto_build:
 
 override_dh_auto_test:
 
+# debian/install places the files. The repo Makefile has no install target, and make's
+# built-in `.sh:` rule would otherwise copy install.sh to ./install.
+override_dh_auto_install:
+
 override_dh_dwz:
 	true

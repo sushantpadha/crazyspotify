@@ -4,13 +4,13 @@ Spotify in your terminal, with a spinning cassette deck, a play queue, lyrics an
 
 ![crazyspotify playing a playlist](docs/assets/hero.gif)
 
-crazyspotify plays music on your computer through its own Spotify Connect player, so you don't
-need the Spotify desktop app. You browse your playlists, albums and liked songs, search, queue
+crazyspotify starts its own Spotify player in the background (a small daemon that shows up as a
+device in Spotify Connect), so you don't need the Spotify desktop app. You browse your playlists, albums and liked songs, search, queue
 tracks and edit playlists, all from the keyboard. It needs Spotify Premium.
 
 ## Install
 
-On Ubuntu 24.04 or 26.04 (amd64):
+On Ubuntu 24.04 or 26.04 (amd64), or a derivative such as Linux Mint or Pop!_OS:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/sushantpadha/crazyspotify/main/install.sh | sh
@@ -30,12 +30,13 @@ takes about three minutes.
 2. Click "Create app". Use any name and description. Set the Redirect URI to
    `http://127.0.0.1:8287/callback` exactly, and tick "Web API" and "Web Playback SDK".
 3. Copy the app's Client ID.
-4. Run `crazyspotify` once. It creates `~/.config/crazyspotify/config.yml`. Replace the
-   placeholder in that file with your Client ID:
+4. Run `crazyspotify` once. It creates `~/.config/crazyspotify/config.yml` and stops with a
+   "missing required config value" message. Open that file and replace
+   `your_spotify_app_client_id` with your Client ID:
 
    ```yaml
    auth:
-     client_id: paste_your_client_id_here
+     client_id: your_spotify_app_client_id
    ```
 
 5. Run `crazyspotify` again. It shows a Spotify login link. Open it in your browser and approve
@@ -123,7 +124,7 @@ Press `?` in the app for the full list.
 | `s` / `r` | shuffle / cycle repeat (off, context, track) |
 | `P` | cycle the panel: closed, side, full screen |
 | `enter` / `backspace` | open / go back |
-| `tab` | next library tab (playlists, songs, albums, artists, recent) |
+| `tab` | next library tab (playlists, songs, albums, artists, recent); in full screen with a pinned playlist, switch column (`shift+tab` then cycles tabs) |
 | `/` / `f` | search / filter the list |
 | `a` / `Q` | add to queue / show queue |
 | `L` / `+` | like / add to playlist |
@@ -151,21 +152,25 @@ Run `crazyspotify doctor`. It checks that a client ID is set, the saved login is
 daemon binary runs, port 4040 is free, audio is reachable, `cava` is installed and the keyring is
 available. Each failed check prints a fix.
 
-If the player daemon crashes, crazyspotify shows its last output. Press `r` to restart it or `q`
-to quit.
+If the player daemon crashes, crazyspotify shows a crash screen with the daemon's last output.
+On that screen, `r` restarts the daemon and `q` quits.
+
+If lists look stale or wrong, `crazyspotify cache clear` empties the library cache.
 
 Logs are in `~/.config/crazyspotify/crazyspotify.log` and `daemon.log` next to it.
 
 To log in over SSH, open the login link in your local browser. When the browser fails to load
-`http://127.0.0.1:8287/callback`, copy the full URL from the address bar, press `p` in
-crazyspotify, paste it and press Enter.
+`http://127.0.0.1:8287/callback`, copy the full URL from the address bar, press `p` on
+crazyspotify's login screen, paste it and press Enter.
 
 Some known limits: `J`/`K` can't move a song past the edge of the loaded page, and the queue view
 lists at most 1024 queued tracks.
 
 ## Build from source
 
-You need Go (the version in `go.mod`) and the audio development libraries:
+You need Go 1.25 or newer (Ubuntu's `golang` package is older; get it from
+[go.dev/dl](https://go.dev/dl/)) and the audio development libraries. `make daemon` clones the
+patched daemon into `../go-librespot`, next to this repo, and builds it.
 
 ```sh
 sudo apt install libasound2-dev libogg-dev libvorbis-dev libflac-dev libmpg123-dev
