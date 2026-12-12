@@ -16,47 +16,24 @@ later.
 
 ## Setup and features, but I value your time
 
-**You need Spotify Premium.** Spotify doesn't let free accounts stream through other players.
-
-**Install it** on Ubuntu 24.04 or 26.04, or Mint, Pop!_OS and friends:
+You need Spotify Premium. On Ubuntu 24.04 or 26.04, install with:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/sushantpadha/crazyspotify/main/install.sh | sh
 ```
 
-**Register your own Spotify app.** It's free and takes three minutes. You make an app on the
-[Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and paste its Client ID
-into the config. The app stays in Spotify's development mode, which is fine because you're its
-only user. Every friend registers their own. Exact steps are in [First run](#first-run).
+Before the first run, register a free app on the
+[Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and put its Client ID in
+the config. The app can stay in development mode. [First run](#first-run) has the steps. On first
+launch you approve two Spotify logins in the browser, and `crazyspotify doctor` checks your setup
+if anything fails.
 
-**Log in.** The first launch opens two Spotify approvals in your browser. One lets
-crazyspotify read your library and the other pairs the player. You only do this once.
+crazyspotify does not need the Spotify app. It runs a background player, the daemon, that streams
+the audio and shows up as a device in Spotify Connect. The terminal UI controls the daemon. We
+ship our own fork of it, [sushantpadha/go-librespot](https://github.com/sushantpadha/go-librespot),
+which adds the queue and playlist editing. The package installs it.
 
-**Something broken?** Run `crazyspotify doctor`. It checks your setup and tells you how to fix
-each thing it finds.
-
-### How the music plays
-
-crazyspotify never touches the Spotify app. It starts a small player in the background, called
-the daemon, which logs in to Spotify and plays the audio itself. The daemon shows up as a device
-in Spotify Connect, so your phone can control it too. The terminal app you look at is a remote
-control for it.
-
-The daemon is [go-librespot](https://github.com/devgianlu/go-librespot). We run our own fork,
-[sushantpadha/go-librespot](https://github.com/sushantpadha/go-librespot), because the queue and
-playlist editing needed things the original didn't have. The package installs it for you.
-
-### Your first five minutes
-
-1. Run `crazyspotify`. Your last track is loaded, paused where you left it.
-2. Press `P` to open your library. `tab` switches between playlists, songs, albums, artists and
-   recent.
-3. Use the up and down arrows, `enter` to open or play, `backspace` to go back.
-4. Press `/` to search all of Spotify, or `f` to filter the list in front of you.
-5. Press `a` on a song to queue it and `Q` to see the queue.
-6. Forgot a key? Press `?`.
-
-These are the keys worth learning first:
+The keys to learn first are below. Use `enter` to open or play and `backspace` to go back.
 
 | Key | Does |
 | --- | --- |
