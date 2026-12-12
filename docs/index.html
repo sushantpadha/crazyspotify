@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crazyspotify</title>
+<meta name="description" content="crazyspotify: a terminal Spotify client for Linux, forked from lazyspotify.">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #12131a; --bg2: #181a24; --line: #2a2d3d;
+  --fg: #c0caf5; --dim: #6b7089;
+  --cyan: #7dcfff; --amber: #e0af68; --purple: #bb9af7; --pink: #ff3ea5;
+  --pixel: "Press Start 2P", monospace;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.65 var(--mono);
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+body::after { /* scanlines */
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9;
+  background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.12) 2px 3px);
+}
+a { color: var(--cyan); text-decoration: none; border-bottom: 1px dashed currentColor; }
+a:hover { color: var(--pink); }
+img { max-width: 100%; height: auto; display: block; }
+code { color: var(--amber); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+
+/* pixel box: stepped corners via clip-path */
+.px {
+  background: var(--bg2); border: 2px solid var(--line);
+  clip-path: polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px));
+}
+
+nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; gap: 12px; flex-wrap: wrap; }
+nav .brand { display: flex; align-items: center; gap: 10px; font: 12px var(--pixel); color: var(--fg); border: 0; }
+nav .brand img { width: 28px; image-rendering: pixelated; }
+nav .links { display: flex; gap: 18px; font-size: 13px; flex-wrap: wrap; }
+nav .links a { border: 0; color: var(--dim); }
+nav .links a:hover { color: var(--cyan); }
+
+.hero { text-align: center; padding: 48px 0 24px; }
+.badge {
+  display: inline-block; font-size: 12px; color: var(--purple);
+  border: 1px solid var(--purple); padding: 3px 10px; margin-bottom: 22px;
+}
+.badge a { color: var(--purple); }
+h1 {
+  font: clamp(26px, 6vw, 52px)/1.2 var(--pixel); margin: 0 0 18px;
+  background: linear-gradient(90deg, var(--pink), var(--purple) 55%, var(--cyan));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.tag { color: var(--dim); max-width: 620px; margin: 0 auto 28px; font-size: 16px; }
+.tag b { color: var(--fg); font-weight: 600; }
+.cursor { display: inline-block; width: .6em; height: 1.1em; background: var(--cyan); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.install { display: flex; align-items: center; max-width: 760px; margin: 0 auto; text-align: left; }
+.install pre { flex: 1; margin: 0; padding: 14px 16px; overflow-x: auto; font-size: 13px; }
+.install pre::before { content: "$ "; color: var(--pink); }
+.copy {
+  font: 10px var(--pixel); background: var(--cyan); color: var(--bg); border: 0;
+  padding: 12px 14px; margin-right: 10px; cursor: pointer;
+}
+.copy:hover { background: var(--pink); }
+.note { color: var(--dim); font-size: 12px; margin-top: 10px; }
+
+.term { margin: 40px auto 0; max-width: 920px; }
+.term .bar { display: flex; gap: 8px; align-items: center; padding: 10px 14px; border-bottom: 2px solid var(--line); }
+.term .bar i { width: 12px; height: 12px; display: block; }
+.term .bar i:nth-child(1) { background: var(--pink); }
+.term .bar i:nth-child(2) { background: var(--purple); }
+.term .bar i:nth-child(3) { background: var(--cyan); }
+.term .bar span { margin-left: auto; font-size: 12px; color: var(--dim); }
+
+section { padding: 72px 0 8px; }
+h2 { font: 16px/1.5 var(--pixel); color: var(--amber); margin: 0 0 8px; }
+h2::before { content: "> "; color: var(--pink); }
+.sub { color: var(--dim); margin: 0 0 28px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.card { padding: 16px 18px; }
+.card h3 { margin: 0 0 6px; font-size: 14px; color: var(--cyan); }
+.card p { margin: 0; font-size: 13px; color: var(--dim); }
+
+.tour { display: grid; gap: 56px; }
+.shot { display: grid; grid-template-columns: 1fr 1.5fr; gap: 28px; align-items: center; }
+.shot:nth-child(even) .text { order: 2; }
+.shot h3 { font: 11px/1.6 var(--pixel); color: var(--purple); margin: 0 0 12px; }
+.shot p { margin: 0; color: var(--dim); }
+.shot .px { padding: 6px; }
+.pair { display: grid; gap: 10px; }
+
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 24px; }
+.key { display: flex; gap: 12px; align-items: center; font-size: 13px; }
+.key .caps { min-width: 104px; display: flex; gap: 4px; flex-wrap: wrap; }
+kbd {
+  font: 600 12px var(--mono); color: var(--fg); background: var(--bg2);
+  border: 1px solid var(--line); border-bottom-width: 3px; padding: 1px 7px;
+}
+.key span { color: var(--dim); }
+
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+ol.steps li { counter-increment: s; padding: 14px 18px 14px 58px; position: relative; color: var(--dim); }
+ol.steps li::before {
+  content: counter(s); position: absolute; left: 18px; top: 14px;
+  font: 12px/22px var(--pixel); color: var(--bg); background: var(--amber); width: 24px; text-align: center;
+}
+ol.steps b { color: var(--fg); font-weight: 600; }
+
+footer { margin-top: 80px; padding: 32px 0 48px; border-top: 2px solid var(--line); color: var(--dim); font-size: 13px; }
+footer p { margin: 0 0 8px; }
+
+@media (max-width: 720px) {
+  .shot { grid-template-columns: 1fr; gap: 14px; }
+  .shot:nth-child(even) .text { order: 0; }
+  .copy { padding: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav>
+  <a class="brand" href="#"><img src="assets/logo.png" alt="">crazyspotify</a>
+  <div class="links">
+    <a href="#features">features</a>
+    <a href="#tour">tour</a>
+    <a href="#keys">keys</a>
+    <a href="#install">install</a>
+    <a href="https://github.com/sushantpadha/crazyspotify">github</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="badge">a fork of <a href="https://github.com/dubeyKartikay/lazyspotify">lazyspotify</a> by Kartikay Dubey</div>
+  <h1>crazyspotify</h1>
+  <p class="tag"><b>A terminal Spotify client for Linux.</b> Queue, synced lyrics, a visualizer, playlist editing and themes, in a TUI instead of an Electron app.<span class="cursor"></span></p>
+
+  <div class="install px">
+    <pre id="cmd">curl -fsSL https://raw.githubusercontent.com/sushantpadha/crazyspotify/main/install.sh | sh</pre>
+    <button class="copy" data-copy="cmd">COPY</button>
+  </div>
+  <p class="note">Ubuntu 24.04 / 26.04, amd64 · needs Spotify Premium · <a href="#install">first run</a></p>
+
+  <div class="term px">
+    <div class="bar"><i></i><i></i><i></i><span>~ crazyspotify</span></div>
+    <img src="assets/hero.gif" alt="crazyspotify playing a playlist" width="980" height="680">
+  </div>
+</header>
+
+<section id="features">
+  <h2>what it does</h2>
+  <p class="sub">No Spotify app needed. A background daemon streams the audio and shows up as a Spotify Connect device; the TUI controls it.</p>
+  <div class="grid">
+    <div class="card px"><h3>Library</h3><p>Playlists, albums, liked songs and followed artists, loaded from a disk cache and refreshed in the background.</p></div>
+    <div class="card px"><h3>Search and filter</h3><p>Search all of Spotify, or filter any list as you type.</p></div>
+    <div class="card px"><h3>Queue</h3><p>Add songs, jump to one, or remove one.</p></div>
+    <div class="card px"><h3>Playlist editing</h3><p>Create, rename, reorder and delete playlists. Like songs and add them to playlists.</p></div>
+    <div class="card px"><h3>Lyrics and visualizer</h3><p>Synced lyrics from lrclib.net and a cava visualizer, both opt-in.</p></div>
+    <div class="card px"><h3>Resume and history</h3><p>Pick up your last track where you stopped. Browse recent songs and playlists.</p></div>
+    <div class="card px"><h3>Settings and themes</h3><p>Theme, cassette style and panel width, saved to your config.</p></div>
+    <div class="card px"><h3>Hooks</h3><p>Run a command on every track change and write now-playing JSON for status bars.</p></div>
+  </div>
+</section>
+
+<section id="tour">
+  <h2>the tour</h2>
+  <p class="sub">Screenshots from <code>make demo</code>, which runs against a fake library.</p>
+  <div class="tour">
+    <div class="shot">
+      <div class="text"><h3>The cassette</h3><p>The player is a tape with the track, artist and progress on it. <kbd>z</kbd> is zen mode, which hides everything else.</p></div>
+      <div class="px"><img loading="lazy" src="assets/screens/player.png" alt="Cassette player"></div>
+    </div>
+    <div class="shot">
+      <div class="text"><h3>Your library</h3><p><kbd>P</kbd> opens your playlists, albums, liked songs and followed artists in a side panel.</p></div>
+      <div class="px"><img loading="lazy" src="assets/screens/library.png" alt="Library in the side panel"></div>
+    </div>
+    <div class="shot">
+      <div class="text"><h3>The queue</h3><p><kbd>a</kbd> adds a song and <kbd>Q</kbd> shows the queue. Jump to a song or remove one from there.</p></div>
+      <div class="px"><img loading="lazy" src="assets/screens/queue.png" alt="Queue overlay"></div>
+    </div>
+    <div class="shot">
+      <div class="text"><h3>Search and filter</h3><p><kbd>/</kbd> searches all of Spotify. <kbd>f</kbd> filters the current list as you type.</p></div>
+      <div class="pair">
+        <div class="px"><img loading="lazy" src="assets/screens/search.png" alt="Search results"></div>
+        <div class="px"><img loading="lazy" src="assets/screens/filter.png" alt="Filtering a playlist"></div>
+      </div>
+    </div>
+    <div class="shot">
+      <div class="text"><h3>Recent</h3><p>The Recent tab lists what you played lately. <kbd>R</kbd> switches between songs and playlists or albums.</p></div>
+      <div class="px"><img loading="lazy" src="assets/screens/recent.png" alt="Recent tracks"></div>
+    </div>
+    <div class="shot">
+      <div class="text"><h3>Synced lyrics</h3><p><kbd>y</kbd> shows lyrics under the player. They come from lrclib.net, so turning them on sends the track title, artist, album and duration there. Off by default.</p></div>
+      <div class="px"><img loading="lazy" src="assets/screens/lyrics.png" alt="Synced lyrics"></div>
+    </div>
+    <div class="shot">
+      <div class="text"><h3>Visualizer</h3><p><kbd>v</kbd> turns on a visualizer. It needs <code>cava</code>: <code>sudo apt install cava</code>.</p></div>
+      <div class="px"><img loading="lazy" src="assets/screens/visualizer.png" alt="Visualizer"></div>
+    </div>
+    <div class="shot">
+      <div class="text"><h3>Full screen</h3><p>Press <kbd>P</kbd> twice for two columns. <kbd>t</kbd> pins a playlist on the right, and <kbd>+</kbd> drops whatever you pick on the left into it.</p></div>
+      <div class="px"><img loading="lazy" src="assets/screens/fullscreen.png" alt="Full-screen view with a pinned playlist"></div>
+    </div>
+    <div class="shot">
+      <div class="text"><h3>Settings and themes</h3><p><kbd>,</kbd> opens settings. Pick a theme (default, gruvbox or mono), a minimal cassette or a panel width. Changes apply at once and are saved.</p></div>
+      <div class="pair">
+        <div class="px"><img loading="lazy" src="assets/screens/settings.png" alt="Settings menu"></div>
+        <div class="px"><img loading="lazy" src="assets/screens/theme-gruvbox.png" alt="Gruvbox theme"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="keys">
+  <h2>keys</h2>
+  <p class="sub"><kbd>enter</kbd> opens or plays, <kbd>backspace</kbd> goes back. <kbd>?</kbd> in the app lists the rest.</p>
+  <div class="keys">
+    <div class="key"><div class="caps"><kbd>space</kbd></div><span>play / pause</span></div>
+    <div class="key"><div class="caps"><kbd>n</kbd><kbd>N</kbd></div><span>next / previous</span></div>
+    <div class="key"><div class="caps"><kbd>←</kbd><kbd>→</kbd></div><span>seek</span></div>
+    <div class="key"><div class="caps"><kbd>j</kbd><kbd>k</kbd></div><span>volume down / up</span></div>
+    <div class="key"><div class="caps"><kbd>s</kbd><kbd>r</kbd></div><span>shuffle / repeat</span></div>
+    <div class="key"><div class="caps"><kbd>P</kbd></div><span>panel: side, full, closed</span></div>
+    <div class="key"><div class="caps"><kbd>/</kbd><kbd>f</kbd></div><span>search / filter</span></div>
+    <div class="key"><div class="caps"><kbd>a</kbd><kbd>Q</kbd></div><span>queue / show queue</span></div>
+    <div class="key"><div class="caps"><kbd>L</kbd><kbd>+</kbd></div><span>like / add to playlist</span></div>
+    <div class="key"><div class="caps"><kbd>y</kbd><kbd>v</kbd><kbd>z</kbd></div><span>lyrics / visualizer / zen</span></div>
+    <div class="key"><div class="caps"><kbd>o</kbd></div><span>output device</span></div>
+    <div class="key"><div class="caps"><kbd>,</kbd></div><span>settings</span></div>
+  </div>
+</section>
+
+<section id="install">
+  <h2>install and first run</h2>
+  <p class="sub">Needs Spotify Premium. Other distros can <a href="https://github.com/sushantpadha/crazyspotify#build-from-source">build from source</a>.</p>
+  <ol class="steps">
+    <li class="px"><b>Install.</b> The script fetches the latest <code>.deb</code> from <a href="https://github.com/sushantpadha/crazyspotify/releases">Releases</a> and installs it with apt.</li>
+    <li class="px"><b>Register an app</b> on the <a href="https://developer.spotify.com/dashboard">Spotify Developer Dashboard</a>. Set the Redirect URI to <code>http://127.0.0.1:8287/callback</code> and tick "Web API" and "Web Playback SDK". Development mode is fine.</li>
+    <li class="px"><b>Add the Client ID.</b> Run <code>crazyspotify</code> once; it creates <code>~/.config/crazyspotify/config.yml</code>. Put your Client ID under <code>auth.client_id</code>.</li>
+    <li class="px"><b>Log in.</b> Run it again, open the login link and approve both Spotify screens.</li>
+    <li class="px"><b>Stuck?</b> <code>crazyspotify doctor</code> checks your setup and prints a fix for each failed check.</li>
+  </ol>
+</section>
+
+<footer>
+  <p>crazyspotify is a fork of <a href="https://github.com/dubeyKartikay/lazyspotify">lazyspotify</a> by Kartikay Dubey, which gave it the core player, library browser and login flow. Playback runs on <a href="https://github.com/devgianlu/go-librespot">go-librespot</a> through <a href="https://github.com/sushantpadha/go-librespot">our fork</a>.</p>
+  <p>Not affiliated with Spotify. MIT licensed. <a href="https://github.com/sushantpadha/crazyspotify">Source on GitHub</a>.</p>
+</footer>
+
+</div>
+<script>
+document.querySelectorAll('.copy').forEach(b => b.onclick = () => {
+  navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent)
+    .then(() => { b.textContent = 'COPIED'; setTimeout(() => b.textContent = 'COPY', 1500); });
+});
+</script>
+</body>
+</html>
