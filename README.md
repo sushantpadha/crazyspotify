@@ -1,6 +1,6 @@
 # crazyspotify
 
-TUI Spotify client (Mac/Linux) because I hate Electron apps. Forked from
+TUI Spotify client for Linux because I hate Electron apps. Forked from
 [lazyspotify](https://github.com/dubeyKartikay/lazyspotify).
 
 crazyspotify is a fun little side project. The Spotify desktop app is an Electron app, and on my
