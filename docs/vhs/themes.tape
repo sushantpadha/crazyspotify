@@ -5,7 +5,7 @@ Source "docs/vhs/lib/common.tape"
 Set Theme "GruvboxDark"
 
 Hide
-Type "lazify-demo -theme gruvbox"
+Type "crazyspotify-demo -theme gruvbox"
 Enter
 Sleep 2500ms
 Show

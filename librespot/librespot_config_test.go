@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 	"go.yaml.in/yaml/v3"
 )
 

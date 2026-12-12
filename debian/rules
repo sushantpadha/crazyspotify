@@ -5,11 +5,11 @@
 export CGO_ENABLED = 1
 export DEB_BUILD_OPTIONS = nodwz
 
-PACKAGE_DAEMON_PATH := /usr/lib/lazify/lazify-librespot
+PACKAGE_DAEMON_PATH := /usr/lib/crazyspotify/crazyspotify-librespot
 VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/-[^-]*$$//')
 COMMIT := $(if $(SOURCE_COMMIT),$(SOURCE_COMMIT),unknown)
 BUILD_DATE := $(if $(BUILD_DATE),$(BUILD_DATE),$(shell date -u +%Y-%m-%dT%H:%M:%SZ))
-BUILDINFO := github.com/sushantpadha/lazify/buildinfo
+BUILDINFO := github.com/sushantpadha/crazyspotify/buildinfo
 
 %:
 	dh $@
@@ -18,10 +18,10 @@ override_dh_auto_build:
 	mkdir -p target
 	go build -trimpath -buildvcs=false \
 		-ldflags "-X $(BUILDINFO).Version=$(VERSION) -X $(BUILDINFO).Commit=$(COMMIT) -X $(BUILDINFO).BuildDate=$(BUILD_DATE) -X $(BUILDINFO).PackagedDaemonPath=$(PACKAGE_DAEMON_PATH)" \
-		-o target/lazify ./cmd/lazify
+		-o target/crazyspotify ./cmd/crazyspotify
 	cd "$(DAEMON_SRC)" && go build -trimpath -buildvcs=false \
 		-ldflags "-X github.com/devgianlu/go-librespot.version=$(DAEMON_VERSION)" \
-		-o $(CURDIR)/target/lazify-librespot ./cmd/daemon
+		-o $(CURDIR)/target/crazyspotify-librespot ./cmd/daemon
 
 override_dh_auto_test:
 

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sushantpadha/lazify/buildinfo"
+	"github.com/sushantpadha/crazyspotify/buildinfo"
 )
 
 func TestResolveLibrespotDaemonCmd_ConfigOverrideWins(t *testing.T) {

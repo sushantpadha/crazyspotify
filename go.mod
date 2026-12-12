@@ -1,4 +1,4 @@
-module github.com/sushantpadha/lazify
+module github.com/sushantpadha/crazyspotify
 
 go 1.25.6
 

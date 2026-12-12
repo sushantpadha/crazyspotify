@@ -7,11 +7,11 @@ import (
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
-	"github.com/sushantpadha/lazify/core/cache"
-	"github.com/sushantpadha/lazify/core/player"
-	"github.com/sushantpadha/lazify/core/playlistedit"
-	"github.com/sushantpadha/lazify/ui/v1/common"
-	"github.com/sushantpadha/lazify/ui/v1/overlay"
+	"github.com/sushantpadha/crazyspotify/core/cache"
+	"github.com/sushantpadha/crazyspotify/core/player"
+	"github.com/sushantpadha/crazyspotify/core/playlistedit"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
+	"github.com/sushantpadha/crazyspotify/ui/v1/overlay"
 )
 
 // G02 playlist editing: c create, e rename, x remove song, J/K move song,

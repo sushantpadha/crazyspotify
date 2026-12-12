@@ -6,8 +6,8 @@ import (
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
-	coreauth "github.com/sushantpadha/lazify/core/auth"
-	"github.com/sushantpadha/lazify/core/utils"
+	coreauth "github.com/sushantpadha/crazyspotify/core/auth"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 )
 
 type authQuitMsg struct{}

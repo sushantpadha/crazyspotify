@@ -1,10 +1,10 @@
 # Changelog
 
-All notable changes to lazify. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+All notable changes to crazyspotify. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [0.1.0] - 2026-12-12
 
-First release of lazify, a fork of [lazyspotify](https://github.com/dubeyKartikay/lazyspotify) v0.6.1.
+First release of crazyspotify (renamed from lazyspotify), a fork of [lazyspotify](https://github.com/dubeyKartikay/lazyspotify) v0.6.1.
 It ships with a patched go-librespot daemon and targets Ubuntu 24.04 and 26.04.
 
 ### Added
@@ -25,15 +25,15 @@ It ships with a patched go-librespot daemon and targets Ubuntu 24.04 and 26.04.
 - Colour themes: default, gruvbox, mono, with per-colour overrides.
 - Minimal cassette art and a configurable panel width.
 - Full-screen workspace: `P` cycles the media panel (closed, side, full), `t` pins a playlist, `tab` switches column.
-- Disk cache for library pages, refreshed in the background. `lazify cache clear` empties it.
-- `lazify doctor` checks client ID, token store, daemon, port, audio, cava and keyring. `--no-network` skips network checks.
+- Disk cache for library pages, refreshed in the background. `crazyspotify cache clear` empties it.
+- `crazyspotify doctor` checks client ID, token store, daemon, port, audio, cava and keyring. `--no-network` skips network checks.
 - Track-change hooks and a `now-playing.json` file.
 - A screen with the daemon's last output when it crashes, and a "connecting" status while it starts.
 - Ubuntu `.deb` packages and `install.sh`.
 
 ### Changed
 
-- Renamed from lazyspotify to lazify: the binary, config directory (`~/.config/lazify`) and daemon path.
+- Renamed from lazyspotify to crazyspotify: the binary, config directory (`~/.config/crazyspotify`) and daemon path.
 - Long scrolling text starts with its first word centred.
 - Removed the unfinished `auth` and `play` commands.
 - Packaging is now `.deb` only. Homebrew, AUR, RPM and macOS archives are no longer built.

@@ -2,9 +2,9 @@ package auth
 
 import (
 	"charm.land/bubbles/v2/textinput"
-	"github.com/sushantpadha/lazify/ui/v1/theme"
+	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 
-	"github.com/sushantpadha/lazify/core/auth"
+	"github.com/sushantpadha/crazyspotify/core/auth"
 )
 
 type State int

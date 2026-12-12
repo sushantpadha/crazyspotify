@@ -8,7 +8,7 @@ import (
 
 func TestCacheClearRemovesCacheDir(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("LAZIFY_STATE_DIR", dir)
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", dir)
 	f := filepath.Join(dir, "cache", "playlists-1")
 	if err := os.MkdirAll(filepath.Dir(f), 0o700); err != nil {
 		t.Fatal(err)

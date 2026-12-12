@@ -1,4 +1,4 @@
-// Command lazify-demo runs the real lazify UI against in-process fakes and an
+// Command crazyspotify-demo runs the real crazyspotify UI against in-process fakes and an
 // invented library: no Spotify account, network, daemon or secrets. It exists
 // to record screenshots and GIFs (docs/vhs) and is not part of the release.
 package main
@@ -21,20 +21,20 @@ import (
 
 	"github.com/rs/zerolog"
 
-	"github.com/sushantpadha/lazify/core/history"
-	"github.com/sushantpadha/lazify/core/logger"
-	corelyrics "github.com/sushantpadha/lazify/core/lyrics"
-	coreplayer "github.com/sushantpadha/lazify/core/player"
-	"github.com/sushantpadha/lazify/core/state"
-	"github.com/sushantpadha/lazify/core/utils"
-	"github.com/sushantpadha/lazify/internal/testkit/fakedaemon"
-	"github.com/sushantpadha/lazify/internal/testkit/fakewebapi"
-	"github.com/sushantpadha/lazify/librespot"
-	"github.com/sushantpadha/lazify/librespot/models"
-	"github.com/sushantpadha/lazify/ui/v1/app"
+	"github.com/sushantpadha/crazyspotify/core/history"
+	"github.com/sushantpadha/crazyspotify/core/logger"
+	corelyrics "github.com/sushantpadha/crazyspotify/core/lyrics"
+	coreplayer "github.com/sushantpadha/crazyspotify/core/player"
+	"github.com/sushantpadha/crazyspotify/core/state"
+	"github.com/sushantpadha/crazyspotify/core/utils"
+	"github.com/sushantpadha/crazyspotify/internal/testkit/fakedaemon"
+	"github.com/sushantpadha/crazyspotify/internal/testkit/fakewebapi"
+	"github.com/sushantpadha/crazyspotify/librespot"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/ui/v1/app"
 )
 
-const childEnv = "LAZIFY_DEMO_CHILD"
+const childEnv = "CRAZYSPOTIFY_DEMO_CHILD"
 
 // tb lets the test fakes run outside a test.
 type tb struct{ testingTB }
@@ -56,7 +56,7 @@ func main() {
 // temp dir (they are read at package init, so setting env in-process is too late)
 // and a fake cava first on PATH.
 func reexec() int {
-	dir, err := os.MkdirTemp("", "lazify-demo-")
+	dir, err := os.MkdirTemp("", "crazyspotify-demo-")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
@@ -77,7 +77,7 @@ func reexec() int {
 		"XDG_STATE_HOME="+filepath.Join(dir, "state"),
 		"XDG_CACHE_HOME="+filepath.Join(dir, "cache"),
 		"XDG_RUNTIME_DIR="+filepath.Join(dir, "run"),
-		"LAZIFY_STATE_DIR="+filepath.Join(dir, "state", "lazify"),
+		"CRAZYSPOTIFY_STATE_DIR="+filepath.Join(dir, "state", "crazyspotify"),
 		"PATH="+bin+string(os.PathListSeparator)+os.Getenv("PATH"),
 	)
 	if err := cmd.Run(); err != nil {

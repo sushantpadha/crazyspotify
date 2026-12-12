@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/sushantpadha/lazify/buildinfo"
-	"github.com/sushantpadha/lazify/cli"
-	"github.com/sushantpadha/lazify/core/utils"
-	ui "github.com/sushantpadha/lazify/ui/v1"
+	"github.com/sushantpadha/crazyspotify/buildinfo"
+	"github.com/sushantpadha/crazyspotify/cli"
+	"github.com/sushantpadha/crazyspotify/core/utils"
+	ui "github.com/sushantpadha/crazyspotify/ui/v1"
 )
 
 var versionFlag bool

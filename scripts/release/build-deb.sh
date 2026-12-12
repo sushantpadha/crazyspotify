@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build dist/lazify_amd64.deb from this checkout and a daemon checkout.
+# Build dist/crazyspotify_amd64.deb from this checkout and a daemon checkout.
 # Usage: build-deb.sh <daemon-src-dir> [output-dir]
 set -euo pipefail
 
@@ -19,4 +19,4 @@ export SOURCE_COMMIT="${SOURCE_COMMIT:-$(git rev-parse HEAD 2>/dev/null || echo 
 dpkg-buildpackage -us -uc -b -d
 
 # dpkg-buildpackage writes next to the repo; collect under a stable name.
-cp "../lazify_$(release_version)-1_amd64.deb" "${out}/lazify_amd64.deb"
+cp "../crazyspotify_$(release_version)-1_amd64.deb" "${out}/crazyspotify_amd64.deb"

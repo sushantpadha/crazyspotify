@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sushantpadha/lazify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/logger"
 	"golang.org/x/oauth2"
 )
 
@@ -24,7 +24,7 @@ const (
 	commandErrorLimit = 300
 	// tokenKeyEnv lets command backends use the configured token key without
 	// it being baked into their argv.
-	tokenKeyEnv = "LAZIFY_TOKEN_KEY"
+	tokenKeyEnv = "CRAZYSPOTIFY_TOKEN_KEY"
 )
 
 // CommandTokenStore keeps tokens in an external secret manager. The get

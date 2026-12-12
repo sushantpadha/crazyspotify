@@ -5,9 +5,9 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	ansi "github.com/charmbracelet/x/ansi"
-	"github.com/sushantpadha/lazify/core/textutil"
-	"github.com/sushantpadha/lazify/core/ticker"
-	"github.com/sushantpadha/lazify/ui/v1/common"
+	"github.com/sushantpadha/crazyspotify/core/textutil"
+	"github.com/sushantpadha/crazyspotify/core/ticker"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 )
 
 const scrollGap = "   "

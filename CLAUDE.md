@@ -1,4 +1,4 @@
-# lazify (fork)
+# crazyspotify (fork)
 
 Fork of `dubeyKartikay/lazyspotify` (Go, Bubble Tea v2 + lipgloss v2), driving its patched
 daemon `dubeyKartikay/go-librespot`. Target: Ubuntu 24.04/26.04, a handful of users.

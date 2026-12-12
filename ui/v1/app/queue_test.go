@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sushantpadha/lazify/internal/testkit/fakedaemon"
-	"github.com/sushantpadha/lazify/librespot/models"
-	"github.com/sushantpadha/lazify/ui/v1/overlay"
+	"github.com/sushantpadha/crazyspotify/internal/testkit/fakedaemon"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/ui/v1/overlay"
 )
 
 func queueReqs(h *harness, path string) []fakedaemon.Request {

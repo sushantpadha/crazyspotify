@@ -7,8 +7,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/sushantpadha/lazify/core/logger"
-	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 	"os/exec"
 )
 

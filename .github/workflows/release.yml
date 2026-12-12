@@ -51,17 +51,17 @@ jobs:
       - name: Build .deb
         run: |
           scripts/release/build-deb.sh daemon dist
-          mv dist/lazify_amd64.deb "dist/lazify_${{ matrix.ubuntu }}_amd64.deb"
+          mv dist/crazyspotify_amd64.deb "dist/crazyspotify_${{ matrix.ubuntu }}_amd64.deb"
 
       - name: Smoke test
         run: |
-          apt-get install -y "./dist/lazify_${{ matrix.ubuntu }}_amd64.deb"
-          lazify version
+          apt-get install -y "./dist/crazyspotify_${{ matrix.ubuntu }}_amd64.deb"
+          crazyspotify version
           # No keyring in a container: use the file token store and a dummy client ID.
           export HOME="$(mktemp -d)"
-          mkdir -p "$HOME/.config/lazify"
-          printf 'auth:\n  client_id: smoketest\n  token-store:\n    backend: file\n' > "$HOME/.config/lazify/config.yml"
-          lazify doctor --no-network
+          mkdir -p "$HOME/.config/crazyspotify"
+          printf 'auth:\n  client_id: smoketest\n  token-store:\n    backend: file\n' > "$HOME/.config/crazyspotify/config.yml"
+          crazyspotify doctor --no-network
 
       - uses: actions/upload-artifact@v4
         with:

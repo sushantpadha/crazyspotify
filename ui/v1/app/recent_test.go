@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sushantpadha/lazify/core/history"
-	"github.com/sushantpadha/lazify/core/session"
-	"github.com/sushantpadha/lazify/core/ticker"
-	"github.com/sushantpadha/lazify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/core/history"
+	"github.com/sushantpadha/crazyspotify/core/session"
+	"github.com/sushantpadha/crazyspotify/core/ticker"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 var recentT0 = time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)

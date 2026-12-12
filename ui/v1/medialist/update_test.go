@@ -3,7 +3,7 @@ package medialist
 import (
 	"testing"
 
-	"github.com/sushantpadha/lazify/ui/v1/common"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 )
 
 func TestPaginationRequestsPreserveSearchQuery(t *testing.T) {

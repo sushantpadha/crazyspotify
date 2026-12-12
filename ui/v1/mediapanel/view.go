@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
-	"github.com/sushantpadha/lazify/ui/v1/common"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 )
 
 const preferredInfoHeight = 7

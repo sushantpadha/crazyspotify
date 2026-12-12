@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sushantpadha/lazify/core/logger"
-	"github.com/sushantpadha/lazify/core/state"
-	"github.com/sushantpadha/lazify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/state"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 const (

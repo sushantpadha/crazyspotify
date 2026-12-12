@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sushantpadha/lazify/core/state"
-	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/crazyspotify/core/state"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 )
 
 // setup points the config and state dirs at temp dirs and returns config.yml's path.
@@ -15,7 +15,7 @@ func setup(t *testing.T, content string) string {
 	t.Helper()
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(dir, "config"))
-	t.Setenv("LAZIFY_STATE_DIR", filepath.Join(dir, "state"))
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", filepath.Join(dir, "state"))
 	t.Cleanup(utils.SetConfig(utils.DefaultConfig()))
 	path := utils.ConfigPath()
 	if content != "" {

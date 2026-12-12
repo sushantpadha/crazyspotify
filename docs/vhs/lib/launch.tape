@@ -1,5 +1,5 @@
 Hide
-Type "lazify-demo"
+Type "crazyspotify-demo"
 Enter
 Sleep 2500ms
 Show

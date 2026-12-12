@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sushantpadha/lazify/core/logger"
-	"github.com/sushantpadha/lazify/core/utils"
-	"github.com/sushantpadha/lazify/internal/testkit/fakewebapi"
 	"github.com/rs/zerolog"
+	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/utils"
+	"github.com/sushantpadha/crazyspotify/internal/testkit/fakewebapi"
 )
 
 var t0 = time.Date(2026, 12, 12, 9, 0, 0, 0, time.UTC)
@@ -36,7 +36,7 @@ type rig struct {
 
 func newRig(t *testing.T) *rig {
 	t.Helper()
-	t.Setenv("LAZIFY_STATE_DIR", t.TempDir())
+	t.Setenv("CRAZYSPOTIFY_STATE_DIR", t.TempDir())
 	cfg := utils.DefaultConfig()
 	t.Cleanup(utils.SetConfig(cfg))
 	r := &rig{web: fakewebapi.New(t), clk: &clock{t: t0}}
@@ -232,7 +232,7 @@ func TestCorruptOrOldEntryRefetches(t *testing.T) {
 			r := newRig(t)
 			ctx := context.Background()
 			r.c.GetSavedTracks(ctx, 0)
-			files, _ := filepath.Glob(filepath.Join(os.Getenv("LAZIFY_STATE_DIR"), "cache", "savedtracks-*"))
+			files, _ := filepath.Glob(filepath.Join(os.Getenv("CRAZYSPOTIFY_STATE_DIR"), "cache", "savedtracks-*"))
 			if len(files) != 1 {
 				t.Fatalf("cache files = %v", files)
 			}
@@ -261,7 +261,7 @@ func TestDisabledBypassesCache(t *testing.T) {
 	if n := r.calls("/me/tracks"); n != 2 {
 		t.Fatalf("calls = %d, want 2", n)
 	}
-	if _, err := os.Stat(filepath.Join(os.Getenv("LAZIFY_STATE_DIR"), "cache")); err == nil {
+	if _, err := os.Stat(filepath.Join(os.Getenv("CRAZYSPOTIFY_STATE_DIR"), "cache")); err == nil {
 		t.Fatal("cache written while disabled")
 	}
 }
@@ -317,7 +317,7 @@ func TestSearchIsNeverCached(t *testing.T) {
 	if n := r.calls("/search"); n != 2 {
 		t.Fatalf("search calls = %d, want 2", n)
 	}
-	if _, err := os.Stat(filepath.Join(os.Getenv("LAZIFY_STATE_DIR"), "cache")); err == nil {
+	if _, err := os.Stat(filepath.Join(os.Getenv("CRAZYSPOTIFY_STATE_DIR"), "cache")); err == nil {
 		t.Fatal("search wrote to the cache")
 	}
 }

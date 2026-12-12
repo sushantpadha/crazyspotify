@@ -3,7 +3,7 @@ package daemon
 import (
 	"context"
 	"fmt"
-	"github.com/sushantpadha/lazify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/logger"
 	"os"
 )
 

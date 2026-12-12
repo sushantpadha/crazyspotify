@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sushantpadha/lazify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 const barRunes = "▁▂▃▄▅▆▇█"

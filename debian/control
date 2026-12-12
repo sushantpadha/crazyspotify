@@ -1,4 +1,4 @@
-Source: lazify
+Source: crazyspotify
 Section: sound
 Priority: optional
 Maintainer: Sushant Padha <sushant.padha@gmail.com>
@@ -13,9 +13,9 @@ Build-Depends:
  libvorbis-dev,
  pkgconf
 Standards-Version: 4.7.0
-Homepage: https://github.com/sushantpadha/lazify
+Homepage: https://github.com/sushantpadha/crazyspotify
 
-Package: lazify
+Package: crazyspotify
 Architecture: amd64
 Depends:
  ${misc:Depends},
@@ -24,7 +24,7 @@ Recommends:
  cava,
  wl-clipboard | xclip | xsel
 Description: Terminal Spotify client bundled with a patched go-librespot daemon
- lazify is a terminal Spotify client that uses a patched go-librespot
+ crazyspotify is a terminal Spotify client that uses a patched go-librespot
  daemon for playback.
  .
  Linux users need a working Secret Service-compatible keyring at runtime.

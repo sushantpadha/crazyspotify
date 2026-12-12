@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sushantpadha/lazify/internal/testkit/fakewebapi"
+	"github.com/sushantpadha/crazyspotify/internal/testkit/fakewebapi"
 )
 
 type obj = map[string]any

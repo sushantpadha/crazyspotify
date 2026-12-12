@@ -59,7 +59,7 @@ func TestDecodePlayerEventTransportPayloads(t *testing.T) {
 	}{
 		{
 			name: "playing",
-			raw:  `{"type":"playing","data":{"context_uri":"spotify:playlist:p","uri":"spotify:track:t","resume":true,"play_origin":"lazify"}}`,
+			raw:  `{"type":"playing","data":{"context_uri":"spotify:playlist:p","uri":"spotify:track:t","resume":true,"play_origin":"crazyspotify"}}`,
 			assert: func(t *testing.T, event PlayerEvent) {
 				t.Helper()
 				if event.Playing == nil {
@@ -72,7 +72,7 @@ func TestDecodePlayerEventTransportPayloads(t *testing.T) {
 		},
 		{
 			name: "paused",
-			raw:  `{"type":"paused","data":{"context_uri":"spotify:playlist:p","uri":"spotify:track:t","play_origin":"lazify"}}`,
+			raw:  `{"type":"paused","data":{"context_uri":"spotify:playlist:p","uri":"spotify:track:t","play_origin":"crazyspotify"}}`,
 			assert: func(t *testing.T, event PlayerEvent) {
 				t.Helper()
 				if event.Paused == nil {
@@ -85,20 +85,20 @@ func TestDecodePlayerEventTransportPayloads(t *testing.T) {
 		},
 		{
 			name: "stopped",
-			raw:  `{"type":"stopped","data":{"play_origin":"lazify"}}`,
+			raw:  `{"type":"stopped","data":{"play_origin":"crazyspotify"}}`,
 			assert: func(t *testing.T, event PlayerEvent) {
 				t.Helper()
 				if event.Stopped == nil {
 					t.Fatal("event.Stopped = nil, want payload")
 				}
-				if event.Stopped.PlayOrigin != "lazify" {
-					t.Fatalf("event.Stopped.PlayOrigin = %q, want lazify", event.Stopped.PlayOrigin)
+				if event.Stopped.PlayOrigin != "crazyspotify" {
+					t.Fatalf("event.Stopped.PlayOrigin = %q, want crazyspotify", event.Stopped.PlayOrigin)
 				}
 			},
 		},
 		{
 			name: "seek",
-			raw:  `{"type":"seek","data":{"context_uri":"spotify:playlist:p","uri":"spotify:track:t","position":5000,"duration":180000,"play_origin":"lazify"}}`,
+			raw:  `{"type":"seek","data":{"context_uri":"spotify:playlist:p","uri":"spotify:track:t","position":5000,"duration":180000,"play_origin":"crazyspotify"}}`,
 			assert: func(t *testing.T, event PlayerEvent) {
 				t.Helper()
 				if event.Seek == nil {

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/sushantpadha/lazify/buildinfo"
+	"github.com/sushantpadha/crazyspotify/buildinfo"
 )
 
 func Run(args []string) {
@@ -30,7 +30,7 @@ func versionHandler(args []string) {
 }
 
 func printUsage() {
-	fmt.Println("Usage: lazify <command>")
+	fmt.Println("Usage: crazyspotify <command>")
 	fmt.Println("Flags:")
 	fmt.Println("  --version Print build metadata")
 	fmt.Println("Commands:")

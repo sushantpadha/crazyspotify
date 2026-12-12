@@ -6,10 +6,10 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/sushantpadha/lazify/core/ticker"
-	"github.com/sushantpadha/lazify/librespot/models"
-	"github.com/sushantpadha/lazify/ui/v1/common"
-	"github.com/sushantpadha/lazify/ui/v1/overlay"
+	"github.com/sushantpadha/crazyspotify/core/ticker"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
+	"github.com/sushantpadha/crazyspotify/ui/v1/overlay"
 )
 
 // --- notice ---
@@ -39,7 +39,7 @@ func TestNoticeWithoutSongReturnsToIdleBanner(t *testing.T) {
 	clk := useFakeClock(t, h)
 	h.m.showNotice("Can't queue an artist")
 	h.listen(clk, noticeDuration)
-	if v := h.View(); strings.Contains(v, "Can't queue") || !strings.Contains(v, "Lazify: The cutest") {
+	if v := h.View(); strings.Contains(v, "Can't queue") || !strings.Contains(v, "Crazyspotify: The cutest") {
 		t.Fatalf("idle banner did not return:\n%s", v)
 	}
 }

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 	"golang.org/x/oauth2"
 )
 
@@ -44,8 +44,8 @@ func TestNewTokenStoreFromConfigSelectsFileStore(t *testing.T) {
 func TestNewTokenStoreFromConfigSelectsCommandStore(t *testing.T) {
 	cfg := utils.AppConfig{}
 	cfg.Auth.TokenStore.Backend = utils.TokenStoreBackendCommand
-	cfg.Auth.TokenStore.Command.Get = []string{"pass", "show", "lazify/token"}
-	cfg.Auth.TokenStore.Command.Set = []string{"pass", "insert", "-m", "-f", "lazify/token"}
+	cfg.Auth.TokenStore.Command.Get = []string{"pass", "show", "crazyspotify/token"}
+	cfg.Auth.TokenStore.Command.Set = []string{"pass", "insert", "-m", "-f", "crazyspotify/token"}
 	cfg.Auth.TokenStore.Command.NotFoundExitCodes = []int{1}
 
 	store, err := NewTokenStoreFromConfig(cfg)

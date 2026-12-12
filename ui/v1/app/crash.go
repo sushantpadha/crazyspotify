@@ -4,7 +4,7 @@ import (
 	"context"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/sushantpadha/lazify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/logger"
 )
 
 type daemonRestartedMsg struct{ err error }

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sushantpadha/lazify/internal/testkit/fakedaemon"
-	"github.com/sushantpadha/lazify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/internal/testkit/fakedaemon"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 // sim is a tiny stand-in for the daemon's player: it watches the requests the

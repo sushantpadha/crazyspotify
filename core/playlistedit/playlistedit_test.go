@@ -3,7 +3,7 @@ package playlistedit
 import (
 	"testing"
 
-	"github.com/sushantpadha/lazify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 var lib = NewLibrary([]models.LibraryPlaylist{

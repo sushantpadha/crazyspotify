@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sushantpadha/lazify/core/ticker"
-	"github.com/sushantpadha/lazify/librespot/models"
-	"github.com/sushantpadha/lazify/ui/v1/workspace"
+	"github.com/sushantpadha/crazyspotify/core/ticker"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
+	"github.com/sushantpadha/crazyspotify/ui/v1/workspace"
 )
 
 const pl01 = "spotify:playlist:pl01" // the first row of the fake Web API's playlists
@@ -83,7 +83,7 @@ func TestPanelCyclesAndGoldens(t *testing.T) {
 				}
 				endNotice(h)
 				v := h.View()
-				if strings.Contains(v, "LAZIFY") || !strings.Contains(v, "Test Song") {
+				if strings.Contains(v, "CRAZYSPOTIFY") || !strings.Contains(v, "Test Song") {
 					t.Fatalf("full screen should hide the cassette and show the bar:\n%s", v)
 				}
 				name := "ws_full_nopin"
