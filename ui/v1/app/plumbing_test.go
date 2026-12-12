@@ -39,7 +39,7 @@ func TestNoticeWithoutSongReturnsToIdleBanner(t *testing.T) {
 	clk := useFakeClock(t, h)
 	h.m.showNotice("Can't queue an artist")
 	h.listen(clk, noticeDuration)
-	if v := h.View(); strings.Contains(v, "Can't queue") || !strings.Contains(v, "cutest terminal") {
+	if v := h.View(); strings.Contains(v, "Can't queue") || !strings.Contains(v, "Lazyspotify: The cutest") {
 		t.Fatalf("idle banner did not return:\n%s", v)
 	}
 }

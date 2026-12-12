@@ -29,3 +29,23 @@ func TestScrollTextDoesNotGoBlankAcrossTicks(t *testing.T) {
 		m.NextFrame()
 	}
 }
+
+func TestScrollStartsWithFirstWordCentred(t *testing.T) {
+	m := NewModel()
+	m.SetDisplayFromSong(common.SongInfo{Title: "Liked Songs Forever And Ever", Artist: "Someone", Album: "Something"})
+	const width = 20
+	m.SetSize(width+2, 3)
+	got := ansi.Strip(m.scrollText(m.display, width))
+	if want := "       Liked"; got[:len(want)] != want {
+		t.Fatalf("first frame %q, want it to start with %q", got, want)
+	}
+	if w := ansi.StringWidth(got); w != width {
+		t.Fatalf("frame width %d, want %d", w, width)
+	}
+	for i := 0; i < 7; i++ {
+		m.NextFrame()
+	}
+	if got := ansi.Strip(m.scrollText(m.display, width)); got[:5] != "Liked" {
+		t.Fatalf("after lead-in %q, want it to start with Liked", got)
+	}
+}

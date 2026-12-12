@@ -35,9 +35,21 @@ func (m *Model) Update(tea.Msg) tea.Cmd {
 
 func (m *Model) NextFrame() tea.Cmd {
 	if span := m.scrollSpan(m.display); span > 0 {
-		m.scrollOffset = (m.scrollOffset + 1) % span
+		// The first pass also scrolls through the lead-in; after that it loops.
+		lead := scrollLead(m.display, max(0, m.width-2))
+		m.scrollOffset++
+		if m.scrollOffset >= lead+span {
+			m.scrollOffset = lead
+		}
 	}
 	return ticker.DoTick()
+}
+
+// scrollLead is the blank run before the first pass of a scrolling text, so it
+// starts with its first word centred instead of flush left.
+func scrollLead(text string, width int) int {
+	first, _, _ := strings.Cut(strings.TrimSpace(ansi.Strip(text)), " ")
+	return max(0, (width-textutil.Width(first))/2)
 }
 
 func (m *Model) scrollText(text string, width int) string {
@@ -55,7 +67,11 @@ func (m *Model) scrollText(text string, width int) string {
 		return strings.Repeat(" ", width)
 	}
 
-	start := m.scrollOffset % span
+	if lead := scrollLead(text, width); m.scrollOffset < lead {
+		pad := lead - m.scrollOffset
+		return strings.Repeat(" ", pad) + ansi.Cut(track, 0, width-pad)
+	}
+	start := (m.scrollOffset - scrollLead(text, width)) % span
 	return ansi.Cut(track, start, start+width)
 }
 
