@@ -1,0 +1,208 @@
+// Command lazify-demo runs the real lazify UI against in-process fakes and an
+// invented library: no Spotify account, network, daemon or secrets. It exists
+// to record screenshots and GIFs (docs/vhs) and is not part of the release.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"net/http/httputil"
+	"net/url"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/rs/zerolog"
+
+	"github.com/sushantpadha/lazify/core/history"
+	"github.com/sushantpadha/lazify/core/logger"
+	corelyrics "github.com/sushantpadha/lazify/core/lyrics"
+	coreplayer "github.com/sushantpadha/lazify/core/player"
+	"github.com/sushantpadha/lazify/core/state"
+	"github.com/sushantpadha/lazify/core/utils"
+	"github.com/sushantpadha/lazify/internal/testkit/fakedaemon"
+	"github.com/sushantpadha/lazify/internal/testkit/fakewebapi"
+	"github.com/sushantpadha/lazify/librespot"
+	"github.com/sushantpadha/lazify/librespot/models"
+	"github.com/sushantpadha/lazify/ui/v1/app"
+)
+
+const childEnv = "LAZIFY_DEMO_CHILD"
+
+// tb lets the test fakes run outside a test.
+type tb struct{ testingTB }
+
+func main() {
+	theme := flag.String("theme", "default", "theme: default, gruvbox, mono")
+	flag.Parse()
+	if os.Getenv(childEnv) == "" {
+		os.Exit(reexec())
+	}
+	logger.Log = zerolog.Nop()
+	if err := run(*theme); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+// reexec runs this binary again with every config, state and log dir under a
+// temp dir (they are read at package init, so setting env in-process is too late)
+// and a fake cava first on PATH.
+func reexec() int {
+	dir, err := os.MkdirTemp("", "lazify-demo-")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	defer os.RemoveAll(dir)
+	bin := filepath.Join(dir, "bin")
+	_ = os.MkdirAll(bin, 0o755)
+	if err := os.WriteFile(filepath.Join(bin, "cava"), []byte(fakeCava), 0o755); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	cmd := exec.Command(os.Args[0], os.Args[1:]...)
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	cmd.Env = append(os.Environ(),
+		childEnv+"=1",
+		"HOME="+filepath.Join(dir, "home"),
+		"XDG_CONFIG_HOME="+filepath.Join(dir, "config"),
+		"XDG_STATE_HOME="+filepath.Join(dir, "state"),
+		"XDG_CACHE_HOME="+filepath.Join(dir, "cache"),
+		"XDG_RUNTIME_DIR="+filepath.Join(dir, "run"),
+		"LAZIFY_STATE_DIR="+filepath.Join(dir, "state", "lazify"),
+		"PATH="+bin+string(os.PathListSeparator)+os.Getenv("PATH"),
+	)
+	if err := cmd.Run(); err != nil {
+		if ee, ok := err.(*exec.ExitError); ok {
+			return ee.ExitCode()
+		}
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	return 0
+}
+
+// fakeCava prints moving bars in cava's raw ascii format (0..16 per bar).
+const fakeCava = `#!/bin/sh
+bars=$(sed -n 's/^bars *= *//p' "$2")
+exec awk -v n="${bars:-24}" 'BEGIN { srand(); for (t = 0; ; t++) { for (i = 0; i < n; i++) { v = int(8 + 6 * sin(t / 4 + i / 3) * sin(t / 9 + i / 5) + rand() * 3); if (v > 16) v = 16; if (v < 0) v = 0; printf "%d;", v } printf "\n"; fflush(); system("sleep 0.05") } }'
+`
+
+func run(theme string) error {
+	cfg := utils.DefaultConfig()
+	cfg.Cache.Enabled = false
+	cfg.Session.Resume = false
+	cfg.Lyrics.Enabled = true
+	cfg.Hooks.OnTrackChange = nil
+	cfg.Theme.Name = theme
+	defer utils.SetConfig(cfg)()
+
+	c := newCatalog()
+	seedHistory(c)
+
+	t := &tb{}
+	d := fakedaemon.New(t)
+	web := fakewebapi.New(t)
+	serveWeb(web, c)
+	d.SetLiked(mapSlice(c.Liked, func(t *track) string { return t.URI })...)
+	d.SetPlaylists(mapSlice(c.Playlists, func(p *playlist) models.LibraryPlaylist {
+		return models.LibraryPlaylist{URI: "spotify:playlist:" + p.ID, Name: p.Name, Description: p.Desc, OwnerUsername: "demo", Length: len(p.Tracks), CanEdit: true}
+	}))
+	for _, p := range c.Playlists {
+		d.SetPlaylistTracks("spotify:playlist:"+p.ID, mapSlice(p.Tracks, func(t *track) string { return t.URI })...)
+	}
+	go (&sim{d: d, c: c}).run()
+
+	front := httptest.NewServer(daemonFront(d, c))
+	defer front.Close()
+	p := coreplayer.NewWithLibrespot(librespot.Connect(context.Background(), front.URL))
+	return app.RunDemo(p, web.Client(), lyricsProvider{})
+}
+
+// daemonFront answers /resolver/tracks with real paging and forwards the rest
+// (including the /events websocket) to the fake daemon.
+func daemonFront(d *fakedaemon.Server, c *catalog) http.Handler {
+	target, _ := url.Parse(d.URL())
+	proxy := httputil.NewSingleHostReverseProxy(target)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/resolver/tracks" {
+			proxy.ServeHTTP(w, r)
+			return
+		}
+		q := r.URL.Query()
+		uri := q.Get("uri")
+		var all []*track
+		for _, p := range c.Playlists {
+			if "spotify:playlist:"+p.ID == uri {
+				// The fake daemon holds edits (add/remove/move) made through the app.
+				for _, u := range d.PlaylistTracks(uri) {
+					if t := c.ByURI[u]; t != nil {
+						all = append(all, t)
+					}
+				}
+			}
+		}
+		off, _ := strconv.Atoi(q.Get("offset"))
+		lim, _ := strconv.Atoi(q.Get("limit"))
+		off = min(max(off, 0), len(all))
+		end := min(off+max(lim, 1), len(all))
+		resp := models.ResolveTracksResponse{URI: uri, Offset: off, Limit: lim, Total: len(all), HasNext: end < len(all)}
+		for i, t := range all[off:end] {
+			resp.Tracks = append(resp.Tracks, models.ResolvedTrack{
+				URI: t.URI, Name: t.Name, Artists: []string{t.Artist}, AlbumName: t.Album, DurationMs: t.DurMs,
+				Metadata: map[string]string{"added_at": time.Date(2026, 1, 1+off+i, 0, 0, 0, 0, time.UTC).Format(time.RFC3339)},
+			})
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(resp)
+	})
+}
+
+// seedHistory gives the "recent" screen something to show.
+func seedHistory(c *catalog) {
+	type file struct {
+		Version int             `json:"version"`
+		Entries []history.Entry `json:"entries"`
+	}
+	f := file{Version: 1}
+	now := time.Now()
+	for i, ix := range []int{3, 11, 17, 22, 26, 31, 35, 40, 44, 47} {
+		t := c.Tracks[ix%len(c.Tracks)]
+		e := history.Entry{URI: t.URI, Name: t.Name, Artists: []string{t.Artist}, Album: t.Album, PlayedAt: now.Add(-time.Duration(i+1) * 47 * time.Minute)}
+		if i%2 == 0 {
+			p := c.Playlists[i%len(c.Playlists)]
+			e.ContextURI, e.ContextName = "spotify:playlist:"+p.ID, p.Name
+		}
+		f.Entries = append(f.Entries, e)
+	}
+	_ = state.Save("history.json", f)
+}
+
+// lyricsProvider invents synced lyrics for any track, so no lyrics site is contacted.
+type lyricsProvider struct{}
+
+func (lyricsProvider) Get(_ context.Context, q corelyrics.Query) (corelyrics.Result, error) {
+	verses := []string{
+		"The lamp is low and the kettle sings",
+		"Every map I drew had a missing street",
+		"We kept the windows open for the weather",
+		"Count the small lights as they come on",
+		"Nothing here is made of anything real",
+		"Hold the line while the morning loads",
+		"Carry me over the quiet part",
+		"Somewhere a radio is playing us back",
+	}
+	res := corelyrics.Result{Found: true, Synced: true}
+	for i := 0; i*7000 < q.DurationSec*1000; i++ {
+		res.Lines = append(res.Lines, corelyrics.Line{AtMs: 5000 + i*7000, Text: strings.ToLower(verses[(i+len(q.Title))%len(verses)])})
+	}
+	return res, nil
+}
