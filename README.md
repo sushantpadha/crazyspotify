@@ -3,163 +3,174 @@
 TUI Spotify client for Linux because I hate Electron apps. Forked from
 [lazyspotify](https://github.com/dubeyKartikay/lazyspotify).
 
-crazyspotify is a fun little side project. The Spotify desktop app is an Electron app, and on my
-mediocre laptop it ate more RAM than everything else I had open. So I took
-[lazyspotify](https://github.com/dubeyKartikay/lazyspotify) by Kartikay Dubey, a terminal
-Spotify player, and kept adding the features my friends and I asked for: a queue, lyrics, a
-visualizer, playlist editing and themes. Claude wrote almost all of the new code. Merging these
-changes back into lazyspotify is a future plan.
-
 ![crazyspotify playing a playlist](docs/assets/hero.gif)
+
+My laptop is mediocre, and the Spotify desktop app is an Electron app. Together they used more RAM
+than everything else I had open. So I took [lazyspotify](https://github.com/dubeyKartikay/lazyspotify),
+Kartikay Dubey's terminal Spotify player, and started adding things. Then my friends started
+asking for things too. A queue, lyrics, a visualizer, playlist editing, themes, a cassette that
+spins.
+
+It was lazy. Now it's crazy.
+
+**Claude built almost all of it.** I picked the features, played with each build and complained.
+Claude planned and wrote the code. It's a fun little tool, not a product. Merging the good parts
+back into lazyspotify is a future plan.
 
 ## Setup and features, but I value your time
 
-Things you need to know:
+**You need Spotify Premium.** Spotify doesn't let free accounts stream through other players.
 
-- You need **Spotify Premium**. Free accounts can't stream through a third-party player.
-- Install on Ubuntu 24.04 or 26.04 with one command:
-  `curl -fsSL https://raw.githubusercontent.com/sushantpadha/crazyspotify/main/install.sh | sh`
-- You register your own free app on the
-  [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and paste its Client ID
-  into the config. It stays in Spotify's development mode, which is fine because you are its only
-  user. Each friend registers their own app. The steps are in [First run](#first-run).
-- The first launch asks you to log in to Spotify twice in the browser, once for your library and
-  once to pair the player. After that it starts straight into the player.
-- If something is off, run `crazyspotify doctor`. It checks your setup and prints a fix for each
-  problem.
+**Install it** on Ubuntu 24.04 or 26.04, or Mint, Pop!_OS and friends:
 
-How it plays music: crazyspotify does not use the Spotify app. It starts a small background
-program, the daemon, that logs in to Spotify and plays the audio itself. The daemon shows up as a
-device in Spotify Connect, so you can also control it from your phone. The terminal app is only
-the screen and keyboard on top of it. We ship our own fork of the daemon,
+```sh
+curl -fsSL https://raw.githubusercontent.com/sushantpadha/crazyspotify/main/install.sh | sh
+```
+
+**Register your own Spotify app.** It's free and takes three minutes. You make an app on the
+[Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and paste its Client ID
+into the config. The app stays in Spotify's development mode, which is fine because you're its
+only user. Every friend registers their own. Exact steps are in [First run](#first-run).
+
+**Log in twice, once.** The first launch opens two Spotify approvals in your browser. One lets
+crazyspotify read your library and the other pairs the player. You won't see them again.
+
+**Something broken?** Run `crazyspotify doctor`. It checks your setup and tells you how to fix
+each thing it finds.
+
+### How the music plays
+
+crazyspotify never touches the Spotify app. It starts a small player in the background, called
+the daemon, which logs in to Spotify and plays the audio itself. The daemon shows up as a device
+in Spotify Connect, so your phone can control it too. The terminal app you look at is a remote
+control for it.
+
+The daemon is [go-librespot](https://github.com/devgianlu/go-librespot). We run our own fork,
 [sushantpadha/go-librespot](https://github.com/sushantpadha/go-librespot), because the queue and
-playlist editing needed new features in it. The package installs it for you.
+playlist editing needed things the original didn't have. The package installs it for you.
 
-A typical session goes like this:
+### Your first five minutes
 
-1. Run `crazyspotify`. Your last track is loaded, paused where you left it.
-2. Press `P` to open your library. `tab` switches between playlists, songs, albums, artists and
+1. Run `crazyspotify`. Your last track is waiting, paused where you left it.
+2. Press `P` to open your library. `tab` flips between playlists, songs, albums, artists and
    recent.
-3. Move with the up and down arrows, press `enter` to open a playlist or play a song, and
-   `backspace` to go back.
-4. Press `/` to search all of Spotify, or `f` to filter the list you are in.
-5. Press `a` on a song to queue it, and `Q` to see the queue.
-6. Press `?` whenever you forget a key.
+3. Use the up and down arrows, `enter` to open or play, `backspace` to go back.
+4. Press `/` to search all of Spotify, or `f` to filter the list in front of you.
+5. Press `a` on a song to queue it and `Q` to see the queue.
+6. Forgot a key? Press `?`.
 
-The keys a newcomer needs:
+These are the keys worth learning first:
 
-| Key | Action |
+| Key | Does |
 | --- | --- |
 | `space` | play / pause |
 | `n` / `N` | next / previous track |
 | `left` / `right` | seek |
-| `P` | open the library panel, then full screen, then close |
-| `/` / `f` | search Spotify / filter the current list |
+| `P` | library panel, then full screen, then closed |
+| `/` / `f` | search Spotify / filter this list |
 | `a` / `Q` | add to queue / show queue |
 | `L` / `+` | like / add to playlist |
 | `y` / `v` / `z` | lyrics / visualizer / zen mode |
-| `,` | settings, including themes |
-| `?` | all keys |
+| `,` | settings and themes |
+| `?` | every other key |
 | `ctrl+c` | quit |
 
-## Tour
+## The tour
 
-The player is a cassette tape with the track, artist and progress on it. Press `z` for zen mode,
-which hides everything else.
+**Watch the cassette.** The player is a tape with the track, artist and progress on it. `z` is
+zen mode, which hides everything else.
 
 ![The cassette player](docs/assets/screens/player.png)
 
-`P` opens your playlists, albums, liked songs and followed artists. Lists load from a disk cache,
-so they appear at once and refresh in the background.
+**Browse your library.** `P` opens your playlists, albums, liked songs and followed artists. They
+load from a disk cache, so they show up at once and refresh in the background.
 
 ![Library in the side panel](docs/assets/screens/library.png)
 
-`a` adds a song to the queue and `Q` shows it. In the queue you can jump to a song or remove one.
+**Queue up what's next.** `a` adds a song and `Q` shows the queue. From there you can jump to a
+song or kick one out.
 
 ![Queue overlay](docs/assets/screens/queue.png)
 
-`/` searches all of Spotify. `f` filters the current list as you type.
+**Find things fast.** `/` searches all of Spotify. `f` filters the current list as you type.
 
 ![Search results](docs/assets/screens/search.png)
 
 ![Filtering a playlist](docs/assets/screens/filter.png)
 
-The Recent tab lists what you played lately. `R` switches it between songs and playlists or
-albums.
+**Pick up where you left off.** The Recent tab lists what you played lately. `R` switches it
+between songs and playlists or albums.
 
 ![Recent tracks](docs/assets/screens/recent.png)
 
-`y` shows synced lyrics under the player. They come from lrclib.net, so turning lyrics on sends
-the track title, artist, album and duration there. Lyrics are off until you turn them on.
+**Sing along.** `y` shows synced lyrics under the player. They come from lrclib.net, so turning
+them on sends the track title, artist, album and duration there. They're off until you turn them
+on.
 
 ![Synced lyrics](docs/assets/screens/lyrics.png)
 
-`v` shows an audio visualizer. It needs `cava`, which you install with `sudo apt install cava`.
+**See the music.** `v` turns on a visualizer. It needs `cava`, which is one
+`sudo apt install cava` away.
 
 ![Visualizer](docs/assets/screens/visualizer.png)
 
-Press `P` twice for a two-column full-screen view. `t` on a playlist pins it on the right, and
-then `+` adds whatever you select on the left straight into it.
+**Go full screen.** Press `P` twice for two columns. `t` pins a playlist on the right, and then
+`+` drops whatever you pick on the left straight into it.
 
 ![Full-screen view with a pinned playlist](docs/assets/screens/fullscreen.png)
 
-`,` opens settings. Changes apply at once and are saved to your config. You can pick a theme
-(default, gruvbox or mono), a minimal cassette and the panel width, and turn lyrics, the
+**Make it yours.** `,` opens settings. Changes apply at once and get saved to your config. Pick a
+theme (default, gruvbox or mono), a minimal cassette or a panel width, and turn lyrics, the
 visualizer, resume and history on or off.
 
 ![Settings menu](docs/assets/screens/settings.png)
 
 ![Gruvbox theme](docs/assets/screens/theme-gruvbox.png)
 
-A few more things it does:
-
-- Wherever a playlist's songs are listed, `c` creates a playlist, `e` renames it, `x` removes a
-  song, `J`/`K` move a song down or up, and `D` deletes the playlist.
-- `o` picks the audio output device.
-- It can run a command on every track change, for example `notify-send`, and it writes the
-  current track to `$XDG_RUNTIME_DIR/crazyspotify/now-playing.json` for status bars. See
-  [configuration](docs/configuration.md#track-change-hook).
+**And a few more.** Wherever a playlist's songs are listed, `c` creates a playlist, `e` renames
+it, `x` removes a song, `J`/`K` move a song down or up and `D` deletes the playlist. `o` picks the
+speaker. crazyspotify can also run a command on every track change, `notify-send` for example,
+and it writes the current track to `$XDG_RUNTIME_DIR/crazyspotify/now-playing.json` for status
+bars. See [configuration](docs/configuration.md#track-change-hook).
 
 ## Install
 
-The install script downloads the latest `.deb` from
+The install script grabs the latest `.deb` from
 [Releases](https://github.com/sushantpadha/crazyspotify/releases) and installs it with
-`sudo apt install`. It works on Ubuntu 24.04 or 26.04 on amd64, and on derivatives such as Linux
-Mint or Pop!_OS.
+`sudo apt install`. It works on Ubuntu 24.04 and 26.04 on amd64, and on derivatives.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/sushantpadha/crazyspotify/main/install.sh | sh
 ```
 
-To install by hand, download `crazyspotify_<your Ubuntu version>_amd64.deb` and run
-`sudo apt install ./crazyspotify_*.deb`. On other systems, [build from source](#build-from-source).
+To do it by hand, download `crazyspotify_<your Ubuntu version>_amd64.deb` and run
+`sudo apt install ./crazyspotify_*.deb`. Anywhere else, [build from source](#build-from-source).
 
 ## First run
 
-The Spotify app you register is free and takes about three minutes to set up.
-
 1. Open the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and log in.
-2. Click "Create app". Use any name and description. Set the Redirect URI to
+2. Click "Create app". Any name and description will do. Set the Redirect URI to
    `http://127.0.0.1:8287/callback` exactly, and tick "Web API" and "Web Playback SDK".
 3. Copy the app's Client ID.
 4. Run `crazyspotify` once. It creates `~/.config/crazyspotify/config.yml` and stops with a
-   "missing required config value" message. Open that file and replace
-   `your_spotify_app_client_id` with your Client ID:
+   "missing required config value" message. Open that file and put your Client ID in place of
+   `your_spotify_app_client_id`:
 
    ```yaml
    auth:
      client_id: your_spotify_app_client_id
    ```
 
-5. Run `crazyspotify` again. It shows a Spotify login link. Open it in your browser and approve
-   the login. The same page then continues to Spotify's device pairing screen with the code
-   already filled in. Approve that too.
+5. Run `crazyspotify` again. It shows a Spotify login link. Open it and approve. The same page
+   then moves on to Spotify's device pairing screen with the code already filled in. Approve that
+   too, and you're in.
 
-## All keys
+<details>
+<summary>All the keys</summary>
 
 Press `?` in the app for the same list.
 
-| Key | Action |
+| Key | Does |
 | --- | --- |
 | `space` / `p` | play / pause |
 | `n` / `N` | next / previous track |
@@ -174,43 +185,52 @@ Press `?` in the app for the same list.
 | `L` / `+` | like / add to playlist |
 | `c` `e` `x` `J` `K` `D` | create, rename, remove song, move down, move up, delete playlist |
 | `t` | pin a playlist in full screen |
-| `R` | in the Recent tab: switch songs / playlists |
+| `R` | in the Recent tab, switch songs / playlists |
 | `y` / `v` / `z` | lyrics / visualizer / zen mode |
 | `o` | output device |
 | `,` | settings |
 | `ctrl+c` | quit |
 
-## Requirements
+</details>
+
+<details>
+<summary>Requirements</summary>
 
 - Spotify Premium.
-- Ubuntu 24.04 or 26.04 on amd64 for the packages. Other systems can build from source.
+- Ubuntu 24.04 or 26.04 on amd64 for the packages. Other Linux systems can build from source.
 - A system keyring such as GNOME Keyring or KWallet, which desktop Ubuntu has. On a server or
   over SSH, use the file or command token store described in
   [configuration](docs/configuration.md#headless-and-non-keyring-setups).
 - Optionally, `cava` for the visualizer, and `wl-clipboard`, `xclip` or `xsel` to copy the login
   link.
 
-## Troubleshooting
+</details>
+
+<details>
+<summary>Troubleshooting</summary>
 
 `crazyspotify doctor` checks that a client ID is set, the saved login is readable, the daemon
-runs, port 4040 is free, audio is reachable, `cava` is installed and the keyring is available.
-Each failed check prints a fix.
+runs, port 4040 is free, audio works, `cava` is installed and the keyring is available. Each
+failed check prints a fix.
 
-If the daemon crashes, crazyspotify shows a crash screen with the daemon's last output. Press `r`
-there to restart the daemon or `q` to quit.
+If the daemon crashes, crazyspotify shows a crash screen with the daemon's last words. Press `r`
+to restart it or `q` to quit.
 
 If lists look stale or wrong, `crazyspotify cache clear` empties the library cache.
 
-Logs are in `~/.config/crazyspotify/crazyspotify.log`, with `daemon.log` next to it.
+Logs live in `~/.config/crazyspotify/crazyspotify.log`, with `daemon.log` next to it.
 
 To log in over SSH, open the login link in your local browser. When the browser fails to load
 `http://127.0.0.1:8287/callback`, copy the full URL from the address bar, press `p` on
-crazyspotify's login screen, paste the URL and press Enter.
+crazyspotify's login screen, paste it and press Enter.
 
-Known limits: `J`/`K` can't move a song past the edge of the loaded page, and the queue view
-lists at most 1024 queued tracks.
+Known limits: `J`/`K` can't move a song past the edge of the loaded page, and the queue view shows
+at most 1024 tracks.
 
-## Build from source
+</details>
+
+<details>
+<summary>Build from source</summary>
 
 You need Go 1.25 or newer and the audio development libraries. Ubuntu's `golang` package is too
 old, so get Go from [go.dev/dl](https://go.dev/dl/). `make daemon` clones our daemon fork into
@@ -223,18 +243,20 @@ make daemon build
 ./target/crazyspotify
 ```
 
-`make demo` runs the app against a fake Spotify with an invented library, so you can try it
-without an account. All options are in [docs/configuration.md](docs/configuration.md).
+`make demo` runs the app against a fake Spotify with a made-up library, so you can poke at it
+without an account. Every option is in [docs/configuration.md](docs/configuration.md).
+
+</details>
 
 ## Credits
 
 crazyspotify is a fork of [lazyspotify](https://github.com/dubeyKartikay/lazyspotify) by
-Kartikay Dubey, which provides the core player, library browser and login flow. Playback runs on
+Kartikay Dubey, which gave it the core player, library browser and login flow. Playback runs on
 [go-librespot](https://github.com/devgianlu/go-librespot) through our fork
 [sushantpadha/go-librespot](https://github.com/sushantpadha/go-librespot), which adds the queue
 and playlist-editing endpoints.
 
-Claude wrote most of the code added in this fork. Claude Opus 5.5 planned and reviewed the work,
-and Claude Sonnet 5.5 subagents wrote most of the code, all in Mogo.
+Claude Opus 5.5 planned and reviewed the work, and Claude Sonnet 5.5 subagents wrote most of the
+code, all in Mogo.
 
-crazyspotify is MIT licensed, like lazyspotify. See [LICENSE](LICENSE).
+MIT licensed, like lazyspotify. See [LICENSE](LICENSE).
