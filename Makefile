@@ -13,3 +13,15 @@ daemon:
 	scripts/dev-daemon.sh
 
 .PHONY: run build daemon
+
+# Demo UI on invented data, no account needed. See docs/vhs.
+demo:
+	go run ./cmd/lazify-demo
+
+# Regenerate docs/assets (needs vhs, ttyd, ffmpeg on PATH).
+demo-assets:
+	mkdir -p target/vhs docs/assets/screens
+	go build -o target/lazify-demo ./cmd/lazify-demo
+	for t in hero screens themes; do PATH="$(CURDIR)/target:$$PATH" vhs docs/vhs/$$t.tape || exit 1; done
+
+.PHONY: demo demo-assets
