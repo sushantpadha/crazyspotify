@@ -16,22 +16,20 @@ later.
 
 ## Setup and features, but I value your time
 
-You need Spotify Premium. On Ubuntu 24.04 or 26.04, install with:
+- You need **Spotify Premium**
+- On Ubuntu 24.04 or 26.04, install with:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/sushantpadha/crazyspotify/main/install.sh | sh
 ```
 
-Before the first run, register a free app on the
-[Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and put its Client ID in
-the config. The app can stay in development mode. [First run](#first-run) has the steps. On first
-launch you approve two Spotify logins in the browser, and `crazyspotify doctor` checks your setup
-if anything fails.
+- Before the first run, register a free app on the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and put its Client ID in the config. The app can stay in development mode. [First run](#first-run) has detailed steps.
+- On first launch, approve two Spotify logins in the browser.
+- Use `crazyspotify doctor` to check your setup if anything fails.
 
 crazyspotify does not need the Spotify app. It runs a background player, the daemon, that streams
 the audio and shows up as a device in Spotify Connect. The terminal UI controls the daemon. We
-ship our own fork of it, [sushantpadha/go-librespot](https://github.com/sushantpadha/go-librespot),
-which adds the queue and playlist editing. The package installs it.
+ship our own fork of it, [sushantpadha/go-librespot](https://github.com/sushantpadha/go-librespot). The package installs it.
 
 The keys to learn first are below. Use `enter` to open or play and `backspace` to go back.
 
