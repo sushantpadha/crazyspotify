@@ -1,19 +1,25 @@
-# Issue tracker: Local Markdown
+# Issue tracker: GitHub Issues
 
-Issues and specs for this repo live as markdown files in `.scratch/`.
+Tickets live as GitHub Issues on `sushantpadha/crazyspotify`. Use the `gh` CLI with
+`-R sushantpadha/crazyspotify`; never file on `upstream` (dubeyKartikay/lazyspotify).
+
+Older tickets were local markdown files under `.scratch/<feature>/issues/`. Those files are
+history; new tickets go to GitHub. Specs, `HANDOFF.md`, `ROADMAP.md` and `DECISIONS.md` stay in
+`.scratch/`.
 
 ## Conventions
 
-- One feature per directory: `.scratch/<feature-slug>/`
-- The spec is `.scratch/<feature-slug>/spec.md`
-- Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
-- Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
-- Comments and conversation history append to the bottom of the file under a `## Comments` heading
+- One issue per ticket. Title: `<lane><NN>: <summary>`, matching the branch `t/<lane><NN>-<slug>`.
+- Group a feature's tickets with a `feature:<slug>` label, and link the spec path
+  (`.scratch/<feature-slug>/spec.md`) in the issue body.
+- Triage state is a label (see `triage-labels.md`). An issue carries one triage label at a time.
+- Discussion goes in issue comments. Close the issue when its branch merges into the lane
+  branch, with a comment naming the merge commit.
 
 ## When a skill says "publish to the issue tracker"
 
-Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).
+`gh issue create -R sushantpadha/crazyspotify --title ... --body-file ... --label ...`
 
 ## When a skill says "fetch the relevant ticket"
 
-Read the file at the referenced path. The user will normally pass the path or the issue number directly.
+`gh issue view <number> -R sushantpadha/crazyspotify --comments`

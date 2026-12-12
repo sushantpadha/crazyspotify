@@ -70,12 +70,12 @@ spec, ticket or build session. `.scratch/DECISIONS.md` holds what the app does a
 
 ### Issue tracker
 
-Agent tickets live as local markdown files under `.scratch/<feature>/`, even though GitHub Issues
-are enabled on crazyspotify. See `docs/agents/issue-tracker.md`.
+Tickets live as GitHub Issues on sushantpadha/crazyspotify (`gh ... -R sushantpadha/crazyspotify`).
+Specs and the handoff, roadmap and decisions files stay in `.scratch/`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
-Default canonical labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`), recorded as a `Status:` line in each issue file. See `docs/agents/triage-labels.md`.
+Default canonical labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`), applied as GitHub labels. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
