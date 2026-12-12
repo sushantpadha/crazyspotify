@@ -47,5 +47,5 @@ Supersedes `.scratch/shipping/issues/04-fork-release.md`.
 - Removed: packaging homebrew/aur/rpm, docs/site, six workflows, arch/macos/rpm/source-bundle/sha/render scripts and render_test.go, build-lazify.sh (unused; debian/rules builds the app). build-deb.sh and debian/rules now build straight from the checkout plus a daemon dir (no source bundle or vendoring). Removed stub `auth`/`play` commands from cli.
 - actionlint clean on all workflows.
 - Publish sequence:
-  1. `cd ../go-librespot && git push origin lazyspotify-queue && git tag v0.8.0-lazify.1 e11f7d9070eeaa45a2ccece22fba03f0937ee873 && git push origin v0.8.0-lazify.1`
-  2. App: merge lane/release to main, then `git tag v0.1.0 && git push origin main v0.1.0`. The Release workflow builds, smoke-tests and creates the release.
+  1. `cd ../go-librespot && git push fork lazyspotify-queue && git tag v0.8.0-lazify.1 e11f7d9070eeaa45a2ccece22fba03f0937ee873 && git push fork v0.8.0-lazify.1`
+  2. App: merge lane/release to main, then `git tag v0.1.0 && git push lazify main v0.1.0`. The Release workflow builds, smoke-tests and creates the release.

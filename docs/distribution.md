@@ -24,24 +24,28 @@ at `daemon_commit`.
 
 ## Publishing a release
 
-1. Daemon first, in the go-librespot checkout (branch `lazyspotify-queue`):
+1. Daemon first, in the go-librespot checkout (branch `lazyspotify-queue`). The remote
+   `fork` is `sushantpadha/go-librespot`; `origin` there is upstream, never push to it.
 
    ```sh
-   git push origin lazyspotify-queue
+   git push fork lazyspotify-queue
    git tag v0.8.0-lazify.1 e11f7d9070eeaa45a2ccece22fba03f0937ee873
-   git push origin v0.8.0-lazify.1
+   git push fork v0.8.0-lazify.1
    ```
 
 2. App: make sure the manifest, `debian/changelog` and `CHANGELOG.md` match the
    version, merge to `main`, then:
 
+   The app lives in `sushantpadha/lazify` (remote `lazify`; the old `origin` is the
+   lazyspotify fork):
+
    ```sh
    git tag v0.1.0
-   git push origin main v0.1.0
+   git push lazify main v0.1.0
    ```
 
 3. Watch the Release workflow. If a job fails, fix and re-tag
-   (`git push --delete origin v0.1.0`, retag, push).
+   (`git push --delete lazify v0.1.0`, retag, push).
 
 ## Building a .deb locally
 
