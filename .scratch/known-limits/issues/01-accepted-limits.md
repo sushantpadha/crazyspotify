@@ -16,7 +16,7 @@ lane owns them. Triage picks which become tickets; the rest stay listed here and
    playlist page on a failed move.
 3. **Resume after a failed load.** If the paused load fails, the pending seek stays until the next
    metadata event; playing that track later jumps to the old position with shuffle on. See the
-   `ponytail:` comment in `core/session`.
+   `ponytail:` comment at `ui/v1/app/session.go:33`.
 4. **Cache refresh race.** A background refresh already in flight can rewrite a page that
    `Invalidate` or `cache clear` just removed.
 5. **Symlinked `config.yml`.** Saving settings replaces the file atomically
@@ -28,6 +28,8 @@ lane owns them. Triage picks which become tickets; the rest stay listed here and
 8. **Lyrics cache** is keyed by track URI only, so switching `lyrics.provider` keeps old results.
    Harmless while lrclib is the only provider.
 9. **One uncached `/me` call per launch** (user-id scoping for the cache).
+10. **Paging limits.** The `+` picker loads one page of 500 playlists (`ui/v1/app/playlist.go:21`); the
+    pinned list shows the first 100 tracks (`ui/v1/app/workspace.go:22`).
 
 ## Acceptance criteria
 

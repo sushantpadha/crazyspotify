@@ -43,6 +43,8 @@ All lanes are done and on `main`. v0.1.0 was released on 2026-12-12.
 ## Ideas not yet grilled
 
 - Accepted limits from v0.1.0, `J`/`K` across page edges first: `.scratch/known-limits/issues/01-accepted-limits.md`.
+- Broader tests (async fake daemon, cross-feature keys, thin packages): `.scratch/tests/issues/01-broader-tests.md`.
+- Shrink the binaries (viper is the likely big win): `.scratch/binary-size/issues/01-shrink-binaries.md`.
 - Port the fork back to lazyspotify as a PR series: `.scratch/upstream-prs/issues/01-split-into-prs.md`.
 
 ## Out of scope
