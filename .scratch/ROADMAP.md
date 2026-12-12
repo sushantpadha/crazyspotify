@@ -42,8 +42,8 @@ All lanes are done and on `main`. v0.1.0 was released on 2026-12-12.
 
 ## Ideas not yet grilled
 
-- `J`/`K` moves across page edges (see Known limits in `DECISIONS.md`).
-- Merge the fork's changes back into lazyspotify by PR.
+- Accepted limits from v0.1.0, `J`/`K` across page edges first: `.scratch/known-limits/issues/01-accepted-limits.md`.
+- Port the fork back to lazyspotify as a PR series: `.scratch/upstream-prs/issues/01-split-into-prs.md`.
 
 ## Out of scope
 

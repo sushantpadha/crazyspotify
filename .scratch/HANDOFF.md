@@ -24,7 +24,8 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 
 Nothing is in flight. Options to offer the user:
 
-- Answer the open question in `DECISIONS.md` (J/K across page edges).
+- Triage `.scratch/known-limits/issues/01-accepted-limits.md` (J/K across page edges needs a grill).
+- Start `.scratch/upstream-prs/issues/01-split-into-prs.md` (ask the user about contacting upstream first).
 - Grill a new lane from the ideas in `ROADMAP.md`.
 - Before the next release, update `.scratch/release/publish.sh` (it still targets v0.1.0 and the
   deleted `lane/release` branch) and follow `docs/distribution.md`.
