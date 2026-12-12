@@ -7,6 +7,8 @@ install on Ubuntu 24.04/26.04 with one command, and enjoy.
 
 ## Decisions (user)
 
+- **2026-12-12 later: name changed to `crazyspotify`** (user's call, overriding lazify below; free on GitHub/apt/AUR/brew/snap; Spotify guidelines discourage "Spotify" in app names, user accepts). Applied by ticket 06 after 02. README must credit lazyspotify as the source and disclose AI use (Claude Opus 5.5 orchestrator, Sonnet 5.5 subagents).
+
 - Name **lazify** (derived from lazyspotify; no "spot", Spotify forbids Spot/Spoti names). Free on
   GitHub, apt, Debian, snap, AUR, Homebrew. Not `lazyfy`: that's another Spotify TUI.
 - New **non-fork** repo `sushantpadha/lazify` (forks are hidden from GitHub search). Old fork untouched.
@@ -30,4 +32,4 @@ install on Ubuntu 24.04/26.04 with one command, and enjoy.
 
 ## Tickets
 
-01 rename · 02 demo mode + VHS assets · 03 release prep · 04 README · 05 fresh-eyes check
+01 rename · 02 demo mode + VHS assets · 03 release prep · 06 rename lazify -> crazyspotify · 04 README · 05 fresh-eyes check
