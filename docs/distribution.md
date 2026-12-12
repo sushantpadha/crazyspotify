@@ -1,107 +1,66 @@
 # Distribution
 
-`lazyspotify` release automation is driven by
-`packaging/release-manifest.yaml`.
+lazify ships as an Ubuntu `.deb` (24.04 and 26.04, amd64) on GitHub Releases.
+The `.deb` bundles the app and a patched go-librespot daemon.
 
-## Source of truth
+## What pins what
 
-- Git tags `vX.Y.Z` drive GitHub Releases.
-- The patched daemon is pinned by `daemon_repo`, `daemon_tag`, and
-  `daemon_commit`.
-- `scripts/release/create-source-bundle.sh` creates
-  `lazyspotify-vX.Y.Z-src.tar.gz`, which vendors the pinned daemon source into
-  `third_party/go-librespot` and vendors Go module dependencies for both
-  binaries so Launchpad can build without network access.
+`packaging/release-manifest.yaml` holds the app version and the daemon pin
+(`daemon_repo`, `daemon_tag`, `daemon_commit`). The release workflow checks that
+the app tag is `v<lazify_version>` and that `daemon_tag` in `daemon_repo` points
+at `daemon_commit`.
 
-## Package trees
+## Files
 
-- Homebrew template: `packaging/homebrew/lazyspotify.rb.tmpl`
-- Debian packaging: `debian/`
-- RPM spec: `packaging/rpm/lazyspotify.spec`
-- AUR metadata: `packaging/aur/lazyspotify-bin/`
+- `.github/workflows/release.yml`: on a `v*` tag, builds a `.deb` per Ubuntu
+  release in a container, installs it, runs `lazify version` and
+  `lazify doctor --no-network`, then creates the GitHub Release.
+- `scripts/release/build-deb.sh <daemon-dir> [out-dir]`: builds the app and the
+  daemon with `debian/` and writes `lazify_amd64.deb`.
+- `scripts/release/validate-manifest.sh`: checks the manifest.
+- `install.sh`: downloads `lazify_<VERSION_ID>_amd64.deb` from the latest release and
+  runs `sudo apt install`. Release assets are `lazify_24.04_amd64.deb` and
+  `lazify_26.04_amd64.deb` because library package names differ between the two.
 
-## Release helpers
+## Publishing a release
 
-- `scripts/release/build-lazyspotify.sh`: builds the main binary with build
-  metadata and a packaged daemon path.
-- `scripts/release/build-librespot-daemon.sh`: builds the patched daemon.
-- `scripts/release/build-macos-archive.sh`: builds the signed/notarized macOS
-  fallback archive when signing env vars are present.
-- `scripts/release/build-deb.sh`: builds `.deb` and/or Launchpad source
-  packages from the source bundle.
-- `scripts/release/build-rpm.sh`: builds `.rpm` and `.src.rpm` from the source
-  bundle.
-- `scripts/release/build-arch-tarball.sh`: builds the binary tarball consumed
-  by the AUR package.
-- `scripts/release/render-homebrew-formula.sh`: renders the tap formula from
-  the source bundle SHA.
-- `scripts/release/render-aur-metadata.sh`: renders `PKGBUILD` and `.SRCINFO`
-  from the Arch tarball SHA.
+1. Daemon first, in the go-librespot checkout (branch `lazyspotify-queue`). The remote
+   `fork` is `sushantpadha/go-librespot`; `origin` there is upstream, never push to it.
 
-## Workflows
+   ```sh
+   git push fork lazyspotify-queue
+   git tag v0.8.0-lazify.1 e11f7d9070eeaa45a2ccece22fba03f0937ee873
+   git push fork v0.8.0-lazify.1
+   ```
 
-- `.github/workflows/release.yml`: tag-driven end-to-end release pipeline.
-- `.github/workflows/build-deb.yml`: manual Debian package build.
-- `.github/workflows/build-rpm.yml`: manual RPM package build.
-- `.github/workflows/update-homebrew-tap.yml`: manual tap update.
-- `.github/workflows/update-aur.yml`: manual AUR update built inside an Arch
-  container so `lazyspotify-bin` links against Arch system libraries.
+2. App: make sure the manifest, `debian/changelog` and `CHANGELOG.md` match the
+   version, merge to `main`, then:
 
-## Release sequence
+   The app lives in `sushantpadha/lazify` (remote `lazify`; the old `origin` is the
+   lazyspotify fork):
 
-1. Tag the patched daemon repo and update `packaging/release-manifest.yaml`.
-2. Set `lazyspotify_version` in the manifest.
-   Commit and merge the release changes before tagging: the source bundle is
-   exported from Git `HEAD`, so uncommitted edits are not included.
-3. Tag `lazyspotify` with `vX.Y.Z`. The workflow checks that the tag matches the
-   manifest version.
-4. Let `release.yml` build the source bundle, package artifacts, and draft the
-   GitHub Release with GitHub-generated release notes. Before drafting, it vets
-   and tests both vendored source trees
-   with network module downloads disabled, including the daemon's tagged unit
-   and integration tests.
-5. The workflow updates the Homebrew tap and AUR metadata, uploads the Debian
-   source package to Launchpad when the signing secrets are present, and
-   submits the Fedora source RPM to COPR when the COPR config is present.
-6. The workflow publishes the GitHub Release after those jobs succeed or are
-   intentionally skipped.
+   ```sh
+   git tag v0.1.0
+   git push lazify main v0.1.0
+   ```
 
-## Optional publishing configuration
+3. Watch the Release workflow. If a job fails, fix and re-tag
+   (`git push --delete lazify v0.1.0`, retag, push).
 
-GitHub release assets use the workflow's built-in token. Additional channels
-are enabled when their credentials are configured:
+## Building a .deb locally
 
-- Homebrew: `HOMEBREW_TAP_REPO_TOKEN`.
-- AUR: `AUR_SSH_PRIVATE_KEY`.
-- macOS signing: `APPLE_DEVELOPER_ID_APP_CERT_B64`,
-  `APPLE_DEVELOPER_ID_APP_CERT_PASSWORD`, and
-  `APPLE_DEVELOPER_ID_APP_CERT_COMMON_NAME`.
-- macOS notarization: `APPLE_NOTARY_APPLE_ID`, `APPLE_NOTARY_TEAM_ID`, and
-  `APPLE_NOTARY_APP_PASSWORD`. Without signing/notarization configuration,
-  the workflow produces an unsigned macOS archive.
-- COPR: `COPR_CONFIG` and `COPR_PROJECT`.
+Needs `debhelper`, `dpkg-dev`, `fakeroot` and the `-dev` packages for alsa, flac,
+mpg123, ogg and vorbis, plus the Go version from `go.mod`.
 
-### Launchpad
+```sh
+git clone --branch v0.8.0-lazify.1 https://github.com/sushantpadha/go-librespot.git ../daemon-src
+scripts/release/build-deb.sh ../daemon-src dist
+```
 
-Launchpad requires `LAUNCHPAD_PPA`, `LAUNCHPAD_GPG_PRIVATE_KEY`, and
-`LAUNCHPAD_GPG_KEY_ID`; use `LAUNCHPAD_GPG_PASSPHRASE` for a protected signing key.
+`dpkg-buildpackage` leaves `lazify_*` files in the parent directory and
+`debian/` build files in the tree. Run `fakeroot debian/rules clean` afterwards.
 
-- `LAUNCHPAD_PPA` must be set to `owner/archive`, matching the documented
-  Launchpad upload target `dput ppa:owner/archive`.
-- For this project, use `dubeykartikay/lazyspotify`.
-- Setting `LAUNCHPAD_PPA` to only the Launchpad username produces an invalid
-  upload target and Launchpad rejects the upload.
+## Bumping the release
 
-## Ubuntu series
-
-- The release workflow currently publishes Launchpad source packages for
-  `noble` (Ubuntu 24.04 LTS) and `resolute` (Ubuntu 26.04 LTS).
-- Each series is built and uploaded separately so the PPA receives a
-  series-specific source version such as `...~noble1` or `...~resolute1`.
-- Fedora RPMs are built in a Fedora 44 container.
-
-## Arch packaging
-
-- `lazyspotify-vX.Y.Z-arch-amd64.tar.gz` must be built in an Arch environment.
-- Do not reuse the Ubuntu-built Linux tarball for `lazyspotify-bin`; the
-  bundled daemon links against distro-specific shared library SONAMEs.
+Edit `lazify_version`, `daemon_tag` and `daemon_commit` in the manifest, add a
+`debian/changelog` entry and a `CHANGELOG.md` section.

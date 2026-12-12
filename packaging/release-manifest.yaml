@@ -1,7 +1,7 @@
-# Fill in daemon_tag before creating a release. Release automation refuses to
-# publish source bundles when the daemon is pinned only by commit.
-lazify_version: "0.6.1"
-daemon_repo: "https://github.com/dubeyKartikay/go-librespot.git"
-daemon_tag: "v0.8.0"
-daemon_commit: "d54890c310420861aa5157572680f82eeef94464"
-bundle_version: "2"
+# Pins the patched go-librespot daemon bundled with each lazify release.
+# daemon_tag must exist in daemon_repo and point at daemon_commit
+# (the release workflow checks this).
+lazify_version: "0.1.0"
+daemon_repo: "https://github.com/sushantpadha/go-librespot.git"
+daemon_tag: "v0.8.0-lazify.1"
+daemon_commit: "e11f7d9070eeaa45a2ccece22fba03f0937ee873"
