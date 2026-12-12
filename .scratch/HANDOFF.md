@@ -36,4 +36,4 @@ Publish sequence: `docs/distribution.md` "Publishing a release". In short:
 - Resume: if the paused load fails, the pending seek stays until the next metadata event.
 - `v` and `y` hotkeys: see DECISIONS; J/K stop at the loaded page edge (shipped as is, in README).
 - Mono theme shows errors in the same white as titles.
-- Old lane branches and the old `sushantpadha/lazyspotify` fork are kept until the user says to clean up.
+- Remotes: `origin` = sushantpadha/crazyspotify (official; work on non-main branches), `upstream` = dubeyKartikay/lazyspotify (fetch only). The old `sushantpadha/lazyspotify` fork is retired; the user will delete it. Its branches were copied to `origin`. Old lane branches stay until the user says to clean up.

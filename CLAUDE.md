@@ -16,7 +16,7 @@ orchestration state and the next step; keep it current at the end of each sessio
   explicit yes for that version, every time. Prepare everything, list the exact commands, stop.
   Steps: `docs/distribution.md`.
 
-- **Two repos.** `app` = this repo, `daemon` = the go-librespot fork. Only the queue feature (C1) and playlist editing (G) touch the daemon; its daemon work is done in that checkout and blocks the app-side ticket.
+- **Two repos.** `app` = this repo (remote `origin` = sushantpadha/crazyspotify, `upstream` = dubeyKartikay/lazyspotify, fetch only), `daemon` = the go-librespot fork. Only the queue feature (C1) and playlist editing (G) touch the daemon; its daemon work is done in that checkout and blocks the app-side ticket.
 - **Daemon before Web API.** Web API dev-mode quota is small and shared per developer account. The app uses the daemon for queue, repeat, output, liked songs and playlist edits (`librespot/api_client_lane_c.go`). Daemon API: `../go-librespot/api-spec.yml`.
 - **Hot files stay thin wiring**: `ui/v1/app/model.go`, `ui/v1/app/update.go`, `ui/v1/app/view.go`, `ui/v1/common/keys.go`, `ui/v1/mediapanel/model.go`. Logic goes in new packages. These are merge-conflict magnets when lanes run in parallel.
 - **Keys are pre-allocated** (table below). A feature binds only its own key.
