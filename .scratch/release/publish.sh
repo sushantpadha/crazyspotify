@@ -64,13 +64,24 @@ if ask "  Merge and push main?"; then
   git push crazyspotify main
 fi
 
-step "6/6 Tag $VERSION: this starts the Release workflow"
-echo "  git tag $VERSION && git push crazyspotify $VERSION"
-if ask "  Tag and push?"; then
-  git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null || git tag "$VERSION"
-  git push crazyspotify "$VERSION"
+watch_latest() {
   sleep 10
-  gh run watch -R "$REPO" "$(gh run list -R "$REPO" -w Release -L 1 --json databaseId -q '.[0].databaseId')" || true
+  gh run watch -R "$REPO" --exit-status \
+    "$(gh run list -R "$REPO" -w Release -L 1 --json databaseId -q '.[0].databaseId')"
+}
+
+step "6/6 Release workflow (manual only): dry run first, then publish $VERSION"
+echo "  gh workflow run release.yml -R $REPO --ref main -f version=$VERSION -f publish=false"
+if ask "  Start the dry run (build + smoke test, publishes nothing)?"; then
+  gh workflow run release.yml -R "$REPO" --ref main -f version="$VERSION" -f publish=false
+  watch_latest || { echo "Dry run failed; nothing was published."; exit 1; }
+fi
+echo
+echo "  gh workflow run release.yml -R $REPO --ref main -f version=$VERSION -f publish=true"
+echo "  This creates tag $VERSION and a public GitHub Release."
+if ask "  Publish $VERSION now?"; then
+  gh workflow run release.yml -R "$REPO" --ref main -f version="$VERSION" -f publish=true
+  watch_latest || true
   echo
   echo "Release page: https://github.com/$REPO/releases/tag/$VERSION"
   echo "Friends install with:"

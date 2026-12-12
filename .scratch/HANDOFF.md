@@ -27,7 +27,8 @@ Per-lane flow: `.scratch/ROADMAP.md`. Ticket worktree recipe and lessons: `CLAUD
 Publish sequence: `docs/distribution.md` "Publishing a release". In short:
 1. Daemon tag `v0.8.0-crazyspotify.1` at `e11f7d9` pushed to remote `fork` in `../go-librespot`.
 2. Create non-fork repo `sushantpadha/crazyspotify`, add remote `crazyspotify`, merge `lane/release`
-   into `main`, push `main`, tag `v0.1.0`, push the tag. Watch the Release workflow.
+   into `main`, push `main`. Then run the Release workflow by hand (dry run, then publish=true),
+   only after the user says so: workflows are manual only, releases are a hard gate (CLAUDE.md).
 3. After it's green: a real-container check (`curl ... install.sh | sh` on 24.04).
 
 ## Known gaps carried forward

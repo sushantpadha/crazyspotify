@@ -1,13 +1,23 @@
 name: Release
 
+# Manual only, and only after the maintainer has said "release vX.Y.Z" (see CLAUDE.md
+# and docs/distribution.md). It builds from the chosen branch and creates the tag itself.
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. v0.1.0 (must match packaging/release-manifest.yaml)"
+        required: true
+      publish:
+        description: "Create the GitHub Release and tag (off = build and smoke-test only)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+
+env:
+  VERSION: ${{ inputs.version }}
 
 jobs:
   # One .deb per Ubuntu release: shared-library package names differ between
@@ -37,8 +47,8 @@ jobs:
           git config --global --add safe.directory "$PWD"
           source scripts/release/common.sh
           scripts/release/validate-manifest.sh --require-daemon-tag
-          if [ "${GITHUB_REF_TYPE}" = tag ] && [ "${GITHUB_REF_NAME}" != "v$(release_version)" ]; then
-            echo "tag ${GITHUB_REF_NAME} does not match manifest version $(release_version)" >&2
+          if [ "${VERSION}" != "v$(release_version)" ]; then
+            echo "version ${VERSION} does not match manifest version $(release_version)" >&2
             exit 1
           fi
 
@@ -69,7 +79,7 @@ jobs:
           path: dist/*.deb
 
   release:
-    if: github.ref_type == 'tag'
+    if: inputs.publish
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -83,4 +93,4 @@ jobs:
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" dist/*.deb install.sh --generate-notes --title "${GITHUB_REF_NAME}"
+        run: gh release create "${VERSION}" dist/*.deb install.sh --target "${GITHUB_SHA}" --generate-notes --title "${VERSION}"
