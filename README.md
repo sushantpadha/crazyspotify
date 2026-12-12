@@ -31,6 +31,20 @@ crazyspotify does not need the Spotify app. It runs a background player, the dae
 the audio and shows up as a device in Spotify Connect. The terminal UI controls the daemon. We
 ship our own fork of it, [sushantpadha/go-librespot](https://github.com/sushantpadha/go-librespot). The package installs it.
 
+What it does:
+
+- Browse your playlists, albums, liked songs and followed artists, and search all of Spotify.
+- Filter any list as you type.
+- Queue songs, like them, and add them to playlists.
+- Create, rename, reorder and delete playlists, and remove songs from them.
+- Cycle repeat, shuffle, and switch the audio output device.
+- Resume your last track where you stopped, and browse recently played songs and playlists.
+- Show synced lyrics and an audio visualizer.
+- Open a full-screen two-column view with a pinned playlist.
+- Change the theme, cassette style and panel width in a settings menu, with changes saved to your
+  config.
+- Run a command on every track change and write the current track to a file for status bars.
+
 The keys to learn first are below. Use `enter` to open or play and `backspace` to go back.
 
 | Key | Does |
