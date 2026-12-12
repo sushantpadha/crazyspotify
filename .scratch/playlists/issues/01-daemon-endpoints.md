@@ -1,6 +1,6 @@
 # G01: Daemon playlist create / rename / move / remove endpoints
 
-Status: ready-for-agent
+Status: resolved
 Branch: t/g01-daemon-endpoints (in ../go-librespot, off lazyspotify-queue)
 Blocked by: None (can start immediately)
 

@@ -1,6 +1,6 @@
 # F03: Full-screen two-column workspace on P
 
-Status: ready-for-agent
+Status: resolved
 Branch: t/f03-full-screen
 Blocked by: settings/02
 

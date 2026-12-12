@@ -1,6 +1,6 @@
 # Playback & library (lane C)
 
-Status: ready-for-agent
+Status: resolved
 
 Grill round 1 recommendations accepted (see `.scratch/DECISIONS.md`). Backlog source: ROADMAP "C".
 

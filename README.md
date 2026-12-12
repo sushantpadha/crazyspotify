@@ -196,7 +196,7 @@ Press `?` in the app for the same list.
 <summary>Troubleshooting</summary>
 
 `crazyspotify doctor` checks that a client ID is set, the saved login is readable, the daemon
-runs, port 4040 is free, audio works, `cava` is installed and the keyring is available. Each
+binary is found, port 4040 is free, audio works, `cava` is installed and the keyring is available. Each
 failed check prints a fix.
 
 If the daemon crashes, crazyspotify shows a crash screen with the daemon's last output. Press `r`

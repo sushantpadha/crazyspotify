@@ -1,6 +1,6 @@
 # Playlist editing (lane G)
 
-Status: ready-for-agent
+Status: resolved
 
 Grilled 2026-12-11 (session 5, Q22–Q23, Q25–Q31). Blocked by lane F (full-screen view and pinned
 target). Daemon work first, in `../go-librespot` branch `lazyspotify-queue` (fork

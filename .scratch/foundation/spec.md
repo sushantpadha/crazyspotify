@@ -1,6 +1,6 @@
 # Foundation (lane A)
 
-Status: ready-for-agent
+Status: resolved
 
 Plumbing every later lane builds on. No user-visible change.
 

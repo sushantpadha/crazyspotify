@@ -1,6 +1,6 @@
 # Headline features (lane B)
 
-Status: ready-for-agent
+Status: resolved
 
 ## Behaviour (agreed with the user)
 

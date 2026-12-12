@@ -1,6 +1,6 @@
 # R04: README as a feature page
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 02, 03, 06
 
 Orchestrator writes it with the plain-docs skill. Hero GIF, one-line pitch, install in ≤5 lines,

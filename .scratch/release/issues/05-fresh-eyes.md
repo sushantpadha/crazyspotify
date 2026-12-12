@@ -1,6 +1,6 @@
 # R05: Fresh-eyes install check
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 04
 
 A no-context reviewer follows the README in a clean `ubuntu:24.04` / `26.04` container with the locally

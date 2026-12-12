@@ -1,6 +1,6 @@
 # G02: Playlist editing keys in the app
 
-Status: ready-for-agent
+Status: resolved
 Branch: t/g02-editing-keys
 Blocked by: playlists/01, settings/03, shipping/01
 

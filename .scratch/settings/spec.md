@@ -1,6 +1,6 @@
 # Settings menu and full-screen view (lane F)
 
-Status: ready-for-agent
+Status: resolved
 
 Grilled 2026-12-11 (session 5, Q1–Q12, Q19–Q21, Q24). Decisions logged in `.scratch/DECISIONS.md`.
 

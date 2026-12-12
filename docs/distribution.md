@@ -31,33 +31,31 @@ happens only when the maintainer (Sushant) has explicitly said to release that v
 Agents prepare everything, then stop and ask; they never start the release workflow,
 push a release tag or publish a release on their own.
 
-1. Daemon first, in the go-librespot checkout (branch `lazyspotify-queue`). The remote
-   `fork` is `sushantpadha/go-librespot`; `origin` there is upstream, never push to it.
+v0.1.0 was published on 2026-12-12 from `0f35fac` with daemon tag `v0.8.0-crazyspotify.1`.
+For the next version (`vX.Y.Z` below):
 
-   ```sh
-   git tag v0.8.0-crazyspotify.1 e11f7d9070eeaa45a2ccece22fba03f0937ee873
-   git push fork v0.8.0-crazyspotify.1
-   ```
-
-2. App: make sure the manifest, `debian/changelog` and `CHANGELOG.md` match the
-   version, then merge to `main` and push it. The app lives in `sushantpadha/crazyspotify`
-   (remote `crazyspotify`; the old `origin` is the lazyspotify fork).
-
+1. Daemon, only if it changed. In `../go-librespot` (branch `lazyspotify-queue`), the remote
+   `fork` is `sushantpadha/go-librespot`. `origin` there is upstream: never push to it.
+   Tag the new commit `v0.8.0-crazyspotify.N`, push the tag to `fork`, and update
+   `daemon_tag` and `daemon_commit` in the manifest.
+2. App: bump the manifest, `debian/changelog` and `CHANGELOG.md` (see below), merge to
+   `main` and push to `origin` (`sushantpadha/crazyspotify`).
 3. Dry run: build and smoke-test without publishing.
 
    ```sh
-   gh workflow run release.yml -R sushantpadha/crazyspotify --ref main -f version=v0.1.0 -f publish=false
+   gh workflow run release.yml -R sushantpadha/crazyspotify --ref main -f version=vX.Y.Z -f publish=false
    gh run watch -R sushantpadha/crazyspotify
    ```
 
-4. Release: the same with `publish=true`. The workflow creates tag `v0.1.0` on the built
+4. Release: the same with `publish=true`. The workflow creates tag `vX.Y.Z` on the built
    commit and the GitHub Release with both `.deb` files and `install.sh`.
 
-   ```sh
-   gh workflow run release.yml -R sushantpadha/crazyspotify --ref main -f version=v0.1.0 -f publish=true
-   ```
+`.scratch/release/publish.sh` was written for v0.1.0. It still checks out `lane/release`
+and adds a `crazyspotify` remote, so update it before running it again.
 
-`.scratch/release/publish.sh` walks through these steps with a prompt before each one.
+Local tags `v0.2.0` to `v0.6.1` come from `upstream` (lazyspotify's own releases) and
+clash with the next crazyspotify version numbers. Check `git ls-remote --tags origin`,
+not the local tag list, and fetch upstream with `--no-tags`.
 
 ## Building a .deb locally
 

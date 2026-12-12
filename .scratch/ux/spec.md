@@ -1,6 +1,6 @@
 # UX (lane D)
 
-Status: ready-for-agent
+Status: resolved
 
 Not grilled (user away); behaviour follows ROADMAP "D" with the calls logged in
 `.scratch/DECISIONS.md`.

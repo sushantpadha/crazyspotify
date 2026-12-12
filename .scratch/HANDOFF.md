@@ -1,39 +1,37 @@
 # Handoff
 
-Read this first in a fresh session, then `CLAUDE.md`, `.scratch/ROADMAP.md` and `.scratch/release/spec.md`.
+Read this first in a fresh session, then `CLAUDE.md`. `.scratch/ROADMAP.md` has the lane flow,
+`.scratch/DECISIONS.md` has what the app does and why.
 
 ## Your role
 
 You are the orchestrator. The user decides features and UX only. You own everything technical.
-Per-lane flow: `.scratch/ROADMAP.md`. Ticket worktree recipe and lessons: `CLAUDE.md`.
 
-## State (2026-12-12, session 6)
+## State (2026-12-12, after the maintenance session)
 
-- All feature lanes (A-G, E1/E2) are on `main`.
-- Lane R (`lane/release`, not merged, not pushed): project renamed **crazyspotify** (user's choice,
-  after `lazify` was tried first), module `github.com/sushantpadha/crazyspotify`. Tickets
-  `.scratch/release/issues/01-06` all resolved. Contains: `cmd/crazyspotify-demo` (fake Spotify,
-  `make demo`, `make demo-assets` with vhs+ttyd in `~/.local/bin`), new README + `docs/configuration.md`,
-  `.deb`-only release workflow (one `.deb` per Ubuntu 24.04/26.04), `install.sh`, CHANGELOG.
-- Verified: `make build`, `go vet`, `go test ./...`; `.deb` built locally and run extracted (help,
-  version, first-run config creation). NOT verified: install in a real container (docker was down;
-  the release workflow's smoke job does it), real login/playback with the packaged daemon.
-- Local dev: `make daemon` again (binary is now `target/crazyspotify-librespot`), and
-  `mv ~/.config/lazyspotify ~/.config/crazyspotify` (clean break, no migration code).
-  State dir moves the same way (`~/.local/state/lazyspotify` -> `crazyspotify`).
+- Every lane (A-G, R) is merged on `main` and pushed to `origin` (`sushantpadha/crazyspotify`).
+  No lane, ticket or worktree branches are left.
+- **v0.1.0 is released**: GitHub Release from `0f35fac`, `.deb` for Ubuntu 24.04 and 26.04,
+  daemon tag `v0.8.0-crazyspotify.1` (`e11f7d9`) on `sushantpadha/go-librespot`.
+- The daemon checkout `../go-librespot` is on branch `lazyspotify-queue`. Its `origin` is upstream;
+  push only to `fork`.
+- Not yet checked by a person: `curl ... install.sh | sh` on a real Ubuntu machine, and login plus
+  playback with the packaged daemon. The release workflow's container smoke test passed.
+- Docs were trimmed and checked against the code on 2026-12-12 (branch
+  `chore/maintenance-2026-12-12`).
 
-## Next (needs the user's go; outward-facing)
+## Next
 
-Publish sequence: `docs/distribution.md` "Publishing a release". In short:
-1. Daemon tag `v0.8.0-crazyspotify.1` at `e11f7d9` pushed to remote `fork` in `../go-librespot`.
-2. Create non-fork repo `sushantpadha/crazyspotify`, add remote `crazyspotify`, merge `lane/release`
-   into `main`, push `main`. Then run the Release workflow by hand (dry run, then publish=true),
-   only after the user says so: workflows are manual only, releases are a hard gate (CLAUDE.md).
-3. After it's green: a real-container check (`curl ... install.sh | sh` on 24.04).
+Nothing is in flight. Options to offer the user:
 
-## Known gaps carried forward
+- Answer the open question in `DECISIONS.md` (J/K across page edges).
+- Grill a new lane from the ideas in `ROADMAP.md`.
+- Before the next release, update `.scratch/release/publish.sh` (it still targets v0.1.0 and the
+  deleted `lane/release` branch) and follow `docs/distribution.md`.
 
-- Resume: if the paused load fails, the pending seek stays until the next metadata event.
-- `v` and `y` hotkeys: see DECISIONS; J/K stop at the loaded page edge (shipped as is, in README).
-- Mono theme shows errors in the same white as titles.
-- Remotes: `origin` = sushantpadha/crazyspotify (official; work on non-main branches), `upstream` = dubeyKartikay/lazyspotify (fetch only). The old `sushantpadha/lazyspotify` fork is retired; the user will delete it. Merged lane and ticket branches and their worktrees were deleted on 2026-12-12.
+## Loose ends the user owns
+
+- Delete the retired GitHub fork `sushantpadha/lazyspotify` (needs
+  `gh auth refresh -h github.com -s delete_repo`).
+- `target/` still holds pre-rename binaries (`lazify`, `lazyspotify`, `lazyspotify-librespot`).
+  They are gitignored and safe to delete.

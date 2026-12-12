@@ -1,6 +1,6 @@
 # Robustness and shipping (lane E)
 
-Status: ready-for-agent
+Status: resolved
 
 Grilled 2026-12-11 (session 5, Q13–Q18). E1 and E2 are independent of each other and of lane F.
 E3 goes last: it packages whatever has landed (F, G, E1, E2) and bumps the daemon pin.

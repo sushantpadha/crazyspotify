@@ -33,9 +33,10 @@ The generated daemon config lives in `~/.config/crazyspotify/librespot/`. You do
 | `theme.colors.<key>` | none | Override one theme colour with a quoted hex value such as `"#8ec07c"`. Keys: `muted`, `text`, `bright`, `accent`, `accent_dim`, `title`, `tape`, `ok`, `error`, `link`, `reel`, `label_bg`, `visualizer`. |
 | `ui.cassette` | `classic` | `classic` or `minimal` (one reel strip, title and progress). |
 | `ui.panel_width` | `medium` | Side panel width: `narrow`, `medium` or `wide`. |
+| `lyrics.provider` | `lrclib` | The only provider today. |
 | `lyrics.enabled` | `false` | Shows lyrics under the player. Sends track, artist, album and duration to lrclib.net. |
 | `visualizer.enabled` | `true` | Needs `cava` on `PATH`. |
-| `visualizer.fps` | `20` | Visualizer frame rate. |
+| `visualizer.fps` | `20` | Visualizer frame rate, clamped to 1-30. |
 | `session.resume` | `true` | Reopens the last track, paused at the same position, on the next start. |
 | `history.enabled` | `true` | Keeps the list shown by `R` (recent tracks and playlists/albums). |
 | `history.max_entries` | `500` | History size. |
@@ -49,7 +50,6 @@ The generated daemon config lives in `~/.config/crazyspotify/librespot/`. You do
 
 | Key | Required | Default | Notes |
 | --- | --- | --- | --- |
-| `log_level` | No | `ERROR` | App log level for `crazyspotify`. |
 | `auth.client_id` | Yes | none | Your Spotify app client ID. |
 | `auth.host` | No | `127.0.0.1` | Host used for the local OAuth callback server. |
 | `auth.port` | No | `8287` | Port used for the local OAuth callback server. |
@@ -81,8 +81,6 @@ The generated daemon config lives in `~/.config/crazyspotify/librespot/`. You do
 | `librespot.daemon.zeroconf_enabled` | No | `false` | Enables zeroconf in the daemon config. |
 | `librespot.daemon.audio_backend` | No | auto | `alsa` or `pulseaudio`. Empty picks `pulseaudio` when `pactl info` works, else `alsa`. |
 
-Environment variables can override config values by replacing `.` and `-` with `_`. Examples: `LOG_LEVEL`, `AUTH_CLIENT_ID`, `AUTH_TOKEN_STORE_BACKEND`, `LIBRESPOT_DAEMON_LOG_LEVEL`.
-
 Scalar argv values (`auth.token-store.command.get`, `auth.token-store.command.set`, `librespot.daemon.cmd`) are shell-split whether they come from an environment override or a YAML string, so spaces separate arguments and quotes keep them together:
 
 ```bash
@@ -90,7 +88,7 @@ export AUTH_TOKEN_STORE_COMMAND_GET='pass show crazyspotify/token'
 export AUTH_TOKEN_STORE_COMMAND_SET='pass insert -m -f "crazyspotify/token"'
 ```
 
-Quoting follows POSIX shell rules. On Windows, prefer setting these argv values in `config.yml` instead of the environment, because backslashes act as escapes.
+Quoting follows POSIX shell rules.
 
 ## Headless and non-keyring setups
 

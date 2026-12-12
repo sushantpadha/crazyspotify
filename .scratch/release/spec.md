@@ -1,6 +1,6 @@
 # Release as `lazify` (lane R)
 
-Status: ready-for-agent
+Status: resolved
 
 Decided with the user 2026-12-12. Goal: a standalone repo friends can find, understand in 30 s,
 install on Ubuntu 24.04/26.04 with one command, and enjoy.
