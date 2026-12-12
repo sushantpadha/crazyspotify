@@ -131,3 +131,30 @@ func (p *Player) PlaylistContains(ctx context.Context, playlistURI string, uris 
 	}
 	return contained, nil
 }
+
+// PlaylistCreate makes a private playlist and returns its URI.
+func (p *Player) PlaylistCreate(ctx context.Context, name string) (string, error) {
+	var uri string
+	err := p.post("create playlist", func(c *librespot.LibrespotApiClient) (code int) {
+		uri, code = c.PlaylistCreate(ctx, name)
+		return code
+	})
+	return uri, err
+}
+
+func (p *Player) PlaylistRename(ctx context.Context, playlistURI, name string) error {
+	return p.post("rename playlist", func(c *librespot.LibrespotApiClient) int { return c.PlaylistRename(ctx, playlistURI, name) })
+}
+
+func (p *Player) PlaylistRemoveTrack(ctx context.Context, playlistURI, uri string, position int) error {
+	return p.post("remove from playlist", func(c *librespot.LibrespotApiClient) int { return c.PlaylistRemoveTrack(ctx, playlistURI, uri, position) })
+}
+
+func (p *Player) PlaylistMoveTrack(ctx context.Context, playlistURI, uri string, from, to int) error {
+	return p.post("move in playlist", func(c *librespot.LibrespotApiClient) int { return c.PlaylistMoveTrack(ctx, playlistURI, uri, from, to) })
+}
+
+// PlaylistRemove deletes an owned playlist or unfollows any other.
+func (p *Player) PlaylistRemove(ctx context.Context, playlistURI string) error {
+	return p.post("remove playlist", func(c *librespot.LibrespotApiClient) int { return c.PlaylistRemove(ctx, playlistURI) })
+}

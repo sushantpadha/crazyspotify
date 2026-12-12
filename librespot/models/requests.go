@@ -62,3 +62,29 @@ type PlaylistAddTracksRequest struct {
 	PlaylistURI string   `json:"playlist_uri"`
 	URIs        []string `json:"uris"`
 }
+
+type PlaylistCreateRequest struct {
+	Name string `json:"name"`
+}
+
+type PlaylistRenameRequest struct {
+	PlaylistURI string `json:"playlist_uri"`
+	Name        string `json:"name"`
+}
+
+type PlaylistRemoveTrackRequest struct {
+	PlaylistURI string `json:"playlist_uri"`
+	URI         string `json:"uri"`
+	Position    int    `json:"position"`
+}
+
+type PlaylistMoveTrackRequest struct {
+	PlaylistURI string `json:"playlist_uri"`
+	URI         string `json:"uri"`
+	From        int    `json:"from"`
+	To          int    `json:"to"`
+}
+
+type PlaylistRemoveRequest struct {
+	PlaylistURI string `json:"playlist_uri"`
+}

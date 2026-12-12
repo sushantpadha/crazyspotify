@@ -266,3 +266,23 @@ func TestLaneCPostsAreNotRetriedOn5xx(t *testing.T) {
 		t.Fatalf("Next sent %d requests, want retries", n)
 	}
 }
+
+func TestPlaylistCreateReturnsURIAndIsNotRetriedOn5xx(t *testing.T) {
+	c, d := newFakeClient(t)
+	ctx := context.Background()
+	uri, code := c.PlaylistCreate(ctx, "Mix")
+	if code != http.StatusOK || uri == "" {
+		t.Fatalf("create = %q %d", uri, code)
+	}
+	if got := d.Playlists(); len(got) != 1 || got[0].URI != uri || got[0].Name != "Mix" {
+		t.Fatalf("playlists = %+v", got)
+	}
+	d.Reset()
+	d.SetStatus("/library/playlists/create", http.StatusServiceUnavailable)
+	if _, code := c.PlaylistCreate(ctx, "Again"); code != http.StatusServiceUnavailable {
+		t.Fatalf("code = %d", code)
+	}
+	if n := len(d.Requests()); n != 1 {
+		t.Fatalf("create sent %d times, want 1", n)
+	}
+}

@@ -153,7 +153,7 @@ func (m *Model) handleGetPlaylistTracks(request common.MediaRequest) tea.Cmd {
 		if err != nil {
 			return mediaLoadErrMsg{err: err, request: request}
 		}
-		entities := adaptResolvedPlaylistTracks(resp.Tracks)
+		entities := adaptResolvedPlaylistTracks(resp.Tracks, offset)
 		nextCursor := ""
 		if resp.HasNext {
 			nextCursor = encodeOffsetCursor(offset + pageSize)
@@ -283,8 +283,11 @@ func adaptSpotifyTracks(tracks []spotify.FullTrack) []common.Entity {
 	})
 }
 
-func adaptResolvedPlaylistTracks(tracks []models.ResolvedTrack) []common.Entity {
+// adaptResolvedPlaylistTracks numbers the rows from offset: their position in the playlist.
+func adaptResolvedPlaylistTracks(tracks []models.ResolvedTrack, offset int) []common.Entity {
+	pos := offset - 1
 	return common.MapSlice(tracks, func(track models.ResolvedTrack) common.Entity {
+		pos++
 		desc := strings.TrimSpace(strings.Join(track.Artists, ", "))
 		if track.AlbumName != "" {
 			if desc != "" {
@@ -294,7 +297,7 @@ func adaptResolvedPlaylistTracks(tracks []models.ResolvedTrack) []common.Entity 
 			}
 		}
 		e := common.NewEntity(track.Name, desc, track.URI, track.Img)
-		e.DurationMs, e.Added = track.DurationMs, dateOnly(track.Metadata["added_at"])
+		e.DurationMs, e.Added, e.Pos = track.DurationMs, dateOnly(track.Metadata["added_at"]), pos
 		return e
 	})
 }

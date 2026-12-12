@@ -129,3 +129,25 @@ func (m *Model) SetSize(width, height int) {
 	m.width = width
 	m.height = height
 }
+
+// MoveSelected swaps the selected row with its neighbour delta places away and
+// keeps it selected; the two rows trade positions. False at the ends of the
+// list and while a filter is on (the rows shown are not the playlist's order).
+func (m *Model) MoveSelected(delta int) bool {
+	items := m.list.Items()
+	i := m.list.Index()
+	j := i + delta
+	if m.filter.on || i < 0 || i >= len(items) || j < 0 || j >= len(items) {
+		return false
+	}
+	a, aok := items[i].(listItem)
+	b, bok := items[j].(listItem)
+	if !aok || !bok {
+		return false
+	}
+	a.entity.Pos, b.entity.Pos = b.entity.Pos, a.entity.Pos
+	items[i], items[j] = b, a
+	m.list.SetItems(items)
+	m.list.Select(j)
+	return true
+}
