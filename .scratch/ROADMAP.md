@@ -43,7 +43,8 @@ Phases: `backlog` → `grilled` → `specced` → `ticketed` → `building` → 
 | D UX | `ux` | done | Hand-tested 2026-12-11. D06 reviewed + fixed (session 4). |
 | F Settings menu + full-screen view | `settings` | **done** (merged to main, reviewed) | Grilled 2026-12-11. Spec `.scratch/settings/spec.md`. |
 | G Playlist editing | `playlists` | **done** (merged to main, reviewed) | Grilled 2026-12-11. Daemon first. Spec `.scratch/playlists/spec.md`. |
-| E Robustness & shipping | `shipping` | E1/E2 **done** (merged, reviewed); E3 release left | Grilled 2026-12-11. E3 last. Spec `.scratch/shipping/spec.md`. |
+| E Robustness & shipping | `shipping` | E1/E2 **done** (merged, reviewed); E3 superseded by lane R | Grilled 2026-12-11. E3 last. Spec `.scratch/shipping/spec.md`. |
+| R Release as crazyspotify | `release` | **built** on `lane/release`, not merged; publish waits on the user | 2026-12-12. Spec `.scratch/release/spec.md`. Rename, demo + assets, .deb release, README. |
 
 ---
 
