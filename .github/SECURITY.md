@@ -3,7 +3,7 @@
 ## Supported Versions
 
 Security fixes are applied on a best-effort basis to the latest released version
-of `lazyspotify` and the current `main` branch.
+of `lazify` and the current `main` branch.
 
 | Version | Supported |
 | --- | --- |
@@ -18,9 +18,9 @@ Please do not report security vulnerabilities through public GitHub issues.
 Use one of these private channels instead:
 
 1. Prefer GitHub private vulnerability reporting:
-   https://github.com/dubeyKartikay/lazyspotify/security/advisories/new
+   https://github.com/sushantpadha/lazify/security/advisories/new
 2. If that flow is unavailable, contact the maintainer privately through
-   https://github.com/dubeyKartikay
+   https://github.com/sushantpadha
 
 Include as much of the following as possible:
 

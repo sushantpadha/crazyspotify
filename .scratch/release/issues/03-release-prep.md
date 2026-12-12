@@ -1,6 +1,6 @@
 # R03: Release prep (.deb, install script, CHANGELOG)
 
-Status: ready-for-agent
+Status: resolved
 Branch: t/r03-release-prep
 Blocked by: 01
 
@@ -35,6 +35,17 @@ Supersedes `.scratch/shipping/issues/04-fork-release.md`.
 
 ## Acceptance criteria
 
-- [ ] Local `.deb` builds and installs in a container (or reason it couldn't).
-- [ ] Workflow lint/parse clean.
-- [ ] `make build`, `go vet ./...`, `go test ./...` pass.
+- [x] Local `.deb` builds and installs in a container (or reason it couldn't).
+- [x] Workflow lint/parse clean.
+- [x] `make build`, `go vet ./...`, `go test ./...` pass.
+
+## Comments
+
+- LICENSE: MIT, `Copyright (c) 2026 Kartikay Dubey` kept as the only line. Add a "Sushant Padha (lazify fork)" line if wanted (debian/copyright already has both).
+- Local smoke (Docker not running): built the .deb with `scripts/release/build-deb.sh` against a clone of the local daemon at e11f7d9. `dpkg-deb -I`: Depends libasound2t64, libc6, libflac12t64, libmpg123-0t64, libogg0, libvorbis0a, libvorbisenc2; Recommends cava, wl-clipboard | xclip | xsel. `dpkg-deb -x` then `lazify version` printed 0.1.0 and the packaged daemon path; `lazify doctor --no-network` (temp HOME, file token store, dummy client id) passed everything except "Daemon binary", because the binary sits under the extract dir, not /usr/lib/lazify. Only the container job proves that check. Not tested: install on 26.04.
+- Deviation: shlibs deps differ per Ubuntu release (libflac12t64 vs libflac14 etc.), so the workflow builds and smoke-tests one .deb per release (24.04, 26.04) in containers. Assets are `lazify_24.04_amd64.deb` and `lazify_26.04_amd64.deb`; install.sh picks by VERSION_ID. Doctor in the container uses a file token store and dummy client id, otherwise it fails on keyring and client id.
+- Removed: packaging homebrew/aur/rpm, docs/site, six workflows, arch/macos/rpm/source-bundle/sha/render scripts and render_test.go, build-lazify.sh (unused; debian/rules builds the app). build-deb.sh and debian/rules now build straight from the checkout plus a daemon dir (no source bundle or vendoring). Removed stub `auth`/`play` commands from cli.
+- actionlint clean on all workflows.
+- Publish sequence:
+  1. `cd ../go-librespot && git push origin lazyspotify-queue && git tag v0.8.0-lazify.1 e11f7d9070eeaa45a2ccece22fba03f0937ee873 && git push origin v0.8.0-lazify.1`
+  2. App: merge lane/release to main, then `git tag v0.1.0 && git push origin main v0.1.0`. The Release workflow builds, smoke-tests and creates the release.

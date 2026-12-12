@@ -1,38 +1,29 @@
 #!/usr/bin/make -f
+# Builds the app from this tree and the daemon from $(DAEMON_SRC) (see
+# scripts/release/build-deb.sh). Tests run in CI, not here.
 
-export DH_VERBOSE = 1
 export CGO_ENABLED = 1
 export DEB_BUILD_OPTIONS = nodwz
-export GOPATH := $(CURDIR)/.go
-export GOMODCACHE := $(GOPATH)/pkg/mod
-export XDG_CACHE_HOME := $(CURDIR)/.cache
-export GOCACHE := $(XDG_CACHE_HOME)/go-build
 
 PACKAGE_DAEMON_PATH := /usr/lib/lazify/lazify-librespot
-VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/-[^-]*$$//; s/~.*$$//')
+VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/-[^-]*$$//')
 COMMIT := $(if $(SOURCE_COMMIT),$(SOURCE_COMMIT),unknown)
 BUILD_DATE := $(if $(BUILD_DATE),$(BUILD_DATE),$(shell date -u +%Y-%m-%dT%H:%M:%SZ))
-DAEMON_VERSION := $(if $(DAEMON_VERSION),$(DAEMON_VERSION),v$(VERSION))
+BUILDINFO := github.com/sushantpadha/lazify/buildinfo
 
 %:
 	dh $@
 
 override_dh_auto_build:
-	mkdir -p target $(GOMODCACHE) $(GOCACHE)
+	mkdir -p target
 	go build -trimpath -buildvcs=false \
-		-mod=vendor \
-		-ldflags "-X github.com/sushantpadha/lazify/buildinfo.Version=$(VERSION) -X github.com/sushantpadha/lazify/buildinfo.Commit=$(COMMIT) -X github.com/sushantpadha/lazify/buildinfo.BuildDate=$(BUILD_DATE) -X github.com/sushantpadha/lazify/buildinfo.PackagedDaemonPath=$(PACKAGE_DAEMON_PATH)" \
-		-o target/lazify \
-		./cmd/lazify
-	cd third_party/go-librespot && go build -trimpath -buildvcs=false \
-		-mod=vendor \
+		-ldflags "-X $(BUILDINFO).Version=$(VERSION) -X $(BUILDINFO).Commit=$(COMMIT) -X $(BUILDINFO).BuildDate=$(BUILD_DATE) -X $(BUILDINFO).PackagedDaemonPath=$(PACKAGE_DAEMON_PATH)" \
+		-o target/lazify ./cmd/lazify
+	cd "$(DAEMON_SRC)" && go build -trimpath -buildvcs=false \
 		-ldflags "-X github.com/devgianlu/go-librespot.version=$(DAEMON_VERSION)" \
-		-o $(CURDIR)/target/lazify-librespot \
-		./cmd/daemon
+		-o $(CURDIR)/target/lazify-librespot ./cmd/daemon
 
 override_dh_auto_test:
-	mkdir -p $(GOMODCACHE) $(GOCACHE)
-	go test -mod=vendor ./...
 
 override_dh_dwz:
 	true

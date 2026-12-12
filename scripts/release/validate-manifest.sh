@@ -13,7 +13,6 @@ version="$(release_version)"
 repo="$(daemon_repo)"
 tag="$(daemon_tag)"
 commit="$(daemon_commit)"
-bundle="$(bundle_version)"
 
 if [[ -z "${version}" ]]; then
   echo "lazify_version is required" >&2
@@ -32,11 +31,6 @@ fi
 
 if [[ ! "${commit}" =~ ^[0-9a-f]{40}$ ]]; then
   echo "daemon_commit must be a full 40-character git commit" >&2
-  exit 1
-fi
-
-if [[ -z "${bundle}" ]]; then
-  echo "bundle_version is required" >&2
   exit 1
 fi
 

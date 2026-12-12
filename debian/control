@@ -1,12 +1,11 @@
 Source: lazify
 Section: sound
 Priority: optional
-Maintainer: lazify maintainers <actions@github.com>
+Maintainer: Sushant Padha <sushant.padha@gmail.com>
 Rules-Requires-Root: no
 Build-Depends:
  debhelper-compat (= 13),
  gcc,
- golang-any,
  libasound2-dev,
  libflac-dev,
  libmpg123-dev,
@@ -21,6 +20,9 @@ Architecture: amd64
 Depends:
  ${misc:Depends},
  ${shlibs:Depends}
+Recommends:
+ cava,
+ wl-clipboard | xclip | xsel
 Description: Terminal Spotify client bundled with a patched go-librespot daemon
  lazify is a terminal Spotify client that uses a patched go-librespot
  daemon for playback.
