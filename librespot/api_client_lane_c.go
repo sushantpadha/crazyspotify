@@ -18,19 +18,24 @@ import (
 )
 
 const (
-	statusPath             = "/status"
-	repeatContextPath      = "/player/repeat_context"
-	repeatTrackPath        = "/player/repeat_track"
-	addToQueuePath         = "/player/add_to_queue"
-	queuePath              = "/player/queue"
-	queueRemovePath        = "/player/queue/remove"
-	skipToPath             = "/player/skip_to"
-	outputPath             = "/player/output"
-	likedPath              = "/library/liked"
-	playlistsPath          = "/library/playlists"
-	playlistAddTracksPath  = "/library/playlists/add_tracks"
-	playlistContainsPath   = "/library/playlists/contains"
-	maxURIsPerLibraryQuery = 50
+	statusPath              = "/status"
+	repeatContextPath       = "/player/repeat_context"
+	repeatTrackPath         = "/player/repeat_track"
+	addToQueuePath          = "/player/add_to_queue"
+	queuePath               = "/player/queue"
+	queueRemovePath         = "/player/queue/remove"
+	skipToPath              = "/player/skip_to"
+	outputPath              = "/player/output"
+	likedPath               = "/library/liked"
+	playlistsPath           = "/library/playlists"
+	playlistAddTracksPath   = "/library/playlists/add_tracks"
+	playlistContainsPath    = "/library/playlists/contains"
+	playlistCreatePath      = "/library/playlists/create"
+	playlistRenamePath      = "/library/playlists/rename"
+	playlistRemoveTrackPath = "/library/playlists/remove_track"
+	playlistMoveTrackPath   = "/library/playlists/move_track"
+	playlistRemovePath      = "/library/playlists/remove"
+	maxURIsPerLibraryQuery  = 50
 )
 
 // ErrNoSession is returned when the daemon answers 204: no active Spotify session.
@@ -142,4 +147,42 @@ func (l *LibrespotApiClient) PlaylistContains(ctx context.Context, playlistURI s
 		return nil, err
 	}
 	return getJSON[models.PlaylistContains](l, ctx, playlistContainsPath, url.Values{"playlist_uri": {playlistURI}, "uris": {list}})
+}
+
+// PlaylistCreate makes an empty private playlist at the top of the library and
+// returns its URI. Like the other playlist writes it is never retried on 5xx.
+func (l *LibrespotApiClient) PlaylistCreate(ctx context.Context, name string) (string, int) {
+	raw, _ := json.Marshal(models.PlaylistCreateRequest{Name: name})
+	resp, err := l.doRequestRetry(ctx, http.MethodPost, playlistCreatePath, raw, false)
+	if err != nil {
+		return "", http.StatusInternalServerError
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode >= http.StatusBadRequest || resp.StatusCode == http.StatusNoContent {
+		return "", resp.StatusCode
+	}
+	var out models.PlaylistCreated
+	if json.NewDecoder(resp.Body).Decode(&out) != nil || out.URI == "" {
+		return "", http.StatusInternalServerError
+	}
+	return out.URI, resp.StatusCode
+}
+
+func (l *LibrespotApiClient) PlaylistRename(ctx context.Context, playlistURI, name string) int {
+	return l.postJSON(ctx, playlistRenamePath, models.PlaylistRenameRequest{PlaylistURI: playlistURI, Name: name})
+}
+
+// PlaylistRemoveTrack removes the entry of uri at position; 409 means it moved.
+func (l *LibrespotApiClient) PlaylistRemoveTrack(ctx context.Context, playlistURI, uri string, position int) int {
+	return l.postJSON(ctx, playlistRemoveTrackPath, models.PlaylistRemoveTrackRequest{PlaylistURI: playlistURI, URI: uri, Position: position})
+}
+
+// PlaylistMoveTrack moves the entry of uri from one position to another; 409 means it moved.
+func (l *LibrespotApiClient) PlaylistMoveTrack(ctx context.Context, playlistURI, uri string, from, to int) int {
+	return l.postJSON(ctx, playlistMoveTrackPath, models.PlaylistMoveTrackRequest{PlaylistURI: playlistURI, URI: uri, From: from, To: to})
+}
+
+// PlaylistRemove deletes an owned playlist or unfollows any other.
+func (l *LibrespotApiClient) PlaylistRemove(ctx context.Context, playlistURI string) int {
+	return l.postJSON(ctx, playlistRemovePath, models.PlaylistRemoveRequest{PlaylistURI: playlistURI})
 }

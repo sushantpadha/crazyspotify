@@ -141,7 +141,7 @@ func loadPinnedCmd(m *Model, uri string) tea.Cmd {
 		if err != nil {
 			return pinnedLoadedMsg{uri: uri, err: err}
 		}
-		return pinnedLoadedMsg{uri: uri, entities: adaptResolvedPlaylistTracks(res.Tracks)}
+		return pinnedLoadedMsg{uri: uri, entities: adaptResolvedPlaylistTracks(res.Tracks, 0)}
 	}
 }
 

@@ -28,6 +28,8 @@ func (p *Pinned) SetContent(entities []common.Entity) tea.Cmd {
 
 func (p *Pinned) Update(msg tea.Msg) tea.Cmd { return p.list.Update(msg) }
 
+func (p *Pinned) MoveSelected(delta int) bool { return p.list.MoveSelected(delta) }
+
 func (p *Pinned) Selected() (common.Entity, bool) { return p.list.SelectedEntity() }
 
 // View is the list for a column w x h outside, border included; the caller

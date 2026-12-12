@@ -34,7 +34,7 @@ type Row struct {
 type Section struct {
 	Header  string
 	Divider bool
-	Rows   []Row
+	Rows    []Row
 }
 
 type Config struct {
@@ -45,6 +45,9 @@ type Config struct {
 	Hint   string // optional dim line at the bottom, e.g. "enter jump  x remove  esc close"
 	// CloseKeys close the overlay besides esc (ignored when Filter is on).
 	CloseKeys []string
+	// Prompt turns the overlay into a one-line text input with this label and
+	// no rows: enter emits InputMsg, esc CloseMsg. It owns the keyboard like Filter.
+	Prompt string
 }
 
 // Msgs emitted by Update. Overlay is Config.ID.
@@ -63,6 +66,10 @@ type (
 		Yes     bool
 	}
 	CloseMsg struct{ Overlay string }
+	InputMsg struct { // enter in a Prompt overlay
+		Overlay string
+		Text    string
+	}
 )
 
 type Model struct {
@@ -86,7 +93,13 @@ func (m *Model) ID() string { return m.cfg.ID }
 
 // HasFilter reports whether the overlay has a type-to-filter input, which
 // then owns the keyboard.
-func (m *Model) HasFilter() bool { return m.cfg.Filter }
+func (m *Model) HasFilter() bool { return m.typing() }
+
+// typing is true while a text input (filter or prompt) owns the keyboard.
+func (m *Model) typing() bool { return m.cfg.Filter || m.cfg.Prompt != "" }
+
+// SetInput pre-fills a Prompt overlay.
+func (m *Model) SetInput(s string) { m.filter = s }
 
 // SetSections replaces the content, e.g. after a refresh. The cursor stays on
 // the row with the same ID when it still exists.
@@ -156,21 +169,23 @@ func (m *Model) Update(msg tea.KeyPressMsg) tea.Cmd {
 		return m.answer(k)
 	}
 	switch {
-	case k == "esc", !m.cfg.Filter && contains(m.cfg.CloseKeys, k):
+	case k == "esc", !m.typing() && contains(m.cfg.CloseKeys, k):
 		return m.emit(CloseMsg{m.cfg.ID})
-	case k == "up", k == "ctrl+p", !m.cfg.Filter && k == "k":
+	case k == "up", k == "ctrl+p", !m.typing() && k == "k":
 		m.move(-1)
-	case k == "down", k == "ctrl+n", !m.cfg.Filter && k == "j":
+	case k == "down", k == "ctrl+n", !m.typing() && k == "j":
 		m.move(1)
+	case k == "enter" && m.cfg.Prompt != "":
+		return m.emit(InputMsg{m.cfg.ID, m.filter})
 	case k == "enter":
 		if row, ok := m.Selected(); ok {
 			return m.emit(SelectMsg{m.cfg.ID, row})
 		}
-	case !m.cfg.Filter && k == "x":
+	case !m.typing() && k == "x":
 		if row, ok := m.Selected(); ok {
 			return m.emit(RemoveMsg{m.cfg.ID, row})
 		}
-	case m.cfg.Filter:
+	case m.typing():
 		m.editFilter(k, msg.Text)
 	}
 	return nil

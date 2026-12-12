@@ -185,3 +185,8 @@ type PlaylistContainsState struct {
 type PlaylistContains struct {
 	Items []PlaylistContainsState `json:"items"`
 }
+
+// PlaylistCreated is the answer of POST /library/playlists/create.
+type PlaylistCreated struct {
+	URI string `json:"uri"`
+}

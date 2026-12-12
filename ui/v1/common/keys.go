@@ -40,6 +40,12 @@ type AppKeyMap struct {
 	Output         key.Binding
 	Settings       key.Binding
 	Pin            key.Binding
+	CreatePlaylist key.Binding
+	RenamePlaylist key.Binding
+	RemoveSong     key.Binding
+	MoveSongDown   key.Binding
+	MoveSongUp     key.Binding
+	DeletePlaylist key.Binding
 	MediaPanelOpen bool
 	InfoOpen       bool
 }
@@ -186,6 +192,30 @@ func NewAppKeyMap() AppKeyMap {
 			key.WithKeys("t"),
 			key.WithHelp("t", "pin playlist"),
 		),
+		CreatePlaylist: key.NewBinding(
+			key.WithKeys("c"),
+			key.WithHelp("c", "new playlist"),
+		),
+		RenamePlaylist: key.NewBinding(
+			key.WithKeys("e"),
+			key.WithHelp("e", "rename playlist"),
+		),
+		RemoveSong: key.NewBinding(
+			key.WithKeys("x"),
+			key.WithHelp("x", "remove song"),
+		),
+		MoveSongDown: key.NewBinding(
+			key.WithKeys("J"),
+			key.WithHelp("J", "move song down"),
+		),
+		MoveSongUp: key.NewBinding(
+			key.WithKeys("K"),
+			key.WithHelp("K", "move song up"),
+		),
+		DeletePlaylist: key.NewBinding(
+			key.WithKeys("D"),
+			key.WithHelp("D", "delete playlist"),
+		),
 	}
 }
 
@@ -216,6 +246,7 @@ func (k AppKeyMap) FullHelp() [][]key.Binding {
 		return append(help,
 			[]key.Binding{k.CycleLibrary, k.Search, k.MoreInfo, k.Select, k.Back, k.NextPage, k.PrevPage},
 			[]key.Binding{k.AddToQueue, k.Like, k.AddToPlaylist, k.Pin, k.OpenQueue, k.Visualizer, k.Lyrics},
+			[]key.Binding{k.CreatePlaylist, k.RenamePlaylist, k.RemoveSong, k.MoveSongDown, k.MoveSongUp, k.DeletePlaylist},
 		)
 	}
 	return append(help,

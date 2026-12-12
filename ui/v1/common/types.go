@@ -14,6 +14,9 @@ type Entity struct {
 	// full-screen view when known; zero/empty means unknown.
 	DurationMs int
 	Added      string
+	// Pos is the row's position in the playlist, for rows of a playlist's
+	// song list (the playlist editing keys send it with the song's URI).
+	Pos int
 }
 
 func NewEntity(name, desc, uri, img string) Entity {

@@ -34,7 +34,9 @@ func (m *Model) View(maxW, maxH int) string {
 	inner := max(minInnerWidth, min(maxInnerWidth, maxW-6))
 
 	head := []string{titleStyle().Render(m.cfg.Title)}
-	if m.cfg.Filter {
+	if m.cfg.Prompt != "" {
+		head = append(head, dimStyle().Render(m.cfg.Prompt+" ")+m.filter+"▏")
+	} else if m.cfg.Filter {
 		head = append(head, dimStyle().Render("Filter: ")+m.filter+"▏")
 	}
 	head = append(head, "")
@@ -50,7 +52,11 @@ func (m *Model) View(maxW, maxH int) string {
 		}
 	}
 
-	body, cursorLine := m.bodyLines()
+	var body []string
+	cursorLine := 0
+	if m.cfg.Prompt == "" {
+		body, cursorLine = m.bodyLines()
+	}
 	budget := max(3, maxH-len(head)-len(foot)-4) // 4: border and padding rows, plus slack
 	if len(body) > budget {
 		start := max(0, min(cursorLine-budget/2, len(body)-budget))

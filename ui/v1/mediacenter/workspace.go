@@ -97,3 +97,35 @@ func (m *Model) fullView(w, h int) string {
 
 // RightFocused is true while the pinned column has the keyboard.
 func (m *Model) RightFocused() bool { return m.rightActive() }
+
+// Unpin clears the target playlist.
+func (m *Model) Unpin() {
+	m.pinned.Set("", "")
+	m.rightFocused = false
+}
+
+// RenamePinned follows a rename of the target playlist.
+func (m *Model) RenamePinned(uri, name string) {
+	if m.pinned.URI == uri {
+		m.pinned.Name = name
+	}
+}
+
+// SongsOf is the playlist whose songs the keyboard's list shows, "" if none.
+func (m *Model) SongsOf() (uri, name string) {
+	if m.rightActive() {
+		return m.pinned.URI, m.pinned.Name
+	}
+	return m.mediaPanel.SongsOf()
+}
+
+// MoveSelected moves the selected song of the keyboard's list by delta places.
+func (m *Model) MoveSelected(delta int) bool {
+	if m.rightActive() {
+		return m.pinned.MoveSelected(delta)
+	}
+	return m.mediaPanel.MoveSelected(delta)
+}
+
+// ReloadPlaylists refreshes the playlist list after the library changed.
+func (m *Model) ReloadPlaylists() tea.Cmd { return m.mediaPanel.ReloadPlaylists() }

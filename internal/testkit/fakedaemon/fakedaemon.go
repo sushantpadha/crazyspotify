@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strconv"
 	"sync"
 	"testing"
@@ -184,6 +185,20 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		limit, _ := strconv.Atoi(q.Get("limit"))
 		s.mu.Lock()
 		tracks := append([]models.ResolvedTrack{}, s.tracks...)
+		// A playlist set with SetPlaylistTracks lists its tracks in its own order,
+		// so that edits show up; the resolved tracks supply the names.
+		if held, ok := s.lib.playlistTracks[q.Get("uri")]; ok {
+			ordered := []models.ResolvedTrack{}
+			for _, u := range held {
+				i := slices.IndexFunc(s.tracks, func(t models.ResolvedTrack) bool { return t.URI == u })
+				if i < 0 {
+					ordered = append(ordered, models.ResolvedTrack{URI: u, Name: u})
+				} else {
+					ordered = append(ordered, s.tracks[i])
+				}
+			}
+			tracks = ordered
+		}
 		s.mu.Unlock()
 		writeJSON(w, models.ResolveTracksResponse{URI: q.Get("uri"), Offset: offset, Limit: limit, Total: len(tracks), Tracks: tracks})
 	default:

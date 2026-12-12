@@ -149,9 +149,15 @@ func TestAdaptResolvedPlaylistTracksBuildsDescriptionsWithoutDanglingSeparators(
 		},
 	}
 
-	entities := adaptResolvedPlaylistTracks(tracks)
+	entities := adaptResolvedPlaylistTracks(tracks, 0)
 	if len(entities) != 3 {
 		t.Fatalf("len(entities) = %d, want 3", len(entities))
+	}
+	for i := range entities { // rows carry their position in the playlist
+		if entities[i].Pos != i {
+			t.Fatalf("entities[%d].Pos = %d", i, entities[i].Pos)
+		}
+		entities[i].Pos = 0
 	}
 	assertEntity(t, entities[0], common.NewEntity("Track With Artists And Album", "Artist One, Artist Two • Album", "spotify:track:both", "https://images.spotify.test/track.jpg"))
 	assertEntity(t, entities[1], common.NewEntity("Album Only Track", "Album Only", "spotify:track:album-only", ""))

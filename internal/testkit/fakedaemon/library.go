@@ -21,6 +21,7 @@ type libState struct {
 	playlists      []models.LibraryPlaylist
 	playlistTracks map[string][]string
 	output         string
+	created        int // playlists made through /create, for their URIs
 }
 
 // SetPlayerStatus sets what GET /status returns. (SetStatus forces an HTTP status code.)
@@ -217,10 +218,85 @@ func (s *Server) serveLibrary(w http.ResponseWriter, r *http.Request, raw []byte
 			out.Items = append(out.Items, models.PlaylistContainsState{URI: u, Contained: slices.Contains(held, u)})
 		}
 		writeJSON(w, out)
+	case r.URL.Path == "/library/playlists/create":
+		var b models.PlaylistCreateRequest
+		if !decode(w, raw, &b) {
+			return true
+		}
+		if strings.TrimSpace(b.Name) == "" {
+			w.WriteHeader(http.StatusBadRequest)
+			return true
+		}
+		s.lib.created++
+		uri := "spotify:playlist:new" + strconv.Itoa(s.lib.created)
+		s.lib.playlists = slices.Insert(s.lib.playlists, 0, models.LibraryPlaylist{URI: uri, Name: b.Name, CanEdit: true})
+		writeJSON(w, models.PlaylistCreated{URI: uri})
+	case r.URL.Path == "/library/playlists/rename":
+		var b models.PlaylistRenameRequest
+		if !decode(w, raw, &b) {
+			return true
+		}
+		i := s.playlistIndex(b.PlaylistURI)
+		switch {
+		case strings.TrimSpace(b.Name) == "":
+			w.WriteHeader(http.StatusBadRequest)
+		case i < 0:
+			w.WriteHeader(http.StatusNotFound)
+		case !s.lib.playlists[i].CanEdit:
+			w.WriteHeader(http.StatusForbidden)
+		default:
+			s.lib.playlists[i].Name = b.Name
+			writeJSON(w, nil)
+		}
+	case r.URL.Path == "/library/playlists/remove":
+		var b models.PlaylistRemoveRequest
+		if !decode(w, raw, &b) {
+			return true
+		}
+		if i := s.playlistIndex(b.PlaylistURI); i >= 0 {
+			s.lib.playlists = slices.Delete(s.lib.playlists, i, i+1)
+			delete(s.lib.playlistTracks, b.PlaylistURI)
+		}
+		writeJSON(w, nil)
+	case r.URL.Path == "/library/playlists/remove_track":
+		var b models.PlaylistRemoveTrackRequest
+		if !decode(w, raw, &b) {
+			return true
+		}
+		held := s.lib.playlistTracks[b.PlaylistURI]
+		if b.Position < 0 || b.Position >= len(held) || held[b.Position] != b.URI {
+			w.WriteHeader(http.StatusConflict)
+			return true
+		}
+		s.lib.playlistTracks[b.PlaylistURI] = slices.Delete(held, b.Position, b.Position+1)
+	case r.URL.Path == "/library/playlists/move_track":
+		var b models.PlaylistMoveTrackRequest
+		if !decode(w, raw, &b) {
+			return true
+		}
+		held := s.lib.playlistTracks[b.PlaylistURI]
+		if b.From < 0 || b.From >= len(held) || held[b.From] != b.URI || b.To < 0 || b.To >= len(held) {
+			w.WriteHeader(http.StatusConflict)
+			return true
+		}
+		held = slices.Delete(held, b.From, b.From+1)
+		s.lib.playlistTracks[b.PlaylistURI] = slices.Insert(held, b.To, b.URI)
 	default:
 		return false
 	}
 	return true
+}
+
+// playlistIndex is the index of the playlist in the library list, -1 if absent.
+func (s *Server) playlistIndex(uri string) int {
+	return slices.IndexFunc(s.lib.playlists, func(p models.LibraryPlaylist) bool { return p.URI == uri })
+}
+
+// Playlists is the library list as the app changed it.
+func (s *Server) Playlists() []models.LibraryPlaylist {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return slices.Clone(s.lib.playlists)
 }
 
 func (s *Server) queueItemMatches(b models.QueueItemRequest) bool {
