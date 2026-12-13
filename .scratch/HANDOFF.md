@@ -36,4 +36,3 @@ Nothing is in flight. Options to offer the user:
 
 - Delete the retired GitHub fork `sushantpadha/lazyspotify` (needs
   `gh auth refresh -h github.com -s delete_repo`).
-- Delete the merged remote branch `origin/chore/maintenance-2026-12-12`.
