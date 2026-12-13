@@ -12,8 +12,8 @@ Codebase questions never go to the user.
 1. **Grill** (user + orchestrator): `/grilling` on the lane's idea. Ask only about behaviour the
    user would notice: what it does, keys, edge cases, what's in or out. Give a recommended answer
    per question so "all good" settles a round. `/prototype` only when the user needs to see a UI.
-2. **Spec + tickets** (orchestrator): `.scratch/<lane-slug>/spec.md` and `issues/NN-<slug>.md`
-   per `docs/agents/issue-tracker.md`, with `Blocked by:` lines. Record lasting product choices in
+2. **Spec + tickets** (orchestrator): `.scratch/<lane-slug>/spec.md`, and one GitHub Issue per
+   ticket per `docs/agents/issue-tracker.md`, with `Blocked by: #N` lines. Record lasting product choices in
    `DECISIONS.md`. The user skims the spec and says go.
 3. **Build** (orchestrator + sonnet subagents, no user): branch `lane/<lane-slug>` from `main`.
    One subagent per ticket in its own worktree (recipe in `CLAUDE.md`), branch
@@ -23,7 +23,7 @@ Codebase questions never go to the user.
 4. **Review** (orchestrator): `/code-review medium` on `main...lane/<lane-slug>`, one fix round via
    subagents, then a short "try this" list for the user to check by hand.
 5. **Land + retro**: on the user's OK, merge the lane into `main`. Write lessons into `CLAUDE.md`,
-   set the lane to `done` below, set its tickets to `Status: resolved`.
+   and add the lane to the table below. Its ticket issues are already closed (step 3).
 
 ## Lane status
 

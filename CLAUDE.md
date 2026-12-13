@@ -3,10 +3,6 @@
 Fork of `dubeyKartikay/lazyspotify` (Go, Bubble Tea v2 + lipgloss v2), driving our patched
 daemon (a go-librespot fork). Target: Ubuntu 24.04/26.04, a handful of users. v0.1.0 is released.
 
-**Start here**: `.scratch/HANDOFF.md` holds the current state and next step; keep it current at the
-end of each session. `.scratch/ROADMAP.md` holds the lane flow and status; read it before any grill,
-spec, ticket or build session. `.scratch/DECISIONS.md` holds what the app does and why.
-
 ## Ground rules
 
 - **Releases are a hard gate.** GitHub Actions workflows are manual only (`workflow_dispatch`);
@@ -26,7 +22,8 @@ spec, ticket or build session. `.scratch/DECISIONS.md` holds what the app does a
   (`librespot/api_client_lane_c.go`). Daemon API: `../go-librespot/api-spec.yml`.
 - **Hot files stay thin wiring**: `ui/v1/app/model.go`, `ui/v1/app/update.go`, `ui/v1/app/view.go`,
   `ui/v1/common/keys.go`, `ui/v1/mediapanel/model.go`. Logic goes in new packages. These are
-  merge-conflict magnets when lanes run in parallel.
+  merge-conflict magnets when lanes run in parallel. App-level features plug in through the
+  `feature` interface in `ui/v1/app/features.go`, one file per feature (`queue.go`, `like.go`, ...).
 - **Keys**: every binding is in `ui/v1/common/keys.go` (`shift+tab` with a pin is in
   `ui/v1/mediacenter/workspace.go`). Check both before binding a new key, and add it to the README
   key tables.
@@ -35,8 +32,15 @@ spec, ticket or build session. `.scratch/DECISIONS.md` holds what the app does a
   `go test ./...` pass before a ticket is done.
 - **Branches**: one per ticket, `t/<lane><NN>-<slug>`, built by a subagent (model `sonnet`) in its own
   worktree and merged into the lane's integration branch `lane/<lane-slug>`. See the flow in the
-  roadmap.
+  roadmap. Fix rounds and scans also go to `sonnet` subagents.
 - **Prose** (README, docs, changelog) is plain and dry: no jokes or puns. Run `/unslop` on it.
+  When the user has edited text on GitHub, keep their wording.
+
+## Start here
+
+`.scratch/HANDOFF.md` holds the current state and next step; keep it current at the end of each
+session. `.scratch/ROADMAP.md` holds the lane flow and status; read it before any grill, spec,
+ticket or build session. `.scratch/DECISIONS.md` holds what the app does and why.
 
 ## Test harness notes
 

@@ -3,9 +3,9 @@
 Tickets live as GitHub Issues on `sushantpadha/crazyspotify`. Use the `gh` CLI with
 `-R sushantpadha/crazyspotify`; never file on `upstream` (dubeyKartikay/lazyspotify).
 
-Older tickets were local markdown files under `.scratch/<feature>/issues/`. Those files are
-history; new tickets go to GitHub. Specs, `HANDOFF.md`, `ROADMAP.md` and `DECISIONS.md` stay in
-`.scratch/`.
+Specs, `HANDOFF.md`, `ROADMAP.md` and `DECISIONS.md` stay in `.scratch/`. Tickets from lanes
+A-G and R were local files under `.scratch/<feature>/issues/`. They were deleted on 2026-12-13
+and are still in git history (`git show 962cf72:.scratch/<feature>/issues/<file>`).
 
 ## Conventions
 

@@ -50,8 +50,11 @@ For the next version (`vX.Y.Z` below):
 4. Release: the same with `publish=true`. The workflow creates tag `vX.Y.Z` on the built
    commit and the GitHub Release with both `.deb` files and `install.sh`.
 
-`.scratch/release/publish.sh` was written for v0.1.0. It still checks out `lane/release`
-and adds a `crazyspotify` remote, so update it before running it again.
+`scripts/ship.sh` wraps steps 2-4 for the maintainer. With no argument it runs the checks and
+the tests and reports what is unpushed, without pushing anything. `--docs` pushes docs-only
+commits on `main`, which updates GitHub Pages (served from `docs/` on `main`). `--release` asks
+for the version to be typed, then runs the release workflow with `publish=true`. It does not
+run the workflow dry run, so run step 3 first. Agents never run `--docs` or `--release`.
 
 Local tags `v0.2.0` to `v0.6.1` come from `upstream` (lazyspotify's own releases) and
 clash with the next crazyspotify version numbers. Check `git ls-remote --tags origin`,
