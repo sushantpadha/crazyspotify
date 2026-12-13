@@ -5,7 +5,7 @@ import (
 	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 )
 
-const idleDisplay = "Crazyspotify: The cutest terminal music player"
+const idleDisplay = "crazyspotify: terminal music player"
 
 type Model struct {
 	width        int

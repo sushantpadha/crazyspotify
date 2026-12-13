@@ -65,7 +65,7 @@ func TestViewHidesDisplayAndControlsInZenMode(t *testing.T) {
 	if !strings.Contains(view, "CRAZYSPOTIFY") {
 		t.Fatalf("view = %q, expected cassette to remain visible in zen mode", view)
 	}
-	if strings.Contains(view, "Crazyspotify: The cutest terminal music player") {
+	if strings.Contains(view, "crazyspotify: terminal music player") {
 		t.Fatalf("view = %q, did not expect display screen content in zen mode", view)
 	}
 	for _, icon := range []string{"|<", "<<", "|>", "||", ">>", ">|"} {

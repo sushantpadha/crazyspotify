@@ -52,9 +52,10 @@ For the next version (`vX.Y.Z` below):
 
 `scripts/ship.sh` wraps steps 2-4 for the maintainer. With no argument it runs the checks and
 the tests and reports what is unpushed, without pushing anything. `--docs` pushes docs-only
-commits on `main`, which updates GitHub Pages (served from `docs/` on `main`). `--release` asks
-for the version to be typed, then runs the release workflow with `publish=true`. It does not
-run the workflow dry run, so run step 3 first. Agents never run `--docs` or `--release`.
+commits on `main`, which updates GitHub Pages (served from `docs/` on `main`). `--release-dry` is step 3: the
+release workflow with `publish=false`. `--release` is step 4: it asks for the version to be
+typed, then runs the workflow with `publish=true`. Both watch the run they started. Agents never
+run `--docs`, `--release-dry` or `--release`.
 
 Local tags `v0.2.0` to `v0.6.1` come from `upstream` (lazyspotify's own releases) and
 clash with the next crazyspotify version numbers. Check `git ls-remote --tags origin`,
