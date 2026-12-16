@@ -19,6 +19,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/charmbracelet/x/ansi"
 	"github.com/rs/zerolog"
 
 	"github.com/sushantpadha/crazyspotify/core/history"
@@ -41,12 +42,13 @@ type tb struct{ testingTB }
 
 func main() {
 	theme := flag.String("theme", "default", "theme: default, gruvbox, mono")
+	smoke := flag.Bool("smoke", false, "render one frame without a terminal, print it and exit (release check)")
 	flag.Parse()
 	if os.Getenv(childEnv) == "" {
 		os.Exit(reexec())
 	}
 	logger.Log = zerolog.Nop()
-	if err := run(*theme); err != nil {
+	if err := run(*theme, *smoke); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
@@ -96,7 +98,7 @@ bars=$(sed -n 's/^bars *= *//p' "$2")
 exec awk -v n="${bars:-24}" 'BEGIN { srand(); for (t = 0; ; t++) { for (i = 0; i < n; i++) { v = int(8 + 6 * sin(t / 4 + i / 3) * sin(t / 9 + i / 5) + rand() * 3); if (v > 16) v = 16; if (v < 0) v = 0; printf "%d;", v } printf "\n"; fflush(); system("sleep 0.05") } }'
 `
 
-func run(theme string) error {
+func run(theme string, smoke bool) error {
 	cfg := utils.DefaultConfig()
 	cfg.Cache.Enabled = false
 	cfg.Session.Resume = false
@@ -124,6 +126,11 @@ func run(theme string) error {
 	front := httptest.NewServer(daemonFront(d, c))
 	defer front.Close()
 	p := coreplayer.NewWithLibrespot(librespot.Connect(context.Background(), front.URL))
+	if smoke {
+		frame, err := app.SmokeDemo(p, web.Client(), lyricsProvider{}, 120, 40)
+		fmt.Print(ansi.Strip(frame))
+		return err
+	}
 	return app.RunDemo(p, web.Client(), lyricsProvider{})
 }
 
