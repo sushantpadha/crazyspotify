@@ -94,8 +94,7 @@ func (s *sim) handle(r fakedaemon.Request) {
 		if i < len(s.userQ) {
 			s.userQ = s.userQ[i+1:]
 		} else {
-			s.idx = slices.Index(s.list, t)
-			s.userQ = nil
+			s.idx = slices.Index(s.list, t) // the queue stays and plays next
 		}
 		s.play(t, false)
 	}

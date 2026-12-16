@@ -170,8 +170,17 @@ func (s *Server) serveLibrary(w http.ResponseWriter, r *http.Request, raw []byte
 			w.WriteHeader(http.StatusConflict)
 			return true
 		}
-		// The target starts playing and leaves the list, like everything before it.
-		s.lib.queue = slices.Delete(s.lib.queue, 0, b.Index+1)
+		// The target starts playing and leaves the list. Jumping to a queued
+		// track drops the queued ones before it. Jumping to a context track
+		// skips the context tracks before it and keeps the queue.
+		if s.lib.queue[b.Index].Provider == models.QueueProviderQueue {
+			s.lib.queue = slices.Delete(s.lib.queue, 0, b.Index+1)
+		} else {
+			kept := slices.DeleteFunc(slices.Clone(s.lib.queue[:b.Index]), func(t models.QueueTrack) bool {
+				return t.Provider != models.QueueProviderQueue
+			})
+			s.lib.queue = append(kept, s.lib.queue[b.Index+1:]...)
+		}
 	case r.URL.Path == "/library/liked" && r.Method == http.MethodGet:
 		out := models.LikedStates{Items: []models.LikedState{}}
 		for _, u := range splitURIs(q.Get("uris")) {
