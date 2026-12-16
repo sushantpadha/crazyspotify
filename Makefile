@@ -25,3 +25,9 @@ demo-assets:
 	for t in hero screens themes; do PATH="$(CURDIR)/target:$$PATH" vhs docs/vhs/$$t.tape || exit 1; done
 
 .PHONY: demo demo-assets
+
+# Prompt-driven UI scenarios. `make qa` runs all, `make qa S="01 09"` a subset. Needs claude and tmux.
+qa:
+	scripts/qa.sh $(S)
+
+.PHONY: qa
