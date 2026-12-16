@@ -175,6 +175,7 @@ func TestQueueOverlayContextFallbackName(t *testing.T) {
 
 func TestQueueOverlayEnterSkipsTo(t *testing.T) {
 	h := newHarness(t, 100, 30)
+	h.daemon.SetAsyncLoad(true)
 	h.daemon.SetQueue([]models.QueueTrack{
 		qt("spotify:track:q1", "Queued One", "queue"),
 		qt("spotify:track:c1", "Context One", "context"),
@@ -185,6 +186,9 @@ func TestQueueOverlayEnterSkipsTo(t *testing.T) {
 	h.Key("down")
 	h.daemon.Reset()
 	h.Key("enter")
+	if got := h.daemon.Dropped(); len(got) != 0 {
+		t.Fatalf("a request sent right after skip_to would be lost: %+v", got)
+	}
 	reqs := queueReqs(h, "/player/skip_to")
 	if len(reqs) != 1 || reqs[0].Body["index"] != float64(2) || reqs[0].Body["uri"] != "spotify:track:c2" {
 		t.Fatalf("skip_to = %+v", reqs)

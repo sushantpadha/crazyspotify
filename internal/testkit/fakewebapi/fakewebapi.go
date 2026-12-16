@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"path"
 	"strconv"
 	"sync"
 	"testing"
@@ -18,7 +19,7 @@ import (
 	spotifyapi "github.com/zmb3/spotify/v2"
 )
 
-//go:embed testdata/*.json
+//go:embed testdata
 var fixtures embed.FS
 
 // Request is a recorded request; Body holds the bytes the client sent.
@@ -48,10 +49,9 @@ func New(t testing.TB) *Server {
 	s.Handle("GET /me/tracks", s.page("saved_tracks"))
 	s.Handle("GET /me/albums", s.page("saved_albums"))
 	s.Handle("GET /me/following", s.followedArtists())
-	// ponytail: every playlist/album/artist id gets the same fixture; key by {id} when a test needs distinct data.
-	s.Handle("GET /playlists/{id}/tracks", s.page("playlist_tracks"))
-	s.Handle("GET /albums/{id}/tracks", s.page("album_tracks"))
-	s.Handle("GET /artists/{id}/albums", s.page("artist_albums"))
+	s.Handle("GET /playlists/{id}/tracks", s.pageByID("playlist_tracks"))
+	s.Handle("GET /albums/{id}/tracks", s.pageByID("album_tracks"))
+	s.Handle("GET /artists/{id}/albums", s.pageByID("artist_albums"))
 	s.Handle("GET /search", s.search())
 
 	s.srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -117,6 +117,24 @@ func (s *Server) object(name string) http.HandlerFunc {
 func (s *Server) page(name string) http.HandlerFunc {
 	items := load[[]json.RawMessage](name)
 	return func(w http.ResponseWriter, r *http.Request) { writeJSON(w, slice(r, items)) }
+}
+
+// pageByID serves testdata/<name>/<id>.json for the {id} in the path and falls
+// back to testdata/<name>.json for an id without a file of its own. Add a file
+// to tell two playlists, albums or artists apart.
+func (s *Server) pageByID(name string) http.HandlerFunc {
+	def := load[[]json.RawMessage](name)
+	return func(w http.ResponseWriter, r *http.Request) {
+		items := def
+		if b, err := fixtures.ReadFile("testdata/" + name + "/" + path.Base(r.PathValue("id")) + ".json"); err == nil {
+			items = nil
+			if err := json.Unmarshal(b, &items); err != nil {
+				http.Error(w, "bad fixture for "+r.PathValue("id")+": "+err.Error(), http.StatusInternalServerError)
+				return
+			}
+		}
+		writeJSON(w, slice(r, items))
+	}
 }
 
 func (s *Server) search() http.HandlerFunc {

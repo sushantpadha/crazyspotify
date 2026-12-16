@@ -1,6 +1,8 @@
 package app
 
 import (
+	"errors"
+	"io"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -36,4 +38,37 @@ func RunDemo(p *coreplayer.Player, api *spotify.SpotifyClient, lyrics corelyrics
 	_, err := tea.NewProgram(demoModel{m}).Run()
 	m.shutdown()
 	return err
+}
+
+// smokeModel quits as soon as startup has finished and the first frame is drawn.
+type smokeModel struct {
+	demoModel
+	frame string
+}
+
+func (s *smokeModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	_, cmd := s.demoModel.Update(msg)
+	if s.playerReady {
+		s.frame = s.View().Content
+		return s, tea.Quit
+	}
+	return s, cmd
+}
+
+// SmokeDemo starts the real UI on injected clients without a terminal, renders
+// one frame at w x h and quits. It returns that frame, escapes included.
+func SmokeDemo(p *coreplayer.Player, api *spotify.SpotifyClient, lyrics corelyrics.Provider, w, h int) (string, error) {
+	if lyrics != nil {
+		newLyricsProvider = func() corelyrics.Provider { return lyrics }
+	}
+	m := NewModel()
+	m.player = p
+	m.spotifyClient = cache.New(api, func() time.Time { return m.now() })
+	sm := &smokeModel{demoModel: demoModel{m}}
+	_, err := tea.NewProgram(sm, tea.WithInput(nil), tea.WithOutput(io.Discard), tea.WithWindowSize(w, h)).Run()
+	m.shutdown()
+	if err == nil && sm.frame == "" {
+		err = errors.New("no frame was rendered")
+	}
+	return sm.frame, err
 }
