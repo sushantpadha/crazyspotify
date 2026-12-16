@@ -38,5 +38,6 @@ Settings are changed through the Settings menu (`,`), since the demo takes only 
 ## Limits
 
 - The demo lyrics are short, so `wrap` and `wide` differ from `truncate` only by row spacing.
+- The player title scrolls, so a check on a title can miss it mid-scroll. Prefer the timer or toasts.
 - Runs use model tokens; a full pass of 15 scenarios is the cost of 15 short agent sessions.
 - Results vary between runs. A single ISSUES verdict is a lead to check by hand, not proof.
