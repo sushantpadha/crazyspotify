@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	maxInnerWidth = 56
+	MaxInnerWidth = 56
 	minInnerWidth = 24
 )
 
@@ -31,7 +31,7 @@ func dimStyle() lipgloss.Style { return lipgloss.NewStyle().Foreground(theme.Cur
 // View renders the box for a terminal of maxW x maxH cells; place it with a
 // centred layer. Long lists scroll to keep the cursor in view.
 func (m *Model) View(maxW, maxH int) string {
-	inner := max(minInnerWidth, min(maxInnerWidth, maxW-6))
+	inner := max(minInnerWidth, min(MaxInnerWidth, maxW-6))
 
 	head := []string{titleStyle().Render(m.cfg.Title)}
 	if m.cfg.Prompt != "" {

@@ -80,7 +80,6 @@ func TestStopDaemonBeforeStartIsHarmless(t *testing.T) {
 }
 
 func TestStoppedDaemonIsNotRestarted(t *testing.T) {
-	t.Skip("bug: StopDaemon writes restartOnFailure (daemon_manager.go:56) while listenForErrors reads it (daemon_manager.go:71) with no lock; go test -race fails")
 	m := newManager(t, `echo up >&2; exec sleep 30`)
 	if err := m.StartDaemon(); err != nil {
 		t.Fatal(err)

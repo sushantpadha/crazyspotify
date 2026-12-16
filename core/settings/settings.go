@@ -34,7 +34,7 @@ type Setting struct {
 var all = []Setting{
 	{Key: "theme.name", Label: "Theme", Kind: Choice, Choices: utils.ThemeNames()},
 	{Key: "lyrics.enabled", Label: "Lyrics", Kind: Bool, Note: "Sends track, artist, album and duration to lrclib.net"},
-	{Key: "lyrics.layout", Label: "Lyrics layout", Kind: Choice, Choices: utils.LyricsLayouts, Note: "truncate cuts long lines; wrap folds them onto more rows; wide uses the full terminal width"},
+	{Key: "lyrics.layout", Label: "Lyrics layout", Kind: Choice, Choices: utils.LyricsLayouts, Note: "truncate cuts long lines, wrap folds them, wide is wider"},
 	{Key: "lyrics.max_lines", Label: "Lyrics lines (0 = all)", Kind: Int, Min: 0, Max: 20, Step: 1},
 	{Key: "visualizer.enabled", Label: "Visualizer", Kind: Bool, Note: "Needs cava on PATH"},
 	{Key: "ui.cassette", Label: "Cassette style", Kind: Choice, Choices: utils.CassetteStyles},
