@@ -151,6 +151,8 @@ type AppConfig struct {
 	Lyrics struct {
 		Enabled  bool   `mapstructure:"enabled"`
 		Provider string `mapstructure:"provider"`
+		Layout   string `mapstructure:"layout"`
+		MaxLines int    `mapstructure:"max_lines"`
 	} `mapstructure:"lyrics"`
 	Cache struct {
 		Enabled bool `mapstructure:"enabled"`
@@ -225,6 +227,8 @@ func getDefaultAppConfig() AppConfig {
 	cfg.Cache.TTL = defaultCacheTTL
 	cfg.Lyrics.Enabled = false
 	cfg.Lyrics.Provider = "lrclib"
+	cfg.Lyrics.Layout = LyricsTruncate
+	cfg.Lyrics.MaxLines = 0
 	cfg.Theme.Name = ThemeDefault
 	cfg.UI = UIConfig{Cassette: CassetteClassic, PanelWidth: PanelMedium}
 	return cfg
@@ -267,6 +271,7 @@ func LoadConfig() (AppConfig, error) {
 	keepNullThemeColors(v, &config.Theme)
 	config.Theme = normalizeThemeConfig(config.Theme)
 	config.UI = normalizeUIConfig(config.UI)
+	config.Lyrics.Layout, config.Lyrics.MaxLines = normalizeLyricsConfig(config.Lyrics.Layout, config.Lyrics.MaxLines)
 	return config, nil
 }
 
@@ -418,6 +423,8 @@ func applyConfigDefaults(v *viper.Viper) {
 	v.SetDefault("cache.ttl", defaults.Cache.TTL)
 	v.SetDefault("lyrics.enabled", defaults.Lyrics.Enabled)
 	v.SetDefault("lyrics.provider", defaults.Lyrics.Provider)
+	v.SetDefault("lyrics.layout", defaults.Lyrics.Layout)
+	v.SetDefault("lyrics.max_lines", defaults.Lyrics.MaxLines)
 	v.SetDefault("hooks.on_track_change", defaults.Hooks.OnTrackChange)
 	v.SetDefault("theme.name", defaults.Theme.Name)
 	v.SetDefault("ui.cassette", defaults.UI.Cassette)

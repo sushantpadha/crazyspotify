@@ -181,3 +181,166 @@ func TestMetadataFetchRules(t *testing.T) {
 		t.Fatal("refresh on did not fetch")
 	}
 }
+
+func setLyrics(t *testing.T, layout string, maxLines int) {
+	t.Helper()
+	cfg := utils.GetConfig()
+	cfg.Lyrics.Layout, cfg.Lyrics.MaxLines = layout, maxLines
+	t.Cleanup(utils.SetConfig(cfg))
+}
+
+func bodyRows(out string) []string {
+	var rows []string
+	for _, r := range strings.Split(out, "\n")[1:] {
+		rows = append(rows, strings.TrimSpace(ansi.Strip(r)))
+	}
+	return rows
+}
+
+func TestWrapSyncedCentresWrappedCurrentLine(t *testing.T) {
+	setLyrics(t, utils.LyricsWrap, 0)
+	res := core.Result{Found: true, Synced: true, Lines: []core.Line{
+		{AtMs: 1000, Text: "before"},
+		{AtMs: 2000, Text: "aaaa bbbb cccc dddd eeee ffff"}, // 3 rows at width 10
+		{AtMs: 3000, Text: "after"},
+	}}
+	out := loaded(t, res).View(10, 12, 2500) // 11 body rows
+	rows := bodyRows(out)
+	want := []string{"", "", "before", "", "aaaa bbbb", "cccc dddd", "eeee ffff", "", "after", "", ""}
+	if len(rows) != len(want) {
+		t.Fatalf("%d rows:\n%s", len(rows), out)
+	}
+	for i := range want {
+		if rows[i] != want[i] {
+			t.Fatalf("row %d = %q, want %q\n%s", i, rows[i], want[i], out)
+		}
+	}
+	lines := strings.Split(out, "\n")[1:]
+	for _, i := range []int{4, 5, 6} {
+		if !strings.Contains(lines[i], bold) {
+			t.Fatalf("row %d not bold: %q", i, lines[i])
+		}
+	}
+	if strings.Contains(lines[2], bold) || strings.Contains(lines[8], bold) {
+		t.Fatal("neighbours are bold")
+	}
+	for _, r := range strings.Split(out, "\n") {
+		if ansi.StringWidth(r) > 10 {
+			t.Fatalf("row too wide: %q", r)
+		}
+	}
+}
+
+func TestWrapWideChars(t *testing.T) {
+	setLyrics(t, utils.LyricsWrap, 0)
+	res := core.Result{Found: true, Synced: true, Lines: []core.Line{{AtMs: 0, Text: "あいうえおかきくけこ"}}}
+	out := loaded(t, res).View(8, 8, 0)
+	for _, r := range strings.Split(out, "\n") {
+		if ansi.StringWidth(r) > 8 {
+			t.Fatalf("row too wide: %q", r)
+		}
+	}
+	if got := strings.Join(bodyRows(out), ""); !strings.Contains(got, "あいうえ") || !strings.Contains(got, "おかきく") || strings.Contains(got, "…") {
+		t.Fatalf("not wrapped:\n%s", out)
+	}
+}
+
+func TestWrapPlainScrollsByLines(t *testing.T) {
+	setLyrics(t, utils.LyricsWrap, 0)
+	res := core.Result{Found: true}
+	for _, s := range []string{"aaa bbb", "ccc ddd", "eee fff", "ggg hhh", "iii jjj"} {
+		res.Lines = append(res.Lines, core.Line{Text: s})
+	}
+	m := loaded(t, res)
+	out := ansi.Strip(m.View(3, 7, 0)) // 6 body rows: wrapped lines need 2 rows + blank
+	if got := bodyRows(out); got[0] != "aaa" || got[1] != "bbb" || got[2] != "" || got[3] != "ccc" {
+		t.Fatalf("top:\n%s", out)
+	}
+	for range 10 {
+		m.Scroll(1)
+	}
+	out = ansi.Strip(m.View(3, 7, 0))
+	if !strings.Contains(out, "jjj") || strings.Contains(out, "aaa") {
+		t.Fatalf("end of scroll:\n%s", out)
+	}
+	for range 10 {
+		m.Scroll(-1)
+	}
+	if m.scroll != 0 {
+		t.Fatalf("scroll = %d", m.scroll)
+	}
+}
+
+func TestMaxLinesSynced(t *testing.T) {
+	setLyrics(t, utils.LyricsTruncate, 3)
+	rows := bodyRows(loaded(t, synced()).View(20, 8, 3500)) // current "three"
+	var shown []string
+	for _, r := range rows {
+		if r != "" {
+			shown = append(shown, r)
+		}
+	}
+	if strings.Join(shown, ",") != "two,three,four" {
+		t.Fatalf("shown = %v", shown)
+	}
+	if rows[3] != "three" { // 7 body rows, middle is index 3
+		t.Fatalf("not centred: %v", rows)
+	}
+}
+
+func TestMaxLinesCountsLinesNotRowsInWrap(t *testing.T) {
+	setLyrics(t, utils.LyricsWrap, 1)
+	res := core.Result{Found: true, Synced: true, Lines: []core.Line{
+		{AtMs: 0, Text: "one"}, {AtMs: 1000, Text: "aaaa bbbb cccc"}, {AtMs: 2000, Text: "three"},
+	}}
+	var shown []string
+	for _, r := range bodyRows(loaded(t, res).View(6, 10, 1500)) {
+		if r != "" {
+			shown = append(shown, r)
+		}
+	}
+	if strings.Join(shown, ",") != "aaaa,bbbb,cccc" {
+		t.Fatalf("shown = %v", shown)
+	}
+}
+
+func TestMaxLinesPlain(t *testing.T) {
+	setLyrics(t, utils.LyricsTruncate, 2)
+	res := core.Result{Found: true}
+	for _, s := range []string{"a", "b", "c", "d"} {
+		res.Lines = append(res.Lines, core.Line{Text: s})
+	}
+	m := loaded(t, res)
+	out := ansi.Strip(m.View(10, 8, 0))
+	if !strings.Contains(out, "b") || strings.Contains(out, "c") {
+		t.Fatalf("not capped:\n%s", out)
+	}
+	for range 10 {
+		m.Scroll(1)
+	}
+	if out = ansi.Strip(m.View(10, 8, 0)); !strings.Contains(out, "d") || strings.Contains(out, "b") {
+		t.Fatalf("end:\n%s", out)
+	}
+}
+
+func TestWidthByLayout(t *testing.T) {
+	m := New(nil)
+	setLyrics(t, utils.LyricsTruncate, 0)
+	if got := m.Width(100, 40); got != 40 {
+		t.Fatalf("truncate width = %d", got)
+	}
+	setLyrics(t, utils.LyricsWrap, 0)
+	if got := m.Width(100, 40); got != 40 {
+		t.Fatalf("wrap width = %d", got)
+	}
+	setLyrics(t, utils.LyricsWide, 0)
+	if got := m.Width(100, 40); got != 100 {
+		t.Fatalf("wide width = %d", got)
+	}
+	res := core.Result{Found: true, Synced: true, Lines: []core.Line{{AtMs: 0, Text: strings.Repeat("w", 150)}}}
+	for _, r := range strings.Split(loaded(t, res).View(100, 5, 0), "\n") {
+		if ansi.StringWidth(r) > 100 {
+			t.Fatalf("wide row width %d", ansi.StringWidth(r))
+		}
+	}
+}

@@ -106,8 +106,8 @@ on.
 ![Full-screen view with a pinned playlist](docs/assets/screens/fullscreen.png)
 
 **Make it yours.** `,` opens settings. Changes apply at once and get saved to your config. Pick a
-theme (default, gruvbox or mono), a minimal cassette or a panel width, and turn lyrics, the
-visualizer, resume and history on or off.
+theme (default, gruvbox or mono), a minimal cassette or a panel width, set how lyrics are laid out (truncate, wrap or wide), and turn
+lyrics, the visualizer, resume and history on or off.
 
 ![Settings menu](docs/assets/screens/settings.png)
 

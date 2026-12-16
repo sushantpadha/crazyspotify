@@ -886,3 +886,27 @@ func TestNormalizeUIConfig(t *testing.T) {
 		t.Fatalf("empty -> %+v", out)
 	}
 }
+
+func TestNormalizeLyricsConfig(t *testing.T) {
+	ConfigWarnings()
+	if l, n := normalizeLyricsConfig(" Wrap ", 12); l != LyricsWrap || n != 12 {
+		t.Fatalf("got %q %d", l, n)
+	}
+	if got := ConfigWarnings(); len(got) != 0 {
+		t.Fatalf("warnings = %v", got)
+	}
+	l, n := normalizeLyricsConfig("sideways", 51)
+	if l != LyricsTruncate || n != 0 {
+		t.Fatalf("got %q %d", l, n)
+	}
+	warns := strings.Join(ConfigWarnings(), "\n")
+	if !strings.Contains(warns, `lyrics.layout "sideways"`) || !strings.Contains(warns, "lyrics.max_lines 51") {
+		t.Fatalf("warnings = %q", warns)
+	}
+	if l, n := normalizeLyricsConfig("", -1); l != LyricsTruncate || n != 0 {
+		t.Fatalf("empty -> %q %d", l, n)
+	}
+	if d := DefaultConfig().Lyrics; d.Layout != LyricsTruncate || d.MaxLines != 0 {
+		t.Fatalf("defaults = %+v", d)
+	}
+}

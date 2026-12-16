@@ -35,6 +35,8 @@ The generated daemon config lives in `~/.config/crazyspotify/librespot/`. You do
 | `ui.panel_width` | `medium` | Side panel width: `narrow`, `medium` or `wide`. |
 | `lyrics.provider` | `lrclib` | The only provider today. |
 | `lyrics.enabled` | `false` | Shows lyrics under the player. Sends track, artist, album and duration to lrclib.net. |
+| `lyrics.layout` | `truncate` | How long lines are shown. `truncate` cuts them with an ellipsis. `wrap` folds them onto more rows and puts a blank row between lines. `wide` uses the full terminal width instead of the player width and still truncates. |
+| `lyrics.max_lines` | `0` | Most lyric lines shown at once, centred on the current line. `0` shows as many as fit. Range 0-50. With `wrap` it counts lines, not rows. |
 | `visualizer.enabled` | `true` | Needs `cava` on `PATH`. |
 | `visualizer.fps` | `20` | Visualizer frame rate, clamped to 1-30. |
 | `session.resume` | `true` | Reopens the last track, paused at the same position, on the next start. |

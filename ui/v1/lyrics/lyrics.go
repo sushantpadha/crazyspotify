@@ -9,6 +9,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 
 	"github.com/sushantpadha/crazyspotify/core/logger"
@@ -44,7 +45,8 @@ type Model struct {
 	state    status
 	res      core.Result
 	scroll   int // first plain line shown
-	rows     int // body rows of the last View, the scroll step
+	rows     int // body rows of the last View
+	width    int // width of the last View
 }
 
 // New builds the pane; lyrics.enabled in the config switches it on and off live.
@@ -101,13 +103,71 @@ func (m *Model) load(q core.Query, res core.Result) {
 	m.q, m.res, m.state, m.scroll = q, res, ready, 0
 }
 
+// Width is the pane width: the full terminal width for lyrics.layout wide,
+// otherwise the media center width.
+func (m *Model) Width(termW, mediaW int) int {
+	if utils.GetConfig().Lyrics.Layout == utils.LyricsWide {
+		return termW
+	}
+	return min(termW, mediaW)
+}
+
+func wrapping() bool { return utils.GetConfig().Lyrics.Layout == utils.LyricsWrap }
+
+func maxLines() int { return utils.GetConfig().Lyrics.MaxLines }
+
+// lineRows turns one lyric line into display rows: word-wrapped in wrap
+// mode, otherwise a single truncated row.
+func lineRows(text string, width int) []string {
+	if !wrapping() {
+		return []string{textutil.Truncate(text, width)}
+	}
+	if text == "" {
+		return []string{""}
+	}
+	return strings.Split(ansi.Wrap(text, width, ""), "\n")
+}
+
+// plainShown counts the lines drawn from line s: as many as fit in rows,
+// capped by lyrics.max_lines, and at least one.
+func (m *Model) plainShown(s int) int {
+	limit := len(m.res.Lines) - s
+	if c := maxLines(); c > 0 {
+		limit = min(limit, c)
+	}
+	used, k := 0, 0
+	for k < limit {
+		need := len(lineRows(m.res.Lines[s+k].Text, m.width))
+		if k > 0 && wrapping() {
+			need++ // blank separator
+		}
+		if used+need > m.rows && k > 0 {
+			break
+		}
+		used += need
+		k++
+	}
+	return k
+}
+
+// maxScroll is the first line from which every remaining line is shown.
+func (m *Model) maxScroll() int {
+	for s := 0; s < len(m.res.Lines); s++ {
+		if s+m.plainShown(s) >= len(m.res.Lines) {
+			return s
+		}
+	}
+	return 0
+}
+
 // Scroll moves plain lyrics by half a page (dir -1 up, 1 down). It reports
 // whether it handled the key: synced lyrics follow playback and don't scroll.
 func (m *Model) Scroll(dir int) bool {
 	if !m.On() || m.state != ready || !m.res.Found || m.res.Synced || m.rows == 0 {
 		return false
 	}
-	m.scroll = max(0, min(m.scroll+dir*max(1, m.rows/2), len(m.res.Lines)-m.rows))
+	step := max(1, m.plainShown(m.scroll)/2)
+	m.scroll = max(0, min(m.scroll+dir*step, m.maxScroll()))
 	return true
 }
 
@@ -124,32 +184,72 @@ func (m *Model) View(width, height, posMs int) string {
 		return ""
 	}
 	rows := height - 1
-	m.rows = rows
+	m.rows, m.width = rows, width
 	out := make([]string, rows)
-	cur := -1
 	switch {
 	case m.state == failed || !m.res.Found:
 		out[rows/2] = dim().Render("no lyrics")
 	case m.res.Synced:
-		cur = core.Current(m.res.Lines, posMs)
-		for i := range out {
-			if idx := cur - rows/2 + i; idx >= 0 && idx < len(m.res.Lines) {
-				style := dim()
-				if idx == cur {
-					style = current
-				}
-				out[i] = style.Render(textutil.Truncate(m.res.Lines[idx].Text, width))
-			}
-		}
+		m.syncedRows(out, width, posMs)
 	default:
-		for i := range out {
-			if idx := m.scroll + i; idx < len(m.res.Lines) {
-				out[i] = dim().Render(textutil.Truncate(m.res.Lines[idx].Text, width))
-			}
-		}
+		m.plainRows(out, width)
 	}
 	for i, l := range out {
 		out[i] = lipgloss.PlaceHorizontal(width, lipgloss.Center, l)
 	}
 	return strings.Repeat(" ", width) + "\n" + strings.Join(out, "\n")
+}
+
+// syncedRows fills out with the lines around the current one, which sits in
+// the middle: row by row for truncate and wide, line blocks for wrap.
+func (m *Model) syncedRows(out []string, width, posMs int) {
+	lines := m.res.Lines
+	cur := core.Current(lines, posMs)
+	lo, hi := 0, len(lines)
+	if n := maxLines(); n > 0 {
+		lo, hi = cur-n/2, cur-n/2+n
+	}
+	lo, hi = max(lo, 0), min(hi, len(lines))
+	var all []string // rows of the visible lines, blank rows between in wrap mode
+	s, e := -1, -1   // row range of the current line
+	for idx := lo; idx < hi; idx++ {
+		if idx > lo && wrapping() {
+			all = append(all, "")
+		}
+		style := dim()
+		if idx == cur {
+			style, s = current, len(all)
+		}
+		for _, r := range lineRows(lines[idx].Text, width) {
+			all = append(all, style.Render(r))
+		}
+		if idx == cur {
+			e = len(all)
+		}
+	}
+	start := -len(out)/2 - 1 // before the first line: the first line sits just below the middle
+	if s >= 0 {
+		start = s + (e-s)/2 - len(out)/2
+	}
+	for i := range out {
+		if r := start + i; r >= 0 && r < len(all) {
+			out[i] = all[r]
+		}
+	}
+}
+
+// plainRows fills out with the unsynced lines from the scroll position.
+func (m *Model) plainRows(out []string, width int) {
+	i := 0
+	for k, n := 0, m.plainShown(m.scroll); k < n && i < len(out); k++ {
+		if k > 0 && wrapping() {
+			i++
+		}
+		for _, r := range lineRows(m.res.Lines[m.scroll+k].Text, width) {
+			if i < len(out) {
+				out[i] = dim().Render(r)
+			}
+			i++
+		}
+	}
 }

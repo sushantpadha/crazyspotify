@@ -21,6 +21,33 @@ var (
 	PanelWidths    = []string{PanelNarrow, PanelMedium, PanelWide}
 )
 
+// Values accepted by lyrics.layout, and the range of lyrics.max_lines.
+const (
+	LyricsTruncate = "truncate"
+	LyricsWrap     = "wrap"
+	LyricsWide     = "wide"
+
+	maxLyricsLines = 50
+)
+
+// LyricsLayouts lists the accepted lyrics.layout values.
+var LyricsLayouts = []string{LyricsTruncate, LyricsWrap, LyricsWide}
+
+// normalizeLyricsConfig lowercases layout and resets an unknown layout or an
+// out-of-range max_lines to its default, with a warning.
+func normalizeLyricsConfig(layout string, maxLines int) (string, int) {
+	l := strings.ToLower(strings.TrimSpace(layout))
+	if !slices.Contains(LyricsLayouts, l) {
+		warnConfig(fmt.Sprintf("unknown lyrics.layout %q; using %q (known: %s)", layout, LyricsTruncate, strings.Join(LyricsLayouts, ", ")))
+		l = LyricsTruncate
+	}
+	if maxLines < 0 || maxLines > maxLyricsLines {
+		warnConfig(fmt.Sprintf("lyrics.max_lines %d out of range 0-%d; using 0", maxLines, maxLyricsLines))
+		maxLines = 0
+	}
+	return l, maxLines
+}
+
 // UIConfig is the ui section.
 type UIConfig struct {
 	Cassette   string `mapstructure:"cassette"`
