@@ -197,8 +197,9 @@ func TestQueueOverlayEnterSkipsTo(t *testing.T) {
 	if len(queueReqs(h, "/player/queue")) != 1 || !h.m.overlayOpen("queue") {
 		t.Fatalf("no refresh after skip: %+v", h.daemon.Requests())
 	}
-	if v := h.View(); strings.Contains(v, "Context One") || strings.Contains(v, "Queued One") {
-		t.Fatalf("skipped rows still shown:\n%s", v)
+	// The context rows before the target are skipped. The queued track stays.
+	if v := h.View(); strings.Contains(v, "Context One") || !strings.Contains(v, "Queued One") {
+		t.Fatalf("want Queued One kept and Context One gone:\n%s", v)
 	}
 }
 

@@ -135,7 +135,7 @@ func TestQueueClient(t *testing.T) {
 	if b := onlyRequest(t, d, "POST", "/player/skip_to").Body; !reflect.DeepEqual(b, map[string]any{"index": float64(1), "uri": "spotify:track:c1"}) {
 		t.Fatalf("skip body = %v", b)
 	}
-	if q := d.Queue(); len(q) != 1 || q[0].URI != "spotify:track:c2" {
+	if q := d.Queue(); len(q) != 2 || q[0].URI != "spotify:track:q2" || q[1].URI != "spotify:track:c2" {
 		t.Fatalf("queue after skip = %+v", q)
 	}
 }

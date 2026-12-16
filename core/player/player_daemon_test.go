@@ -127,8 +127,16 @@ func TestQueueAddRemoveAndSkip(t *testing.T) {
 	if err := p.SkipTo(ctx, 1, "spotify:track:c1"); err != nil {
 		t.Fatal(err)
 	}
-	if got := d.Queue(); len(got) != 1 || got[0].URI != "spotify:track:c2" {
+	// The queued track stays queued and plays next after the context track.
+	if got := d.Queue(); len(got) != 2 || got[0].URI != "spotify:track:q2" || got[1].URI != "spotify:track:c2" {
 		t.Fatalf("queue after skip = %+v", got)
+	}
+	// Jumping to a queued track drops the queued ones before it.
+	if err := p.SkipTo(ctx, 0, "spotify:track:q2"); err != nil {
+		t.Fatal(err)
+	}
+	if got := d.Queue(); len(got) != 1 || got[0].URI != "spotify:track:c2" {
+		t.Fatalf("queue after queued skip = %+v", got)
 	}
 }
 
