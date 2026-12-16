@@ -34,7 +34,7 @@ Transport keys change playback state and the screen shows it.
 ## Checks
 - C1: playing-a has `Paper Compass`.
 - C2: `timer playing-b` is later than `timer playing-a` (elapsed time grows).
-- C3: paused-a and paused-b show no advancing timer: either `timer` prints the same value for both or neither has a timer and both have `READY`.
+- C3: paused-a and paused-b show the same timer, marked `‖`.
 - C4: `timer resumed` prints a time, and it is later than `timer playing-b`.
 - C5: `timer after-seek` is at least 8 seconds later than `timer resumed` (two seeks of 5 s each, minus slack).
 - C6: volume-down has `30%`.

@@ -131,8 +131,11 @@ func cassetteStatusIndicator(status cassetteStatus) string {
 		text := fmt.Sprintf("[%s] %d%%", bar, volumePercent(status.Volume, status.VolumeMax))
 		return lipgloss.NewStyle().Foreground(theme.Current().OK).Bold(true).Render(text)
 	}
-	if status.Playing {
+	if status.Playing || status.DurationMs > 0 {
 		shuffleIndicator := ""
+		if !status.Playing {
+			shuffleIndicator = lipgloss.NewStyle().Foreground(theme.Current().Title).Bold(true).Render("‖ ")
+		}
 		if status.Shuffled {
 			shuffleIndicator = lipgloss.NewStyle().Foreground(theme.Current().Title).Bold(true).Render(">< ")
 		}
