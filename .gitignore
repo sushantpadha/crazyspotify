@@ -14,3 +14,6 @@ debian/crazyspotify/
 
 # UI scenario runs (scripts/qa.sh)
 qa/results/
+
+# Go test binaries (go test -c)
+*.test
