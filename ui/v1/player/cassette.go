@@ -155,7 +155,7 @@ func cassetteStatusIndicator(status cassetteStatus) string {
 
 func formatDuration(ms int) string {
 	if ms <= 0 {
-		return "0:00"
+		return "00:00"
 	}
 	totalSeconds := ms / 1000
 	minutes := totalSeconds / 60
