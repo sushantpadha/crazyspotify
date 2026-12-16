@@ -1,16 +1,12 @@
 package utils
 
 import (
-	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"time"
-
-	"github.com/go-viper/mapstructure/v2"
-	"github.com/spf13/viper"
 )
 
 const SpotifyClientIDHelpURL = "https://github.com/sushantpadha/crazyspotify?tab=readme-ov-file#first-run"
@@ -240,35 +236,18 @@ func LoadConfig() (AppConfig, error) {
 		return AppConfig{}, err
 	}
 
-	v := viper.New()
-	applyConfigDefaults(v)
-	v.SetConfigName("config")
-	v.SetConfigType("yaml")
-	v.AddConfigPath(configDir)
-	err = v.ReadInConfig()
-	var configErr viper.ConfigFileNotFoundError
-	if err != nil && !errors.As(err, &configErr) {
-		return AppConfig{}, err
-	}
-	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_", "-", "_"))
-	v.AutomaticEnv()
-	var config AppConfig
-	err = v.Unmarshal(&config, viper.DecodeHook(mapstructure.ComposeDecodeHookFunc(
-		// Env overrides for argv fields arrive as strings; shell-split them.
-		stringToShellWordsHook,
-		// Keep viper's defaults for every other string-to-slice target.
-		stringToIntSliceHook,
-		mapstructure.StringToSliceHookFunc(","),
-		mapstructure.StringToTimeDurationHookFunc(),
-	)))
+	config := getDefaultAppConfig()
+	file, err := readConfigFile(filepath.Join(configDir, appConfigFileName))
 	if err != nil {
+		return AppConfig{}, fmt.Errorf("failed to parse config: %w", err)
+	}
+	if err := applyConfig(&config, file); err != nil {
 		return AppConfig{}, fmt.Errorf("failed to parse config: %w", err)
 	}
 	if d, err := time.ParseDuration(strings.TrimSpace(config.Cache.TTL)); err != nil || d <= 0 {
 		warnConfig(fmt.Sprintf("invalid config value `cache.ttl: %s`; using %s", config.Cache.TTL, defaultCacheTTL))
 	}
 	config.Visualizer.FPS = min(max(config.Visualizer.FPS, minVisualizerFPS), maxVisualizerFPS)
-	keepNullThemeColors(v, &config.Theme)
 	config.Theme = normalizeThemeConfig(config.Theme)
 	config.UI = normalizeUIConfig(config.UI)
 	config.Lyrics.Layout, config.Lyrics.MaxLines = normalizeLyricsConfig(config.Lyrics.Layout, config.Lyrics.MaxLines)
@@ -386,47 +365,4 @@ func SafeGetConfigDir() string {
 	configDir := getConfigDir()
 	EnsureExists(configDir)
 	return configDir
-}
-
-func applyConfigDefaults(v *viper.Viper) {
-	defaults := getDefaultAppConfig()
-	v.SetDefault("log_level", defaults.LogLevel)
-	v.SetDefault("auth.host", defaults.Auth.Host)
-	v.SetDefault("auth.port", defaults.Auth.Port)
-	v.SetDefault("auth.redirect-endpoint", defaults.Auth.RedirectEndpoint)
-	v.SetDefault("auth.timeout", defaults.Auth.Timeout)
-	v.SetDefault("auth.keyring.service", defaults.Auth.Keyring.Service)
-	v.SetDefault("auth.keyring.key", defaults.Auth.Keyring.Key)
-	v.SetDefault("auth.token-store.backend", defaults.Auth.TokenStore.Backend)
-	v.SetDefault("auth.token-store.key", defaults.Auth.TokenStore.Key)
-	v.SetDefault("auth.token-store.file.path", defaults.Auth.TokenStore.File.Path)
-	v.SetDefault("auth.token-store.command.get", defaults.Auth.TokenStore.Command.Get)
-	v.SetDefault("auth.token-store.command.set", defaults.Auth.TokenStore.Command.Set)
-	v.SetDefault("auth.token-store.command.not-found-exit-codes", defaults.Auth.TokenStore.Command.NotFoundExitCodes)
-	v.SetDefault("auth.token-store.command.timeout", defaults.Auth.TokenStore.Command.Timeout)
-	v.SetDefault("librespot.host", defaults.Librespot.Host)
-	v.SetDefault("librespot.port", defaults.Librespot.Port)
-	v.SetDefault("librespot.timeout", defaults.Librespot.Timeout)
-	v.SetDefault("librespot.retry-delay", defaults.Librespot.RetryDelay)
-	v.SetDefault("librespot.max-retries", defaults.Librespot.MaxRetries)
-	v.SetDefault("librespot.seek-step-ms", defaults.Librespot.SeekStepMs)
-	v.SetDefault("librespot.volume-step", defaults.Librespot.VolumeStep)
-	v.SetDefault("librespot.daemon.log_level", defaults.Librespot.Daemon.LogLevel)
-	v.SetDefault("librespot.daemon.zeroconf_enabled", defaults.Librespot.Daemon.ZeroconfEnabled)
-	v.SetDefault("librespot.daemon.audio_backend", defaults.Librespot.Daemon.AudioBackend)
-	v.SetDefault("history.enabled", defaults.History.Enabled)
-	v.SetDefault("history.max_entries", defaults.History.MaxEntries)
-	v.SetDefault("session.resume", defaults.Session.Resume)
-	v.SetDefault("visualizer.enabled", defaults.Visualizer.Enabled)
-	v.SetDefault("visualizer.fps", defaults.Visualizer.FPS)
-	v.SetDefault("cache.enabled", defaults.Cache.Enabled)
-	v.SetDefault("cache.ttl", defaults.Cache.TTL)
-	v.SetDefault("lyrics.enabled", defaults.Lyrics.Enabled)
-	v.SetDefault("lyrics.provider", defaults.Lyrics.Provider)
-	v.SetDefault("lyrics.layout", defaults.Lyrics.Layout)
-	v.SetDefault("lyrics.max_lines", defaults.Lyrics.MaxLines)
-	v.SetDefault("hooks.on_track_change", defaults.Hooks.OnTrackChange)
-	v.SetDefault("theme.name", defaults.Theme.Name)
-	v.SetDefault("ui.cassette", defaults.UI.Cassette)
-	v.SetDefault("ui.panel_width", defaults.UI.PanelWidth)
 }

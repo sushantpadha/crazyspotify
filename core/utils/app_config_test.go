@@ -7,8 +7,6 @@ import (
 	"reflect"
 	"strings"
 	"testing"
-
-	"github.com/spf13/viper"
 )
 
 func TestAppConfigSpotifyClientIDPrefersAuthClientID(t *testing.T) {
@@ -852,17 +850,8 @@ func TestNormalizeThemeConfigWarnings(t *testing.T) {
 
 func TestUnquotedHexColourWarns(t *testing.T) {
 	ConfigWarnings() // drain
-	v := viper.New()
-	v.SetConfigType("yaml")
-	if err := v.ReadConfig(strings.NewReader("theme:\n  name: gruvbox\n  colors:\n    accent: #8ec07c\n")); err != nil {
-		t.Fatal(err)
-	}
-	var c AppConfig
-	if err := v.Unmarshal(&c); err != nil {
-		t.Fatal(err)
-	}
-	keepNullThemeColors(v, &c.Theme)
-	got := normalizeThemeConfig(c.Theme)
+	cfg := mustLoad(t, "theme:\n  name: gruvbox\n  colors:\n    accent: #8ec07c\n")
+	got := cfg.Theme
 	if len(got.Colors) != 0 {
 		t.Fatalf("colors = %v, want none", got.Colors)
 	}
