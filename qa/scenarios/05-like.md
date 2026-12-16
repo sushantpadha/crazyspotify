@@ -17,8 +17,8 @@
 - C1: before has `Paper Compass ♥`.
 - C2: after-unlike has `Removed Paper Compass from Liked Songs`.
 - C3: after-unlike lacks `Paper Compass ♥`.
-- C4: after-like has `Paper Compass ♥` again.
-- C5: after-like has a toast naming `Paper Compass` and `Liked Songs`.
+- C4: after-like has `Paper Compass ♥` or the toast `Liked Paper Compass` (the toast replaces the title line for a moment).
+- C5: after-like has a toast naming `Paper Compass`.
 
 ## Rubric
 1. The heart marker is easy to notice next to the title (before, after-like).

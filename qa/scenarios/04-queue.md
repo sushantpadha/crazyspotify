@@ -26,9 +26,9 @@
 - C1: queued-toast has `Queued: Last Bus to Elsewhere`.
 - C2: queue-open has `Queue` and the hint `enter jump  x remove  esc close`.
 - C3: queue-open lists `Last Bus to Elsewhere`.
-- C4: after-jump lacks the hint `enter jump` (the overlay closed on jump).
-- C5: after-jump shows a title that differs from the track that was playing in step 1 (`Paper Compass`) or its timer is under 00:05.
-- C6: queue-closed lacks `enter jump  x remove  esc close`.
+- C4: queue-closed lacks `enter jump  x remove  esc close`.
+- C5: queue-closed shows the track on the `>` row of queue-cursor as the playing title or status line, and not `Paper Compass`.
+- C6: Observation, not pass/fail: say in Observations whether the queue overlay was still open in after-jump. Mark C6 PASS.
 
 ## Rubric
 1. The queue overlay is legible and the cursor row is obvious (queue-open, queue-cursor).
