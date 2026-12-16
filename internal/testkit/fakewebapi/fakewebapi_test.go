@@ -141,3 +141,30 @@ func TestRequestBodyIsRecorded(t *testing.T) {
 		t.Fatalf("handler saw %q, recorded %+v", seen, reqs)
 	}
 }
+
+// Playlists and albums with a fixture of their own are told apart; the rest share the default.
+func TestFixturesAreKeyedByID(t *testing.T) {
+	c := fakewebapi.New(t).Client()
+	ctx := context.Background()
+
+	first := func(uri string) string {
+		t.Helper()
+		tr, err := c.GetPlaylistTracks(ctx, uri, 0)
+		if err != nil || len(tr) == 0 {
+			t.Fatalf("GetPlaylistTracks(%s) = %v, %v", uri, tr, err)
+		}
+		return tr[0].Name
+	}
+	if a, b := first("spotify:playlist:pl01"), first("spotify:playlist:pl02"); a == b {
+		t.Fatalf("pl01 and pl02 both start with %q, want different tracks", a)
+	}
+	if a, b := first("spotify:playlist:pl01"), first("spotify:playlist:pl09"); a != b {
+		t.Fatalf("pl09 starts with %q, want the default fixture's %q", b, a)
+	}
+
+	p1, err1 := c.GetAlbumTracks(ctx, "spotify:album:al01", 0)
+	p2, err2 := c.GetAlbumTracks(ctx, "spotify:album:al02", 0)
+	if err1 != nil || err2 != nil || len(p1.Tracks) == 0 || len(p2.Tracks) == 0 || p1.Tracks[0].Name == p2.Tracks[0].Name {
+		t.Fatalf("al01 = %+v (%v), al02 = %+v (%v), want different tracks", p1, err1, p2, err2)
+	}
+}

@@ -78,6 +78,9 @@ jobs:
           printf 'auth:\n  client_id: smoketest\n  token-store:\n    backend: file\n' > "$HOME/.config/crazyspotify/config.yml"
           crazyspotify doctor --no-network
 
+      - name: TUI smoke test
+        run: go run ./cmd/crazyspotify-demo -smoke >/dev/null
+
       - uses: actions/upload-artifact@v4
         with:
           name: deb-${{ matrix.ubuntu }}
