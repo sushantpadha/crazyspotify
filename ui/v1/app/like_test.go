@@ -28,7 +28,7 @@ func TestLikeToggleShowsHeartAndNotice(t *testing.T) {
 	if !h.daemon.IsLiked("spotify:track:test") {
 		t.Fatal("daemon not updated")
 	}
-	if v := h.View(); !strings.Contains(v, "Liked Test Song") {
+	if v := h.View(); !strings.Contains(v, "Added Test Song to Liked Songs") {
 		t.Fatalf("no notice:\n%s", v)
 	}
 	h.listen(clk, noticeDuration)
@@ -124,7 +124,7 @@ func TestLikeOnPanelTrackRow(t *testing.T) {
 	if !h.daemon.IsLiked("spotify:track:saved01") {
 		t.Fatal("row track not liked")
 	}
-	if v := h.View(); !strings.Contains(v, "Liked Track 01") {
+	if v := h.View(); !strings.Contains(v, "Added Track 01 to Liked Songs") {
 		t.Fatalf("no notice:\n%s", v)
 	}
 }

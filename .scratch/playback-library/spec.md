@@ -39,7 +39,7 @@ Grill round 1 recommendations accepted (see `.scratch/DECISIONS.md`). Backlog so
   player display when liked. No per-row hearts.
 - Liked state of the playing track is fetched on each `metadata` event (cached per URI for the
   session). Toggle is optimistic; on error it rolls back and shows notice `Couldn't update Liked Songs`.
-- Notices: `Liked <title>` / `Removed <title> from Liked Songs`.
+- Notices: `Added <title> to Liked Songs` / `Removed <title> from Liked Songs`.
 - `L` on a non-track row (album/playlist/artist): notice `Select a track to like`.
 
 ### C4 Add to playlist

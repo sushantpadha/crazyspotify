@@ -132,7 +132,7 @@ func (f *likeFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 			_ = cache.Invalidate(cache.SavedTracks)
 			f.set(m, msg.uri, msg.want)
 			if msg.want {
-				m.showNotice("Liked " + msg.title)
+				m.showNotice("Added " + msg.title + " to Liked Songs")
 			} else {
 				m.showNotice("Removed " + msg.title + " from Liked Songs")
 			}
