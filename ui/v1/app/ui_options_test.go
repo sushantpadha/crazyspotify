@@ -63,7 +63,7 @@ func TestSettingsMenuAppliesCassetteAndPanelWidth(t *testing.T) {
 	h.Key("P")
 	narrow := h.View()
 	h.Key(",")
-	for range 3 { // lyrics, visualizer, cassette
+	for range 5 { // lyrics, layout, lines, visualizer, cassette
 		h.Key("down")
 	}
 	h.Key("l")

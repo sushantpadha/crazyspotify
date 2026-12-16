@@ -34,7 +34,7 @@ func (m *Model) lyricsLayer(mediaCenterView string, reservedRows int) *lipgloss.
 	mediaH := lipgloss.Height(mediaCenterView)
 	top := (m.height - mediaH) / 2
 	free := top - reservedRows // top is also the floor of the bottom margin
-	pane := m.lyrics.View(min(m.width, lipgloss.Width(mediaCenterView)), free, m.songInfo.Position)
+	pane := m.lyrics.View(m.lyrics.Width(m.width, lipgloss.Width(mediaCenterView)), free, m.songInfo.Position)
 	if pane == "" {
 		return nil
 	}

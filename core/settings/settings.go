@@ -34,6 +34,8 @@ type Setting struct {
 var all = []Setting{
 	{Key: "theme.name", Label: "Theme", Kind: Choice, Choices: utils.ThemeNames()},
 	{Key: "lyrics.enabled", Label: "Lyrics", Kind: Bool, Note: "Sends track, artist, album and duration to lrclib.net"},
+	{Key: "lyrics.layout", Label: "Lyrics layout", Kind: Choice, Choices: utils.LyricsLayouts, Note: "truncate cuts long lines; wrap folds them onto more rows; wide uses the full terminal width"},
+	{Key: "lyrics.max_lines", Label: "Lyrics lines (0 = all)", Kind: Int, Min: 0, Max: 20, Step: 1},
 	{Key: "visualizer.enabled", Label: "Visualizer", Kind: Bool, Note: "Needs cava on PATH"},
 	{Key: "ui.cassette", Label: "Cassette style", Kind: Choice, Choices: utils.CassetteStyles},
 	{Key: "ui.panel_width", Label: "Side panel width", Kind: Choice, Choices: utils.PanelWidths},
@@ -63,6 +65,10 @@ func (s Setting) Get(cfg utils.AppConfig) any {
 		return cfg.Theme.Name
 	case "lyrics.enabled":
 		return cfg.Lyrics.Enabled
+	case "lyrics.layout":
+		return cfg.Lyrics.Layout
+	case "lyrics.max_lines":
+		return cfg.Lyrics.MaxLines
 	case "visualizer.enabled":
 		return cfg.Visualizer.Enabled
 	case "ui.cassette":
@@ -87,6 +93,10 @@ func (s Setting) put(cfg *utils.AppConfig, v any) {
 		cfg.Theme.Name = v.(string)
 	case "lyrics.enabled":
 		cfg.Lyrics.Enabled = v.(bool)
+	case "lyrics.layout":
+		cfg.Lyrics.Layout = v.(string)
+	case "lyrics.max_lines":
+		cfg.Lyrics.MaxLines = v.(int)
 	case "visualizer.enabled":
 		cfg.Visualizer.Enabled = v.(bool)
 	case "ui.cassette":

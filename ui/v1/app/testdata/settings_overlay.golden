@@ -8,12 +8,13 @@
 
 
 
-                                      ╭──────────────────────────────────────────╮
                               ╭──────────────────────────────────────────────────────────╮
                               │ Settings                                                 │
                               │                                                          │
                               │ >   Theme                  ‹ default ›                   │
                               │     Lyrics                 off                           │
+                              │     Lyrics layout          ‹ truncate ›                  │
+                              │     Lyrics lines (0 = all) ‹ 0 ›                         │
                               │     Visualizer             on                            │
                               │     Cassette style         ‹ classic ›                   │
                               │     Side panel width       ‹ medium ›                    │
@@ -26,7 +27,6 @@
                               │                                                          │
                               │ h/l change  enter toggle  esc close                      │
                               ╰──────────────────────────────────────────────────────────╯
-                                       ╰────╯ ╰────╯ ╰────╯  ╰────╯ ╰────╯ ╰────╯
 
 
 

@@ -173,3 +173,40 @@ func TestMigrateLegacy(t *testing.T) {
 		}
 	})
 }
+
+func TestLyricsSettings(t *testing.T) {
+	setup(t, "")
+	layout, ok := Find("lyrics.layout")
+	if !ok || layout.Kind != Choice || layout.Note == "" {
+		t.Fatalf("layout setting = %+v", layout)
+	}
+	if got := layout.Next("truncate", 1); got != "wrap" {
+		t.Fatalf("next = %v", got)
+	}
+	lines, ok := Find("lyrics.max_lines")
+	if !ok || lines.Kind != Int {
+		t.Fatalf("lines setting = %+v", lines)
+	}
+	if got := lines.Next(0, -1); got != 0 {
+		t.Fatalf("min = %v", got)
+	}
+	if got := lines.Next(20, 1); got != 20 {
+		t.Fatalf("max = %v", got)
+	}
+	if err := Set("lyrics.layout", "wrap"); err != nil {
+		t.Fatal(err)
+	}
+	if err := Set("lyrics.max_lines", 4); err != nil {
+		t.Fatal(err)
+	}
+	cfg := utils.GetConfig()
+	if cfg.Lyrics.Layout != "wrap" || cfg.Lyrics.MaxLines != 4 || layout.Get(cfg) != "wrap" || lines.Get(cfg) != 4 {
+		t.Fatalf("not applied: %+v", cfg.Lyrics)
+	}
+	if err := ResetAll(); err != nil {
+		t.Fatal(err)
+	}
+	if cfg = utils.GetConfig(); cfg.Lyrics.Layout != "truncate" || cfg.Lyrics.MaxLines != 0 {
+		t.Fatalf("not reset: %+v", cfg.Lyrics)
+	}
+}
