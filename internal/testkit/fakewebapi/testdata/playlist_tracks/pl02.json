@@ -1,0 +1,13 @@
+[
+ {
+  "track": {
+   "type": "track",
+   "id": "pl02track01",
+   "name": "Second Playlist Track",
+   "uri": "spotify:track:pl02track01",
+   "duration_ms": 200000,
+   "artists": [{"id": "ar02", "name": "Artist 02", "uri": "spotify:artist:ar02"}],
+   "album": {"id": "al02", "name": "Album 02", "uri": "spotify:album:al02"}
+  }
+ }
+]

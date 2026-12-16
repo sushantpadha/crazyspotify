@@ -1,0 +1,10 @@
+[
+ {
+  "type": "track",
+  "id": "al02track01",
+  "name": "Second Album Track",
+  "uri": "spotify:track:al02track01",
+  "duration_ms": 200000,
+  "artists": [{"id": "ar02", "name": "Artist 02", "uri": "spotify:artist:ar02"}]
+ }
+]

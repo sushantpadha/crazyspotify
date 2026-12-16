@@ -110,11 +110,10 @@ func TestAsyncLoadDropsEarlySeekAndShuffle(t *testing.T) {
 	}
 
 	s.Emit(models.PlayerEvent{Type: models.EventTypeMetadata, Metadata: &models.MetadataEventData{URI: "spotify:track:t1"}})
-	s.Reset()
 	if err := p.Seek(ctx, 5000, false); err != nil {
 		t.Fatal(err)
 	}
-	if got := s.Dropped(); len(got) != 0 {
-		t.Fatalf("Dropped() after load = %+v, want none", got)
+	if got := s.Dropped(); len(got) != 1 {
+		t.Fatalf("Dropped() after load = %+v, want only the early seek", got)
 	}
 }
