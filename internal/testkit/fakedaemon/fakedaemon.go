@@ -39,6 +39,10 @@ type Server struct {
 	conns  map[*websocket.Conn]struct{}
 	tracks []models.ResolvedTrack
 	lib    libState // see library.go
+
+	async   bool      // see SetAsyncLoad
+	loading bool      // async: a track was started and its metadata event has not been emitted
+	dropped []Request // async: requests the daemon ignored because they came too early
 }
 
 // New starts a fake daemon; it is closed via t.Cleanup.
@@ -59,6 +63,26 @@ func (s *Server) SetResolvedTracks(tracks []models.ResolvedTrack) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.tracks = tracks
+}
+
+// SetAsyncLoad makes the fake load tracks like the real daemon. /player/play,
+// /player/next, /player/prev and /player/skip_to answer at once but the new
+// track counts as loaded only once a metadata event is emitted. Until then a
+// /player/seek or /player/shuffle_context is ignored: it is recorded in
+// Requests and in Dropped. Off by default.
+func (s *Server) SetAsyncLoad(on bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.async = on
+	s.loading = false
+}
+
+// Dropped returns every request an async-load daemon ignored because the track
+// had not loaded yet. Reset does not clear it, so startup requests count.
+func (s *Server) Dropped() []Request {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]Request(nil), s.dropped...)
 }
 
 // Requests returns a copy of the recorded requests (not /events).
@@ -112,6 +136,9 @@ func (s *Server) Emit(ev models.PlayerEvent) {
 	}
 	env := models.EventEnvelope{Type: ev.Type, Data: data}
 	s.mu.Lock()
+	if ev.Type == models.EventTypeMetadata {
+		s.loading = false
+	}
 	conns := make([]*websocket.Conn, 0, len(s.conns))
 	for c := range s.conns {
 		conns = append(conns, c)
@@ -163,6 +190,16 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	s.reqs = append(s.reqs, req)
 	code, forced := s.status[r.URL.Path]
+	if s.async && !forced {
+		switch r.URL.Path {
+		case "/player/play", "/player/next", "/player/prev", "/player/skip_to":
+			s.loading = true
+		case "/player/seek", "/player/shuffle_context":
+			if s.loading {
+				s.dropped = append(s.dropped, req)
+			}
+		}
+	}
 	s.mu.Unlock()
 	if forced {
 		w.WriteHeader(code)

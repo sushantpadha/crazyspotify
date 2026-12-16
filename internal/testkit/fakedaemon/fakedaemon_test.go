@@ -88,3 +88,33 @@ func TestEmitReachesPlayerEvents(t *testing.T) {
 		t.Fatal("timed out waiting for event")
 	}
 }
+
+func TestAsyncLoadDropsEarlySeekAndShuffle(t *testing.T) {
+	s := fakedaemon.New(t)
+	p := newPlayer(t, s)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := s.WaitConnected(ctx); err != nil {
+		t.Fatal(err)
+	}
+	s.SetAsyncLoad(true)
+
+	if err := p.PlayTrack(ctx, "spotify:track:t1", ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := p.Seek(ctx, 5000, false); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Dropped(); len(got) != 1 || got[0].Path != "/player/seek" {
+		t.Fatalf("Dropped() = %+v, want the early seek", got)
+	}
+
+	s.Emit(models.PlayerEvent{Type: models.EventTypeMetadata, Metadata: &models.MetadataEventData{URI: "spotify:track:t1"}})
+	s.Reset()
+	if err := p.Seek(ctx, 5000, false); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Dropped(); len(got) != 0 {
+		t.Fatalf("Dropped() after load = %+v, want none", got)
+	}
+}

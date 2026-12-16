@@ -124,6 +124,23 @@ func TestResumeLoadsLastTrackPaused(t *testing.T) {
 	}
 }
 
+// Against a daemon that loads tracks asynchronously, a seek or shuffle sent
+// before the metadata event is lost. Resume must wait for the event.
+func TestResumeSeekAndShuffleSurviveAsyncLoad(t *testing.T) {
+	dir := t.TempDir()
+	playAndQuit(t, dir)
+
+	h := newHarnessWith(t, dir, 120, 40, func(h *harness) { h.daemon.SetAsyncLoad(true) })
+	h.Emit(trackMeta("spotify:track:one", "First Song", resumePlaylist))
+	if got := h.daemon.Dropped(); len(got) != 0 {
+		t.Fatalf("daemon dropped %d request(s) sent before the track loaded: %+v", len(got), got)
+	}
+	assertRequests(t, "requests after load", playerRequests(h.daemon.Requests()), []string{
+		`/player/seek {"position":20000,"relative":false}`,
+		`/player/shuffle_context {"shuffle_context":true}`,
+	})
+}
+
 // The user starting something else before the resumed track loads must not get
 // it seeked to the old position.
 func TestResumeSeekDroppedWhenOtherTrackLoads(t *testing.T) {
