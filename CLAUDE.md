@@ -56,6 +56,10 @@ ticket or build session. `.scratch/DECISIONS.md` holds what the app does and why
 - `core/state`: the envelope version is fixed; version your own data inside it.
 - View goldens strip ANSI, so they miss colour changes. Use the `theme_*.ansi.golden` files for colour.
 
+## UI scenarios
+
+`make qa` runs the prompt-driven end-to-end scenarios in `qa/scenarios/` against the demo build. See `qa/README.md`.
+
 ## Orchestration notes
 
 - Ticket worktrees: the orchestrator runs `git worktree add -b t/<...> .claude/worktrees/<...> lane/<slug>` and hands the path to the subagent. The Agent tool's own `isolation: worktree` branches from `origin/main`, which lacks lane work.

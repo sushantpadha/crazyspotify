@@ -11,3 +11,6 @@ debian/*.substvars
 debian/debhelper-build-stamp
 debian/.debhelper/
 debian/crazyspotify/
+
+# UI scenario runs (scripts/qa.sh)
+qa/results/
