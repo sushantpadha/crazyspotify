@@ -41,7 +41,7 @@ func TestMain(m *testing.M) {
 
 // harness drives a Model against a fake daemon and a fake Web API. Cmds run
 // synchronously inside Send, except:
-//   - tea.Tick cmds (global ticker, spinners, overlays) are dropped: time never advances;
+//   - tea.Tick cmds (global ticker, spinners, overlays) and cursor blinks are dropped: time never advances;
 //   - waitForDaemonRestartFailure and waitForDeviceAuth are dropped: they block forever
 //     on a daemon-less player;
 //   - waitForPlayerEvent runs in the background and its message is consumed by Emit;
@@ -143,6 +143,7 @@ func (h *harness) run(cmd tea.Cmd) {
 	name := runtime.FuncForPC(reflect.ValueOf(cmd).Pointer()).Name()
 	switch {
 	case strings.Contains(name, "bubbletea/v2.Tick"),
+		strings.Contains(name, "bubbles/v2/cursor"), // the cursor blink waits 530 ms per key press
 		strings.Contains(name, "waitForDaemonRestartFailure"),
 		strings.Contains(name, "waitForDeviceAuth"):
 		return
