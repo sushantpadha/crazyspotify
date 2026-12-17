@@ -11,7 +11,7 @@ Transport keys change real playback, and the daemon reports each change.
 2. `wait 3`, `daemon status status-playing-later`
 3. `keys space`, `wait 2`, `snap paused`, `daemon status status-paused`
 4. `keys space`, `wait 3`, `snap resumed`, `daemon status status-resumed`
-5. `keys Right Right`, `wait 1`, `snap after-seek`, `daemon status status-seeked`
+5. `keys C-f C-f`, `wait 1`, `snap after-seek`, `daemon status status-seeked`
 6. `keys n`, `wait 5`, `snap next`, `daemon status status-next`
 7. `keys N`, `wait 5`, `snap previous`, `daemon status status-previous`
 8. Restore shuffle and repeat to the values noted from baseline (`keys s` or `keys r` as needed), then `daemon status end-status`.

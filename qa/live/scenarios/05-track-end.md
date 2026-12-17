@@ -9,7 +9,7 @@ A queued track plays when the current track ends on its own.
 ## Steps
 1. `keys P`, `keys Down Down Down`, `keys a`, `wait 2`, `snap queued-toast`, `daemon queue queue-before`
 2. `daemon status status-before`
-3. `keys Right Right Right Right Right Right Right Right Right Right` repeatedly (each call moves the track about 50 s), taking `daemon status status-seek-N` between calls, until the position is within 20000 ms of `track.duration`. At most 6 calls.
+3. `burst C-f 10` repeatedly (each call moves the track about 50 s), taking `daemon status status-seek-N` between calls, until the position is within 20000 ms of `track.duration`. At most 6 calls.
 4. `snap near-end`, `daemon status status-near-end`
 5. `wait 25`, `snap after-end`, `daemon status status-after-end`
 6. Restore shuffle and repeat to the values noted from baseline (`keys s` or `keys r` as needed), then `daemon status end-status`.

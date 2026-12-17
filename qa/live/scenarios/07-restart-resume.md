@@ -7,7 +7,7 @@ After quitting and starting again, the app shows the same track paused near the 
 `start`. Play row 1 of the first playlist: `keys P Enter Enter`, `wait 5`. `daemon status baseline`. Note `shuffle_context`, `repeat_context` and `repeat_track`.
 
 ## Steps
-1. `keys Right Right`, `wait 1`, `keys space`, `wait 2`, `snap before-quit`, `daemon status status-before-quit`
+1. `keys C-f C-f`, `wait 1`, `keys space`, `wait 2`, `snap before-quit`, `daemon status status-before-quit`
 2. `quit`
 3. `start`, `wait 5`, `snap after-restart`, `daemon status status-after-restart`
 4. `daemon queue queue-after-restart`
