@@ -100,6 +100,9 @@ h2::before { content: "> "; color: var(--pink); }
 .shot .px { padding: 6px; }
 .pair { display: grid; gap: 10px; }
 
+details.card summary { cursor: pointer; color: var(--cyan); font-size: 14px; }
+details.card p { margin-top: 10px; }
+
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 24px; }
 .key { display: flex; gap: 12px; align-items: center; font-size: 13px; }
 .key .caps { min-width: 104px; display: flex; gap: 4px; flex-wrap: wrap; }
@@ -138,6 +141,7 @@ footer p { margin: 0 0 8px; }
     <a href="#tour">tour</a>
     <a href="#keys">keys</a>
     <a href="#install">install</a>
+    <a href="changelog.html">changelog</a>
     <a href="https://github.com/sushantpadha/crazyspotify">github</a>
   </div>
 </nav>
@@ -178,7 +182,7 @@ footer p { margin: 0 0 8px; }
   <h2>the tour</h2>
   <div class="tour">
     <div class="shot">
-      <div class="text"><h3>The cassette</h3><p>The player is a tape with the track, artist and progress on it. <kbd>z</kbd> is zen mode, which hides everything else.</p></div>
+      <div class="text"><h3>The cassette</h3><p>The player is a tape with the track, artist and progress on it. <kbd>z</kbd> is zen mode, which hides everything else. While paused, the tape shows the elapsed time and a pause mark.</p></div>
       <div class="px"><img loading="lazy" src="assets/screens/player.png" alt="Cassette player"></div>
     </div>
     <div class="shot">
@@ -201,12 +205,15 @@ footer p { margin: 0 0 8px; }
       <div class="px"><img loading="lazy" src="assets/screens/recent.png" alt="Recent tracks"></div>
     </div>
     <div class="shot">
-      <div class="text"><h3>Synced lyrics</h3><p><kbd>y</kbd> shows lyrics under the player. They come from lrclib.net, so turning them on sends the track title, artist, album and duration there. They are off by default.</p></div>
+      <div class="text"><h3>Synced lyrics</h3><p><kbd>y</kbd> shows lyrics under the player. They come from lrclib.net, so turning them on sends the track title, artist, album and duration there. They are off by default. Long lines can wrap or use the full width, and you can cap how many show: <code>lyrics: {layout: wrap, max_lines: 5}</code>.</p></div>
       <div class="px"><img loading="lazy" src="assets/screens/lyrics.png" alt="Synced lyrics"></div>
     </div>
     <div class="shot">
-      <div class="text"><h3>Visualizer</h3><p><kbd>v</kbd> turns on a visualizer. It needs <code>cava</code>, which you can install with <code>sudo apt install cava</code>.</p></div>
-      <div class="px"><img loading="lazy" src="assets/screens/visualizer.png" alt="Visualizer"></div>
+      <div class="text"><h3>Visualizer</h3><p><kbd>v</kbd> turns on a visualizer. It needs <code>cava</code>, which you can install with <code>sudo apt install cava</code>. Set <code>visualizer.color</code> to <code>solid</code>, <code>accent</code>, <code>height</code>, <code>gradient</code> or <code>rainbow</code>; the second shot uses <code>gradient</code>.</p></div>
+      <div class="pair">
+        <div class="px"><img loading="lazy" src="assets/screens/visualizer.png" alt="Visualizer"></div>
+        <div class="px"><img loading="lazy" src="assets/screens/visualizer-gradient.png" alt="Visualizer with gradient colours"></div>
+      </div>
     </div>
     <div class="shot">
       <div class="text"><h3>Full screen</h3><p>Press <kbd>P</kbd> twice for two columns. <kbd>t</kbd> pins a playlist on the right, and <kbd>+</kbd> drops whatever you pick on the left into it.</p></div>
@@ -239,6 +246,15 @@ footer p { margin: 0 0 8px; }
     <div class="key"><div class="caps"><kbd>o</kbd></div><span>output device</span></div>
     <div class="key"><div class="caps"><kbd>,</kbd></div><span>settings</span></div>
   </div>
+</section>
+
+<section id="new">
+  <h2>what's new in 0.2.0</h2>
+  <p class="sub">The new options are in the tour above: lyrics layout, visualizer colours and the paused time.</p>
+  <details class="card px">
+    <summary>Fixes</summary>
+    <p>A queued track now stays in the queue when you jump to a playlist row. The app no longer freezes when the daemon stops answering, and the daemon no longer hangs on rapid seeks near the end of a track. Resume, settings saved through a symlink and a daemon restart race are fixed too. <a href="changelog.html#v0.2.0">Full list</a></p>
+  </details>
 </section>
 
 <section id="install">

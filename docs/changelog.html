@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crazyspotify changelog</title>
+<meta name="description" content="Release notes for crazyspotify.">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #12131a; --bg2: #181a24; --line: #2a2d3d;
+  --fg: #c0caf5; --dim: #6b7089;
+  --cyan: #7dcfff; --amber: #e0af68; --purple: #bb9af7; --pink: #ff3ea5;
+  --pixel: "Pixelify Sans", monospace;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.65 var(--mono);
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+body::after { /* scanlines */
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9;
+  background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.12) 2px 3px);
+}
+a { color: var(--cyan); text-decoration: none; border-bottom: 1px dashed currentColor; }
+a:hover { color: var(--pink); }
+img { max-width: 100%; height: auto; display: block; }
+code { color: var(--amber); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+
+/* pixel box: stepped corners via clip-path */
+.px {
+  background: var(--bg2); border: 2px solid var(--line);
+  clip-path: polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px));
+}
+
+nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; gap: 12px; flex-wrap: wrap; }
+nav .brand { display: flex; align-items: center; gap: 10px; font: 600 18px var(--pixel); color: var(--fg); border: 0; }
+nav .brand img { width: 28px; image-rendering: pixelated; }
+nav .links { display: flex; gap: 18px; font-size: 13px; flex-wrap: wrap; }
+nav .links a { border: 0; color: var(--dim); }
+nav .links a:hover { color: var(--cyan); }
+
+.hero { text-align: center; padding: 48px 0 24px; }
+.badge {
+  display: inline-block; font-size: 12px; color: var(--purple);
+  border: 1px solid var(--purple); padding: 3px 10px; margin-bottom: 22px;
+}
+.badge a { color: var(--purple); }
+h1 {
+  font: 700 clamp(40px, 9vw, 84px)/1.1 var(--pixel); letter-spacing: .02em; margin: 0 0 18px;
+  background: linear-gradient(90deg, var(--pink), var(--purple) 55%, var(--cyan));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.tag { color: var(--dim); max-width: 620px; margin: 0 auto 28px; font-size: 16px; }
+.tag b { color: var(--fg); font-weight: 600; }
+.cursor { display: inline-block; width: .6em; height: 1.1em; background: var(--cyan); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.install { display: flex; align-items: center; max-width: 760px; margin: 0 auto; text-align: left; }
+.install pre { flex: 1; margin: 0; padding: 14px 16px; overflow-x: auto; font-size: 13px; }
+.install pre::before { content: "$ "; color: var(--pink); }
+.copy {
+  font: 600 14px var(--pixel); letter-spacing: .05em; background: var(--cyan); color: var(--bg); border: 0;
+  padding: 12px 14px; margin-right: 10px; cursor: pointer;
+}
+.copy:hover { background: var(--pink); }
+.note { color: var(--dim); font-size: 12px; margin-top: 10px; }
+
+.term { margin: 40px auto 0; max-width: 920px; }
+.term .bar { display: flex; gap: 8px; align-items: center; padding: 10px 14px; border-bottom: 2px solid var(--line); }
+.term .bar i { width: 12px; height: 12px; display: block; }
+.term .bar i:nth-child(1) { background: var(--pink); }
+.term .bar i:nth-child(2) { background: var(--purple); }
+.term .bar i:nth-child(3) { background: var(--cyan); }
+.term .bar span { margin-left: auto; font-size: 12px; color: var(--dim); }
+
+section { padding: 72px 0 8px; }
+h2 { font: 600 24px/1.4 var(--pixel); color: var(--amber); margin: 0 0 8px; }
+h2::before { content: "> "; color: var(--pink); }
+.sub { color: var(--dim); margin: 0 0 28px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.card { padding: 16px 18px; }
+.card h3 { margin: 0 0 6px; font-size: 14px; color: var(--cyan); }
+.card p { margin: 0; font-size: 13px; color: var(--dim); }
+
+.tour { display: grid; gap: 56px; }
+.shot { display: grid; grid-template-columns: 1fr 1.5fr; gap: 28px; align-items: center; }
+.shot:nth-child(even) .text { order: 2; }
+.shot h3 { font: 600 18px/1.4 var(--pixel); color: var(--purple); margin: 0 0 12px; }
+.shot p { margin: 0; color: var(--dim); }
+.shot .px { padding: 6px; }
+.pair { display: grid; gap: 10px; }
+
+details.card summary { cursor: pointer; color: var(--cyan); font-size: 14px; }
+details.card p { margin-top: 10px; }
+
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 24px; }
+.key { display: flex; gap: 12px; align-items: center; font-size: 13px; }
+.key .caps { min-width: 104px; display: flex; gap: 4px; flex-wrap: wrap; }
+kbd {
+  font: 600 12px var(--mono); color: var(--fg); background: var(--bg2);
+  border: 1px solid var(--line); border-bottom-width: 3px; padding: 1px 7px;
+}
+.key span { color: var(--dim); }
+
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+ol.steps li { counter-increment: s; padding: 14px 18px 14px 58px; position: relative; color: var(--dim); }
+ol.steps li::before {
+  content: counter(s); position: absolute; left: 18px; top: 14px;
+  font: 700 15px/24px var(--pixel); color: var(--bg); background: var(--amber); width: 24px; text-align: center;
+}
+ol.steps b { color: var(--fg); font-weight: 600; }
+
+footer { margin-top: 80px; padding: 32px 0 48px; border-top: 2px solid var(--line); color: var(--dim); font-size: 13px; }
+footer p { margin: 0 0 8px; }
+
+@media (max-width: 720px) {
+  .shot { grid-template-columns: 1fr; gap: 14px; }
+  .shot:nth-child(even) .text { order: 0; }
+  .copy { padding: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+.cl { padding: 18px 22px; margin-bottom: 18px; }
+.cl h3 { font: 600 18px/1.4 var(--pixel); color: var(--purple); margin: 18px 0 6px; }
+.cl h3:first-of-type { margin-top: 0; }
+.cl ul { margin: 0; padding-left: 20px; color: var(--dim); }
+.cl .meta { color: var(--dim); font-size: 13px; margin: 0 0 12px; }
+.cl h4 { margin: 14px 0 4px; font-size: 14px; color: var(--cyan); }
+.cl p { color: var(--dim); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav>
+  <a class="brand" href="index.html"><img src="assets/logo.png" alt="">crazyspotify</a>
+  <div class="links">
+    <a href="index.html#features">features</a>
+    <a href="index.html#tour">tour</a>
+    <a href="index.html#keys">keys</a>
+    <a href="index.html#install">install</a>
+    <a href="https://github.com/sushantpadha/crazyspotify">github</a>
+  </div>
+</nav>
+
+<section>
+  <h2>changelog</h2>
+  <p class="sub">Newest first. The source is <a href="https://github.com/sushantpadha/crazyspotify/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+  <section class="cl px" id="v0.2.0">
+    <h3>0.2.0</h3>
+    <p class="meta">2026-12-17 · <a href="https://github.com/sushantpadha/crazyspotify/releases/tag/v0.2.0">release</a></p>
+    <p>This release bundles the daemon tag <code>v0.8.0-crazyspotify.2</code>.</p>
+    <h4>Added</h4>
+    <ul>
+      <li><code>lyrics.layout</code> sets how long lyric lines are shown: <code>truncate</code>, <code>wrap</code> or <code>wide</code>.</li>
+      <li><code>lyrics.max_lines</code> caps the number of lyric lines on screen.</li>
+      <li><code>visualizer.color</code> colours the visualizer bars: <code>solid</code>, <code>accent</code>, <code>height</code>, <code>gradient</code> or <code>rainbow</code>.</li>
+      <li>Paused playback shows the elapsed time with a pause mark in place of the <code>READY</code> label.</li>
+    </ul>
+    <h4>Changed</h4>
+    <ul>
+      <li>Play/pause, seek, next, previous, volume and shuffle give up after 5 seconds and are not retried.</li>
+      <li>Holding a seek key sends one request at a time, plus one follow-up with the summed steps.</li>
+      <li>The like and unlike toasts use the same wording.</li>
+      <li>The config is read with yaml.v3 in place of viper, which makes the binary 0.69 MB smaller.</li>
+    </ul>
+    <h4>Fixed</h4>
+    <ul>
+      <li>A queued track stays in the queue when you jump to a playlist row, and plays next.</li>
+      <li>The daemon no longer stops answering after rapid seeks near the end of a track. A seek to or past the end now skips to the next track.</li>
+      <li>The app no longer freezes when the daemon stops answering.</li>
+      <li>When resuming the last track fails, playing that track later starts from the beginning. Before, it jumped to the old position.</li>
+      <li>Saving settings writes through a symlinked <code>config.yml</code> and keeps the link.</li>
+      <li>A data race in the daemon restart code.</li>
+    </ul>
+  </section>
+  <section class="cl px" id="v0.1.0">
+    <h3>0.1.0</h3>
+    <p class="meta">2026-12-12 · <a href="https://github.com/sushantpadha/crazyspotify/releases/tag/v0.1.0">release</a></p>
+    <p>First release of crazyspotify (renamed from lazyspotify), a fork of <a href="https://github.com/dubeyKartikay/lazyspotify">lazyspotify</a> v0.6.1.</p>
+    <p>It ships with a patched go-librespot daemon and targets Ubuntu 24.04 and 26.04.</p>
+    <h4>Added</h4>
+    <ul>
+      <li>Play queue: <code>a</code> adds the selected item, <code>Q</code> opens a queue overlay.</li>
+      <li><code>r</code> cycles repeat (off, context, track).</li>
+      <li><code>L</code> likes or unlikes the current or selected track.</li>
+      <li><code>+</code> adds a track to a playlist.</li>
+      <li><code>o</code> opens an output device picker.</li>
+      <li>Playlist editing: <code>c</code> create, <code>e</code> rename, <code>x</code> remove a song, <code>J</code>/<code>K</code> move a song down/up, <code>D</code> delete or unfollow.</li>
+      <li><code>R</code> opens a Recent panel with played tracks and contexts.</li>
+      <li>The last track and position are restored on the next start.</li>
+      <li><code>v</code> toggles a cava-based audio visualizer.</li>
+      <li><code>y</code> toggles synced lyrics from lrclib.net.</li>
+      <li><code>f</code> filters the current list.</li>
+      <li><code>ctrl+l</code> redraws the screen.</li>
+      <li>Settings menu on <code>,</code> with live apply and write-back to <code>config.yml</code>.</li>
+      <li>Colour themes: default, gruvbox, mono, with per-colour overrides.</li>
+      <li>Minimal cassette art and a configurable panel width.</li>
+      <li>Full-screen workspace: <code>P</code> cycles the media panel (closed, side, full), <code>t</code> pins a playlist, <code>tab</code> switches column.</li>
+      <li>Disk cache for library pages, refreshed in the background. <code>crazyspotify cache clear</code> empties it.</li>
+      <li><code>crazyspotify doctor</code> checks client ID, token store, daemon, port, audio, cava and keyring. <code>--no-network</code> skips network checks.</li>
+      <li>Track-change hooks and a <code>now-playing.json</code> file.</li>
+      <li>A screen with the daemon's last output when it crashes, and a "connecting" status while it starts.</li>
+      <li>Ubuntu <code>.deb</code> packages and <code>install.sh</code>.</li>
+    </ul>
+    <h4>Changed</h4>
+    <ul>
+      <li>Renamed from lazyspotify to crazyspotify: the binary, config directory (<code>~/.config/crazyspotify</code>) and daemon path.</li>
+      <li>Long scrolling text starts with its first word centred.</li>
+      <li>Removed the unfinished <code>auth</code> and <code>play</code> commands.</li>
+      <li>Packaging is now <code>.deb</code> only. Homebrew, AUR, RPM and macOS archives are no longer built.</li>
+    </ul>
+  </section>
+</section>
+
+<footer>
+  <p>Not affiliated with Spotify. MIT licensed. <a href="https://github.com/sushantpadha/crazyspotify">Source on GitHub</a>.</p>
+</footer>
+
+</div>
+</body>
+</html>

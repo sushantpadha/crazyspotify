@@ -104,3 +104,27 @@ Type "t"
 Sleep 1500ms
 Screenshot "docs/assets/screens/fullscreen.png"
 Sleep 400ms
+
+# Visualizer colours: settings (,), row 6 "Visualizer colours", l x3 = gradient
+Source "docs/vhs/lib/relaunch.tape"
+Type "P"
+Sleep 800ms
+Enter
+Sleep 1200ms
+Down
+Sleep 500ms
+Enter
+Sleep 4s
+Type "y"
+Sleep 1s
+Type ","
+Sleep 800ms
+Down 5
+Type "l"
+Type "l"
+Type "l"
+Sleep 500ms
+Escape
+Sleep 1500ms
+Screenshot "docs/assets/screens/visualizer-gradient.png"
+Sleep 400ms
