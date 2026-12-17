@@ -23,7 +23,7 @@ Transport keys change real playback, and the daemon reports each change.
 - C4: status-resumed has `paused` false and its `track.position` is larger than in status-paused.
 - C5: `track.position` in status-seeked is at least 8000 ms larger than in status-resumed (two 5 s seeks, minus slack and the wait).
 - C6: status-next has a `track.uri` different from status-playing, and next shows its `track.name`.
-- C7: status-previous has the `track.uri` of status-playing, or a `track.position` under 3000 ms.
+- C7: status-previous has the `track.uri` of status-playing, or the `track.uri` of status-next with a `track.position` under 8000 ms (`N` more than 3 s into a track restarts it).
 - C8: end-status was saved and is not `NO ANSWER`.
 
 ## Rubric

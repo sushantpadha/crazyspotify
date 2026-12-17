@@ -19,7 +19,7 @@
 - C1: `shuffle_context` in status-shuffle is the opposite of baseline.
 - C2: `shuffle_context` in status-shuffle-back equals baseline.
 - C3: status-repeat-1 and status-repeat-2 differ in `repeat_context` or `repeat_track`.
-- C4: across baseline and status-repeat-1 to 3, `repeat_context` true with `repeat_track` false and `repeat_context` false with `repeat_track` true each appear at least once (the cycle is off, context, track).
+- C4: across baseline and status-repeat-1 to 3, the states (context on, track off) and (track on) each appear at least once. With repeat-track on, the daemon may also report `repeat_context` true.
 - C5: `repeat_context` and `repeat_track` in status-repeat-3 equal baseline (three presses are one full cycle).
 - C6: the track `uri` in end-status equals the one in baseline (toggles do not change the track).
 - C7: end-status was saved and is not `NO ANSWER`.

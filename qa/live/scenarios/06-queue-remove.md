@@ -18,7 +18,7 @@
 - C1: queue-two has two tracks with `provider` `queue`; call their `uri`s Q1 (first) and Q2 (second).
 - C2: overlay-two lists at least two queue rows, and overlay-cursor marks the second one with `>`.
 - C3: queue-after-remove has exactly one track with `provider` `queue`, and it is Q1.
-- C4: overlay-after-remove no longer shows the name of Q2 when that name is non-empty.
+- C4: the "Queued" section of overlay-after-remove no longer shows the name of Q2 when that name is non-empty (Q2 may still appear under the context rows).
 - C5: overlay-closed lacks `enter jump  x remove  esc close`.
 - C6: end-status was saved and is not `NO ANSWER`.
 
