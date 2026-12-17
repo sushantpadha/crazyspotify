@@ -98,6 +98,7 @@ func configFields(c *AppConfig) []configField {
 		boolField("session.resume", &c.Session.Resume),
 		boolField("visualizer.enabled", &c.Visualizer.Enabled),
 		intField("visualizer.fps", &c.Visualizer.FPS),
+		strField("visualizer.color", &c.Visualizer.Color),
 		boolField("cache.enabled", &c.Cache.Enabled),
 		strField("cache.ttl", &c.Cache.TTL),
 		boolField("lyrics.enabled", &c.Lyrics.Enabled),

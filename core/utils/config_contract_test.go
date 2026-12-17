@@ -77,6 +77,7 @@ session:
 visualizer:
   enabled: false
   fps: 10
+  color: height
 lyrics:
   enabled: true
   provider: other
@@ -127,6 +128,7 @@ func TestLoadConfigEveryKeyFromYAML(t *testing.T) {
 	want.Librespot.Daemon.AudioBackend = "alsa"
 	want.History.MaxEntries = 12
 	want.Visualizer.FPS = 10
+	want.Visualizer.Color = "height"
 	want.Lyrics.Enabled = true
 	want.Lyrics.Provider = "other"
 	want.Lyrics.Layout = "wrap"
@@ -172,6 +174,7 @@ func TestLoadConfigEveryKeyFromEnv(t *testing.T) {
 		"SESSION_RESUME":                                "false",
 		"VISUALIZER_ENABLED":                            "false",
 		"VISUALIZER_FPS":                                "10",
+		"VISUALIZER_COLOR":                              "height",
 		"CACHE_ENABLED":                                 "false",
 		"CACHE_TTL":                                     "2h",
 		"LYRICS_ENABLED":                                "true",
@@ -221,6 +224,7 @@ func TestLoadConfigEveryKeyFromEnv(t *testing.T) {
 	want.Librespot.Daemon.AudioBackend = "alsa"
 	want.History.MaxEntries = 12
 	want.Visualizer.FPS = 10
+	want.Visualizer.Color = "height"
 	want.Lyrics.Enabled = true
 	want.Lyrics.Provider = "other"
 	want.Lyrics.Layout = "wrap"

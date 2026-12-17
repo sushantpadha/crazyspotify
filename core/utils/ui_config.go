@@ -70,3 +70,26 @@ func normalizeUIConfig(c UIConfig) UIConfig {
 		PanelWidth: pick("ui.panel_width", c.PanelWidth, PanelWidths, PanelMedium),
 	}
 }
+
+// Values accepted by visualizer.color.
+const (
+	VizSolid    = "solid"
+	VizAccent   = "accent"
+	VizHeight   = "height"
+	VizGradient = "gradient"
+	VizRainbow  = "rainbow"
+)
+
+// VisualizerColors lists the accepted visualizer.color values.
+var VisualizerColors = []string{VizSolid, VizAccent, VizHeight, VizGradient, VizRainbow}
+
+// normalizeVisualizerColor lowercases the value and falls back to solid,
+// with a warning, for an unknown one.
+func normalizeVisualizerColor(val string) string {
+	v := strings.ToLower(strings.TrimSpace(val))
+	if slices.Contains(VisualizerColors, v) {
+		return v
+	}
+	warnConfig(fmt.Sprintf("unknown visualizer.color %q; using %q (known: %s)", val, VizSolid, strings.Join(VisualizerColors, ", ")))
+	return VizSolid
+}
