@@ -1,0 +1,3 @@
+- [Push rules](push-own-forks-only.md) — pushes to origin/daemon fork need no confirmation; never push upstream
+- [Release hard gate](release-hard-gate.md) — Actions manual-only; never release/tag/publish without explicit yes per version
+- [Local notes](local/MEMORY.md) — private, gitignored
