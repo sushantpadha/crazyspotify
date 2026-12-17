@@ -203,3 +203,18 @@ func TestResumeSkippedWhenTrackAlreadyKnown(t *testing.T) {
 		t.Fatalf("transferred track not shown:\n%s", v)
 	}
 }
+
+// A failed paused load must not leave the old seek pending: playing the same
+// track later starts from 0 with no seek or shuffle request.
+func TestResumeSeekClearedWhenLoadFails(t *testing.T) {
+	dir := t.TempDir()
+	playAndQuit(t, dir)
+
+	h := newHarnessWith(t, dir, 120, 40, func(h *harness) { h.daemon.SetStatus("/player/play", 500) })
+	h.daemon.SetStatus("/player/play", 0)
+	h.daemon.Reset()
+	h.Emit(trackMeta("spotify:track:one", "First Song", resumePlaylist))
+	if got := playerRequests(h.daemon.Requests()); len(got) != 0 {
+		t.Fatalf("stale resume sent %v after the load had failed", got)
+	}
+}

@@ -200,6 +200,9 @@ func (m *Model) handleSystemMessages(msg tea.Msg) (tea.Cmd, bool) {
 		m.markVolumeOverlay()
 		m.updatePlayerStatus()
 		return m.mediaCenter.ShowVolume(), true
+	case resumeFailedMsg:
+		m.session.CancelLoading()
+		return nil, true
 	case shuffleOkMsg:
 		m.updatePlayerStatus()
 		return nil, true

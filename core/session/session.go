@@ -68,6 +68,9 @@ func (s *Saver) TakeResume() (Snapshot, bool) {
 // back once the daemon has loaded it: the daemon drops seeks sent before that.
 func (s *Saver) Loading(snap Snapshot) { s.loading = &snap }
 
+// CancelLoading drops the pending resume, e.g. because the load failed.
+func (s *Saver) CancelLoading() { s.loading = nil }
+
 // Loaded returns the loading snapshot when ev is the first metadata event after
 // Loading and is for its track. Metadata for another track drops it: the user
 // started something else.
