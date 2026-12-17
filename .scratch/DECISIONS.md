@@ -2,7 +2,7 @@
 
 What crazyspotify does today and why, grouped by feature. The user made or accepted each of these.
 Lines marked *(orchestrator)* were decided without the user and are open to veto. Edit this file
-when a decision changes; the per-lane specs in `.scratch/<lane>/` are history and use old names.
+when a decision changes; the old per-lane specs were removed after v0.2.0 (see git history; they use old names).
 
 ## Playback and queue
 

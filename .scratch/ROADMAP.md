@@ -27,7 +27,7 @@ Codebase questions never go to the user.
 
 ## Lane status
 
-All lanes are done and on `main`. v0.1.0 was released on 2026-12-12.
+All lanes are done and on `main`. v0.1.0 was released on 2026-12-12, v0.2.0 on 2026-12-17.
 
 | Lane | Slug | What shipped |
 |---|---|---|
@@ -40,12 +40,9 @@ All lanes are done and on `main`. v0.1.0 was released on 2026-12-12.
 | E Robustness | `shipping` | Library cache, `doctor`, crash screen. E3 packaging moved to lane R. |
 | R Release | `release` | Rename to crazyspotify, demo mode and VHS assets, `.deb` release, README. |
 
-## Ideas not yet grilled
+## Next
 
-- Accepted limits from v0.1.0, `J`/`K` across page edges first: issue #2.
-- Broader tests (async fake daemon, cross-feature keys, thin packages): issue #3.
-- Shrink the binaries (viper is the likely big win): issue #1.
-- Port the fork back to lazyspotify as a PR series: issue #4.
+v0.3.0 work is tracked in issue #17.
 
 ## Out of scope
 
