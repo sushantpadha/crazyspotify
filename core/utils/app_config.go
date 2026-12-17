@@ -141,8 +141,9 @@ type AppConfig struct {
 		Resume bool `mapstructure:"resume"`
 	} `mapstructure:"session"`
 	Visualizer struct {
-		Enabled bool `mapstructure:"enabled"`
-		FPS     int  `mapstructure:"fps"`
+		Enabled bool   `mapstructure:"enabled"`
+		FPS     int    `mapstructure:"fps"`
+		Color   string `mapstructure:"color"`
 	} `mapstructure:"visualizer"`
 	Lyrics struct {
 		Enabled  bool   `mapstructure:"enabled"`
@@ -219,6 +220,7 @@ func getDefaultAppConfig() AppConfig {
 	cfg.Session.Resume = true
 	cfg.Visualizer.Enabled = true
 	cfg.Visualizer.FPS = 20
+	cfg.Visualizer.Color = VizSolid
 	cfg.Cache.Enabled = true
 	cfg.Cache.TTL = defaultCacheTTL
 	cfg.Lyrics.Enabled = false
@@ -250,6 +252,7 @@ func LoadConfig() (AppConfig, error) {
 	config.Visualizer.FPS = min(max(config.Visualizer.FPS, minVisualizerFPS), maxVisualizerFPS)
 	config.Theme = normalizeThemeConfig(config.Theme)
 	config.UI = normalizeUIConfig(config.UI)
+	config.Visualizer.Color = normalizeVisualizerColor(config.Visualizer.Color)
 	config.Lyrics.Layout, config.Lyrics.MaxLines = normalizeLyricsConfig(config.Lyrics.Layout, config.Lyrics.MaxLines)
 	return config, nil
 }

@@ -876,6 +876,27 @@ func TestNormalizeUIConfig(t *testing.T) {
 	}
 }
 
+func TestNormalizeVisualizerColor(t *testing.T) {
+	ConfigWarnings()
+	for _, v := range VisualizerColors {
+		if got := normalizeVisualizerColor(" " + strings.ToUpper(v) + " "); got != v {
+			t.Errorf("%q -> %q", v, got)
+		}
+	}
+	if len(ConfigWarnings()) != 0 {
+		t.Fatal("valid values warned")
+	}
+	if got := normalizeVisualizerColor("neon"); got != VizSolid {
+		t.Fatalf("neon -> %q", got)
+	}
+	if warns := strings.Join(ConfigWarnings(), "\n"); !strings.Contains(warns, `visualizer.color "neon"`) {
+		t.Fatalf("warnings = %q", warns)
+	}
+	if DefaultConfig().Visualizer.Color != VizSolid {
+		t.Fatal("default is not solid")
+	}
+}
+
 func TestNormalizeLyricsConfig(t *testing.T) {
 	ConfigWarnings()
 	if l, n := normalizeLyricsConfig(" Wrap ", 12); l != LyricsWrap || n != 12 {

@@ -39,6 +39,7 @@ The generated daemon config lives in `~/.config/crazyspotify/librespot/`. You do
 | `lyrics.max_lines` | `0` | Most lyric lines shown at once, centred on the current line. `0` shows as many as fit. Range 0-50. With `wrap` it counts lines, not rows. |
 | `visualizer.enabled` | `true` | Needs `cava` on `PATH`. |
 | `visualizer.fps` | `20` | Visualizer frame rate, clamped to 1-30. |
+| `visualizer.color` | `solid` | Bar colours: `solid` (the `visualizer` theme colour), `accent`, `height` (low, mid and high from `ok`, `title` and `error`), `gradient` (`accent` to `title` across the bars) or `rainbow`. The `mono` theme always uses `solid`. Colours are downsampled on 256- and 16-colour terminals. |
 | `session.resume` | `true` | Reopens the last track, paused at the same position, on the next start. |
 | `history.enabled` | `true` | Keeps the list shown by `R` (recent tracks and playlists/albums). |
 | `history.max_entries` | `500` | History size. |

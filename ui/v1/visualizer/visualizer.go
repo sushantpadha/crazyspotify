@@ -63,6 +63,7 @@ type Model struct {
 	playing   bool
 	hidden    bool // the last View had no room for the strip
 	failed    bool // cava exited or failed to start; no restart until toggled
+	pal       *palette
 }
 
 // New looks for cava; visualizer.enabled in the config switches the strip on
@@ -167,6 +168,8 @@ func (m *Model) View(width, freeRows int) string {
 	if !m.On() || len(m.bars) == 0 || m.hidden {
 		return ""
 	}
+	th := theme.Current()
+	m.pal = paletteFor(m.pal, utils.GetConfig().Visualizer.Color, th, len(m.bars))
 	top := make([]string, len(m.bars))
 	bottom := make([]string, len(m.bars))
 	for i, h := range m.bars {
@@ -178,8 +181,21 @@ func (m *Model) View(width, freeRows int) string {
 			bottom[i] = string(blocks[min(h, 8)-1])
 		}
 	}
-	strip := strings.Join(top, " ") + "\n" + strings.Join(bottom, " ")
-	return lipgloss.NewStyle().Width(width).Align(lipgloss.Center).Foreground(theme.Current().Viz).Render(strip)
+	box := lipgloss.NewStyle().Width(width).Align(lipgloss.Center)
+	if m.pal.solid != nil {
+		strip := strings.Join(top, " ") + "\n" + strings.Join(bottom, " ")
+		return box.Foreground(m.pal.solid.GetForeground()).Render(strip)
+	}
+	for i, h := range m.bars {
+		st := m.pal.style(i, h)
+		if top[i] != " " {
+			top[i] = st.Render(top[i])
+		}
+		if bottom[i] != " " {
+			bottom[i] = st.Render(bottom[i])
+		}
+	}
+	return box.Render(strings.Join(top, " ") + "\n" + strings.Join(bottom, " "))
 }
 
 // Stop kills cava's process group, waits for it and clears the strip. Safe
