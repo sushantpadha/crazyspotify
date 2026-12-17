@@ -1,9 +1,14 @@
-crazyspotify (0.1.0-1) unstable; urgency=medium
+crazyspotify (0.2.0-1) unstable; urgency=medium
 
-  * First release of the crazyspotify fork of lazyspotify: queue overlay, repeat,
-    like and add-to-playlist keys, playlist editing, output device picker,
-    recent history and session resume, lyrics, visualizer, list filter,
-    settings overlay, `crazyspotify doctor`, and a packaged patched go-librespot
-    daemon.
+  * Lyrics layout and max lines, visualizer colours, and the time shown while
+    paused.
+  * Transport calls time out after 5 seconds without retry, and held seek keys
+    are combined.
+  * Queued tracks survive a jump to a playlist row, and the daemon no longer
+    hangs after rapid seeks near the end of a track (daemon
+    v0.8.0-crazyspotify.2).
+  * A failed resume no longer seeks a later play of the same track, and saving
+    settings keeps a symlinked config.yml.
 
- -- Sushant Padha <sushant.padha@gmail.com>  Sat, 12 Dec 2026 00:00:00 +0000
+ -- Sushant Padha <sushant.padha@gmail.com>  Thu, 17 Dec 2026 00:00:00 +0000
+

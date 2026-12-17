@@ -1,7 +1,7 @@
 # Pins the patched go-librespot daemon bundled with each crazyspotify release.
 # daemon_tag must exist in daemon_repo and point at daemon_commit
 # (the release workflow checks this).
-crazyspotify_version: "0.1.0"
+crazyspotify_version: "0.2.0"
 daemon_repo: "https://github.com/sushantpadha/go-librespot.git"
-daemon_tag: "v0.8.0-crazyspotify.1"
-daemon_commit: "e11f7d9070eeaa45a2ccece22fba03f0937ee873"
+daemon_tag: "v0.8.0-crazyspotify.2"
+daemon_commit: "9e2999e9560ffad80bc3456a65b1e487b70c0311"

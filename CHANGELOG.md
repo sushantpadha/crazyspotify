@@ -2,6 +2,33 @@
 
 All notable changes to crazyspotify. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.0] - 2026-12-17
+
+This release bundles the daemon tag `v0.8.0-crazyspotify.2`.
+
+### Added
+
+- `lyrics.layout` sets how long lyric lines are shown: `truncate`, `wrap` or `wide`.
+- `lyrics.max_lines` caps the number of lyric lines on screen.
+- `visualizer.color` colours the visualizer bars: `solid`, `accent`, `height`, `gradient` or `rainbow`.
+- Paused playback shows the elapsed time with a pause mark in place of the `READY` label.
+
+### Changed
+
+- Play/pause, seek, next, previous, volume and shuffle give up after 5 seconds and are not retried.
+- Holding a seek key sends one request at a time, plus one follow-up with the summed steps.
+- The like and unlike toasts use the same wording.
+- The config is read with yaml.v3 in place of viper, which makes the binary 0.69 MB smaller.
+
+### Fixed
+
+- A queued track stays in the queue when you jump to a playlist row, and plays next.
+- The daemon no longer stops answering after rapid seeks near the end of a track while the next track downloads.
+- The app no longer freezes when the daemon stops answering.
+- When resuming the last track fails, playing that track later starts from the beginning. Before, it jumped to the old position.
+- Saving settings writes through a symlinked `config.yml` and keeps the link.
+- A data race in the daemon restart code.
+
 ## [0.1.0] - 2026-12-12
 
 First release of crazyspotify (renamed from lazyspotify), a fork of [lazyspotify](https://github.com/dubeyKartikay/lazyspotify) v0.6.1.
