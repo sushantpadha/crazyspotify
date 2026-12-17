@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync/atomic"
+	"testing"
 	"time"
 )
 
@@ -85,6 +86,10 @@ var configGen atomic.Uint64
 func ConfigGeneration() uint64 { return configGen.Load() }
 
 func init() {
+	if isolateForTests() {
+		config = getDefaultAppConfig()
+		return
+	}
 	config, configLoadErr = LoadConfig()
 	if configLoadErr != nil {
 		config = getDefaultAppConfig()
@@ -365,4 +370,23 @@ func SafeGetConfigDir() string {
 	configDir := getConfigDir()
 	EnsureExists(configDir)
 	return configDir
+}
+
+// isolateForTests points the XDG dirs at a fresh temp dir when the
+// binary is a test binary, so package-init config and logger loading never
+// read or write the developer's real dirs. Tests that need a specific config
+// still use SetConfig and t.Setenv. It reports whether it ran.
+func isolateForTests() bool {
+	if !testing.Testing() {
+		return false
+	}
+	root, err := os.MkdirTemp("", "crazyspotify-test-")
+	if err != nil {
+		panic(err)
+	}
+	os.Setenv("XDG_CONFIG_HOME", filepath.Join(root, "config"))
+	os.Setenv("XDG_STATE_HOME", filepath.Join(root, "state"))
+	os.Setenv("XDG_CACHE_HOME", filepath.Join(root, "cache"))
+	os.Unsetenv("CRAZYSPOTIFY_STATE_DIR")
+	return true
 }

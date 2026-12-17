@@ -47,7 +47,7 @@ ticket or build session. `.scratch/DECISIONS.md` holds what the app does and why
 - App-level tests: `newHarness(t, w, h)` in `ui/v1/app/harness_test.go`. Use `h.Key`, `h.Emit`, `h.View`, `assertGolden`; regenerate goldens with `go test ./ui/v1/app/ -update` and read the diff before committing.
 - The harness runs cmds synchronously and drops every `tea.Tick`, so time never advances. Features that depend on elapsed time (history's 30 s rule, resume's 15 s save) need an injectable clock or must be driven by events, not wall time.
 - `fakedaemon.Reset()` after startup drops readiness-poll requests before asserting request sequences.
-- `utils.GetConfig()` and the logger load once from the real user dirs at package init. Tests vary config with `t.Cleanup(utils.SetConfig(cfg))` (not parallel-safe); don't rely on env vars.
+- Test binaries start from `DefaultConfig()` with XDG config/state/cache pointed at a fresh temp dir (`isolateForTests` in `core/utils/app_config.go`); the user's real dirs are never read. Vary config with `t.Cleanup(utils.SetConfig(cfg))` (not parallel-safe); `core/utils/test_isolation_test.go` guards this.
 - Time-driven features take an injected `now func() time.Time` and are advanced from `ticker.TickMsg` and player events (see `core/history`, `core/session`). In tests: `useFakeClock` + `h.listen(clk, d)`.
 - Restarts: `newHarnessIn(t, dir, w, h)` reuses a state dir; `newHarnessWith(..., setup)` runs a step before startup (e.g. force a daemon error). `h.startup` holds requests sent during startup.
 - External processes (cava): fake script in `testdata`, `newHarness` empties `PATH`, long-running reader cmds run in the background like `waitForPlayerEvent`.
