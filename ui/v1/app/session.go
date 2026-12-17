@@ -30,18 +30,21 @@ func (m *Model) resumeSession() tea.Cmd {
 		return nil
 	}
 	if snap.PositionMs > 0 || snap.Shuffled {
-		// ponytail: stays set if the play fails, until the next metadata event;
-		// harmless unless the user then picks this same track.
 		m.session.Loading(snap)
 	}
 	p := m.player
 	return func() tea.Msg {
 		if err := p.LoadTrack(context.Background(), snap.URI, snap.ContextURI); err != nil {
 			logger.Log.Warn().Err(err).Str("uri", snap.URI).Msg("resuming last session failed")
+			return resumeFailedMsg{}
 		}
 		return nil
 	}
 }
+
+// resumeFailedMsg reports that the paused resume load failed, so no metadata
+// event will finish it.
+type resumeFailedMsg struct{}
 
 // finishResume seeks the resumed track and restores shuffle once ev reports it
 // loaded. The daemon loads asynchronously after /player/play answers and
