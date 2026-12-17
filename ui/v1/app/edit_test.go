@@ -1,6 +1,7 @@
 package app
 
 import (
+	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -383,5 +384,52 @@ func TestRemoveWaitsForMovesInFlight(t *testing.T) {
 	h.Key("x")
 	if len(writes(h)) != 0 || !strings.Contains(h.View(), "Still saving moves") {
 		t.Fatalf("x sent while a move was in flight: %+v", h.daemon.Requests())
+	}
+}
+
+// songRows lists the song names in the view, top to bottom.
+func songRows(view string) []string {
+	var out []string
+	for _, l := range strings.Split(view, "\n") {
+		for _, n := range []string{"Song One", "Song Two"} {
+			if strings.Contains(l, n) {
+				out = append(out, n)
+				break
+			}
+		}
+	}
+	return out
+}
+
+func TestFailedMoveRestoresDaemonOrder(t *testing.T) {
+	h := editHarness(t)
+	openSongs(h)
+	before := songRows(h.View())
+	h.daemon.SetStatus("/library/playlists/move_track", 500)
+	h.Key("J")
+	if got := songRows(h.View()); !slices.Equal(got, before) {
+		t.Fatalf("list after failed move = %v, daemon order = %v", got, before)
+	}
+}
+
+func TestFailedMoveDropsQueuedMoves(t *testing.T) {
+	h := editHarness(t)
+	openSongs(h)
+	before := songRows(h.View())
+	f := h.m.features[4].(*editFeature)
+	f.moves.Add(playlistedit.Move{Playlist: pl01, URI: trR1, From: 0, To: 1}) // in flight
+	h.Key("J")                                                                // queued behind it
+	if len(writes(h)) != 0 {
+		t.Fatalf("queued move sent early: %+v", writes(h))
+	}
+	h.Send(editMovedMsg{playlist: pl01, err: errors.New("boom")})
+	if n := posts(h, "/library/playlists/move_track"); n != 0 {
+		t.Fatalf("queued move sent after a failure: %d", n)
+	}
+	if f.moves.Busy() {
+		t.Fatal("queue still busy")
+	}
+	if got := songRows(h.View()); !slices.Equal(got, before) {
+		t.Fatalf("list = %v, daemon order = %v", got, before)
 	}
 }
