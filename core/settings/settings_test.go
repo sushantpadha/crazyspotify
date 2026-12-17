@@ -210,3 +210,50 @@ func TestLyricsSettings(t *testing.T) {
 		t.Fatalf("not reset: %+v", cfg.Lyrics)
 	}
 }
+
+func TestSaveThroughSymlink(t *testing.T) {
+	dir := t.TempDir()
+	target := filepath.Join(dir, "dotfiles", "config.yml")
+	link := filepath.Join(dir, "cfg", "config.yml")
+	for _, d := range []string{filepath.Dir(target), filepath.Dir(link)} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(target, []byte("a: 1\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, link); err != nil {
+		t.Fatal(err)
+	}
+	set := func(n *node) { n.set("b", 2) }
+	if err := editFile(link, set); err != nil {
+		t.Fatal(err)
+	}
+	if fi, err := os.Lstat(link); err != nil || fi.Mode()&os.ModeSymlink == 0 {
+		t.Fatalf("link replaced: %v %v", fi, err)
+	}
+	got, _ := os.ReadFile(target)
+	if !strings.Contains(string(got), "b: 2") {
+		t.Fatalf("target not updated: %q", got)
+	}
+	if fi, _ := os.Stat(target); fi.Mode().Perm() != 0o600 {
+		t.Fatalf("mode changed: %v", fi.Mode())
+	}
+
+	// dangling link: the target is created
+	target2 := filepath.Join(dir, "dotfiles", "new.yml")
+	link2 := filepath.Join(dir, "cfg", "new.yml")
+	if err := os.Symlink(target2, link2); err != nil {
+		t.Fatal(err)
+	}
+	if err := editFile(link2, set); err != nil {
+		t.Fatal(err)
+	}
+	if fi, err := os.Lstat(link2); err != nil || fi.Mode()&os.ModeSymlink == 0 {
+		t.Fatalf("dangling link replaced: %v %v", fi, err)
+	}
+	if got, _ := os.ReadFile(target2); !strings.Contains(string(got), "b: 2") {
+		t.Fatalf("dangling target not written: %q", got)
+	}
+}
