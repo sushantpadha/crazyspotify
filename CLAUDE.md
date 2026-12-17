@@ -60,6 +60,8 @@ ticket or build session. `.scratch/DECISIONS.md` holds what the app does and why
 
 `make qa` runs the prompt-driven end-to-end scenarios in `qa/scenarios/` against the demo build. See `qa/README.md`.
 
+Ask the user before every `make qa-live` run: it plays audio on their Spotify account.
+
 ## Orchestration notes
 
 - Ticket worktrees: the orchestrator runs `git worktree add -b t/<...> .claude/worktrees/<...> lane/<slug>` and hands the path to the subagent. The Agent tool's own `isolation: worktree` branches from `origin/main`, which lacks lane work.

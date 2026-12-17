@@ -41,3 +41,22 @@ Settings are changed through the Settings menu (`,`), since the demo takes only 
 - The player title scrolls, so a check on a title can miss it mid-scroll. Prefer the timer or toasts.
 - Runs use model tokens; a full pass of 15 scenarios is the cost of 15 short agent sessions.
 - Results vary between runs. A single ISSUES verdict is a lead to check by hand, not proof.
+
+## Live scenarios
+
+`qa/live/scenarios/` holds scenarios that run the real app against a daemon built from `../go-librespot`
+(or `DAEMON_SRC`) and your Spotify account. They have the same format and runner rules as the demo
+ones, and also read the daemon's `/status` and `/player/queue` through `qa/drive.sh daemon`.
+They play audio and show up on your other Spotify devices. The suite asks y/N before it starts.
+
+```sh
+make qa-live-login         # once: log in to the test setup
+make qa-live               # all live scenarios, one at a time
+make qa-live S=03          # one scenario
+```
+
+Everything lives in `.qa-live/` (ignored by git): test config, login, daemon state, logs, the
+built binaries and `results/<timestamp>/`. The test app uses port 4041 and the device name
+`crazyspotify-qa`, so your normal session can stay open. Scenarios only play, pause, seek, skip,
+queue, shuffle, repeat and restart the app. They never like, edit playlists or move playback to
+another device. Agents ask before every live run.

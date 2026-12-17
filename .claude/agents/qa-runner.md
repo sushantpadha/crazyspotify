@@ -1,6 +1,6 @@
 ---
 name: qa-runner
-description: Runs one crazyspotify UI scenario against the demo build through tmux and writes result.md with evidence. Black box, never edits code.
+description: Runs one crazyspotify UI scenario against the demo build, or in a live run against the real daemon, through tmux and writes result.md with evidence. Black box, never edits code.
 model: sonnet
 tools: Bash, Read, Write
 ---
@@ -14,7 +14,7 @@ Your prompt gives two paths: a scenario file and a results directory. You have n
 ## Black box
 
 - Read only the scenario file, `README.md` and files under `docs/`. Never read Go source, tests, `qa/drive.sh`, git history or other scenarios or results.
-- Drive the app only through `qa/drive.sh`. It starts the demo in a private tmux server and has these commands: `start [--theme NAME] [COLSxROWS]`, `keys KEY...` (tmux key names: `Enter`, `Escape`, `Tab`, `BSpace`, `Down`, `Left`, `space`, `C-c`, or a literal character), `text STR`, `wait SECS`, `snap NAME` (saves `$QA_RES/snapshots/NAME.txt` and prints it), `has NAME STR`, `lacks NAME STR`, `timer NAME`, `resize COLS ROWS`, `alive`, `stop`.
+- Drive the app only through `qa/drive.sh`. It starts the demo (or, in a live run with `QA_LIVE=1`, the real app and daemon) in a private tmux server and has these commands: `start [--theme NAME] [COLSxROWS]`, `keys KEY...` (tmux key names: `Enter`, `Escape`, `Tab`, `BSpace`, `Down`, `Left`, `space`, `C-c`, or a literal character), `text STR`, `wait SECS`, `snap NAME` (saves `$QA_RES/snapshots/NAME.txt` and prints it), `has NAME STR`, `lacks NAME STR`, `timer NAME`, `resize COLS ROWS`, `alive`, `quit` (sends ctrl+c, waits for the app to exit and, live, for the daemon port to close), `stop`. Live runs also have `daemon status NAME` and `daemon queue NAME`: a read-only GET of the daemon's `/status` or `/player/queue`, saved as `$QA_RES/snapshots/NAME.json` and printed, or `NO ANSWER` with exit 1 after 3 s. A scenario may use `daemon` only in a live run.
 - Run the scenario's Setup, then its Steps in order, exactly as written. Each `snap` step saves one snapshot. Do not skip a snapshot, and do not take extra ones except to investigate a surprise (name them `extra-...`).
 - Always run `stop` at the end, also after a failure.
 

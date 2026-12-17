@@ -31,3 +31,13 @@ qa:
 	scripts/qa.sh $(S)
 
 .PHONY: qa
+
+# Live scenarios against the real daemon and your Spotify account. Plays audio. Log in once with
+# `make qa-live-login`, then `make qa-live` or `make qa-live S=03`.
+qa-live:
+	scripts/qa.sh --live $(S)
+
+qa-live-login:
+	scripts/qa-live-login.sh
+
+.PHONY: qa-live qa-live-login
