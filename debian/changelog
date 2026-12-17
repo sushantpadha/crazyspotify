@@ -12,3 +12,12 @@ crazyspotify (0.2.0-1) unstable; urgency=medium
 
  -- Sushant Padha <sushant.padha@gmail.com>  Thu, 17 Dec 2026 00:00:00 +0000
 
+crazyspotify (0.1.0-1) unstable; urgency=medium
+
+  * First release of the crazyspotify fork of lazyspotify: queue overlay, repeat,
+    like and add-to-playlist keys, playlist editing, output device picker,
+    recent history and session resume, lyrics, visualizer, list filter,
+    settings overlay, `crazyspotify doctor`, and a packaged patched go-librespot
+    daemon.
+
+ -- Sushant Padha <sushant.padha@gmail.com>  Sat, 12 Dec 2026 00:00:00 +0000
