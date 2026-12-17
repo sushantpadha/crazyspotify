@@ -7,54 +7,43 @@ Read this first in a fresh session, then `CLAUDE.md`. `.scratch/ROADMAP.md` has 
 
 You are the orchestrator. The user decides features and UX only. You own everything technical.
 
-## State (2026-12-17, after the issues and daemon-hang session)
+## State (2026-12-17, after the v0.2.0 blockers session)
 
 - **v0.1.0 is released**: GitHub Release from `0f35fac`, `.deb` for Ubuntu 24.04 and 26.04,
   daemon tag `v0.8.0-crazyspotify.1` (`e11f7d9`) on `sushantpadha/go-librespot`.
-- **Next release is v0.2.0** with daemon tag `v0.8.0-crazyspotify.2`. The checklist is issue #8.
-  Nothing is tagged or released.
-- `main` is pushed. Since v0.1.0 it adds:
-  - lyrics layout and max lines, and visualizer colours (#6, closed)
-  - the viper removal (#1, closed, app 0.69 MB smaller)
-  - test seams, coverage and `make qa` (#3, closed)
-  - tests isolated from the developer's config
-  - time shown while paused, matching like toasts
-  - 5 s transport timeouts with no retry, and coalesced seeks
-  - `dev-daemon.sh` accepting a worktree as `DAEMON_SRC`
-- Daemon `lazyspotify-queue` is pushed to `fork` at `9e2999e`:
-  - `b05e8e2` keeps the queue on a jump to a context row.
-  - `ad54ce8` and `9e2999e` fix a hang: position and seek calls no longer wait on a stalled chunk
-    download, and source changes return 503 after 3 s. The hang predates `b05e8e2`.
-  - The user playtested both on 2026-12-17 and they work.
-  - Open risk: on PulseAudio, a seek's `Drop` may still wait on a stalled read. Not seen in the
-    playtest.
-- Open issues:
-  - #2 (known limits: triage, J/K needs a grill)
-  - #4 (upstream PRs: ask about contacting upstream first)
-  - #7 (`make qa-live` spec, `ready-for-agent`)
-  - #8 (v0.2.0 checklist)
-- `make qa` runs the demo UI scenarios (`qa/README.md`). Past results and the session decision log
-  are in `.audit/` (untracked).
-- The landing page is served by GitHub Pages from `docs/` on `main`. Pushing `main` updates it.
-- `scripts/ship.sh` is the maintainer's push and release helper (see `docs/distribution.md`).
-  Agents don't run its `--docs`, `--release-dry` or `--release` modes.
-- The daemon checkout `../go-librespot` is on branch `lazyspotify-queue`. Its `origin` is upstream;
-  push only to `fork`.
+- **v0.2.0 is ready to tag.** Every blocker in issue #8 is ticked. Nothing is tagged or released.
+  - Manifest: `crazyspotify_version: "0.2.0"`, `daemon_tag: "v0.8.0-crazyspotify.2"`,
+    `daemon_commit: ddd5f02...`. `validate-manifest.sh` passes. The tag doesn't exist yet.
+  - `CHANGELOG.md` and `debian/changelog` have 0.2.0 entries dated 2026-12-17. Change the date if
+    the release slips.
+  - `git ls-remote --tags origin` has only `v0.1.0`.
+- Daemon `lazyspotify-queue` is at `ddd5f02`, pushed to `fork`. It fixes a hang on PulseAudio:
+  a seek past a track's end started an empty stream whose `Start` waited forever and blocked
+  manageLoop. A seek at or past the end now skips to the next track, and output Resume/Drop give
+  up after 2 s. Full daemon suite passes; player tests pass under `-race`.
+- `make qa-live` (#7, closed) runs `qa/live/scenarios/` against the real daemon on the maintainer's
+  account. Everything lives in `.qa-live/` (gitignored); the login is done. All 7 scenarios pass
+  against `ddd5f02` (runs 20261217-180112 and 20261217-230314, summaries on #7 and #8).
+  Ask the user before every run.
+- #2 is triaged and closed. #11 (resume seek) and #12 (symlinked config) are fixed on `main`, and
+  #10 was already handled. After v0.2.0: #9 (J/K across pages, grilled), #13, #14, #15. #16 (timer
+  ~23 s behind the daemon, seen once) needs triage.
 - No ticket worktrees or branches are left in either repo.
 
 ## Next
 
-Work through issue #8's blockers, then its checks, in a new session:
+Open items in #8, each needing the user:
 
-1. #7: build `make qa-live`. All test config stays in a gitignored folder in the project. Ask
-   the user before every live run.
-2. Run the live scenarios against `9e2999e`, including queue jump and rapid seek.
-3. #2: grill J/K with the user. Then turn each item into its own issue or mark it `wontfix`.
-4. The checks in #8:
-   - `CHANGELOG.md` and `debian/changelog` entries
-   - manifest bump to 0.2.0 and `v0.8.0-crazyspotify.2`
-   - check `git ls-remote --tags origin` for `v0.2.0`, since the local tag list has upstream's
-5. Stop before tagging, the dry run and the release. Each needs the user's yes.
+1. Maintainer playtest of a local build (`make daemon && make run`), and `/status` and
+   `/player/queue` on port 4040 against the screen.
+2. Optional before release: `make qa` on the 15 demo scenarios, and the README key tables and
+   `docs/configuration.md` check.
+3. Release steps. Ask for a yes on each, then run:
+   - Daemon tag: `git -C ../go-librespot tag -a v0.8.0-crazyspotify.2 ddd5f028218c7abd09f26391101e47ccb64a19bf -m "crazyspotify v0.2.0 daemon"`
+     then `git -C ../go-librespot push fork v0.8.0-crazyspotify.2`
+   - Dry run: `scripts/ship.sh --release-dry` (green on 24.04 and 26.04, first CI run of the TUI
+     smoke step)
+   - Release: `scripts/ship.sh --release`
 
 ## Loose ends the user owns
 
