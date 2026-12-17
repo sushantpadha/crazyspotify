@@ -23,7 +23,7 @@ This release bundles the daemon tag `v0.8.0-crazyspotify.2`.
 ### Fixed
 
 - A queued track stays in the queue when you jump to a playlist row, and plays next.
-- The daemon no longer stops answering after rapid seeks near the end of a track while the next track downloads.
+- The daemon no longer stops answering after rapid seeks near the end of a track. A seek to or past the end now skips to the next track.
 - The app no longer freezes when the daemon stops answering.
 - When resuming the last track fails, playing that track later starts from the beginning. Before, it jumped to the old position.
 - Saving settings writes through a symlinked `config.yml` and keeps the link.

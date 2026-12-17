@@ -4,4 +4,4 @@
 crazyspotify_version: "0.2.0"
 daemon_repo: "https://github.com/sushantpadha/go-librespot.git"
 daemon_tag: "v0.8.0-crazyspotify.2"
-daemon_commit: "9e2999e9560ffad80bc3456a65b1e487b70c0311"
+daemon_commit: "ddd5f028218c7abd09f26391101e47ccb64a19bf"
