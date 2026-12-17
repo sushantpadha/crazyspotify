@@ -4,7 +4,7 @@
 `x` in the queue overlay removes one of two queued tracks, and the daemon's queue agrees.
 
 ## Setup
-`start`. Play row 1 of the first playlist: `keys P Enter Enter`, `wait 5`. `daemon status baseline`. Note `shuffle_context`, `repeat_context` and `repeat_track` from baseline. This scenario needs shuffle and repeat off: if shuffle is on, `keys s`; if repeat is not off, press `r` (off, context, track) until both repeat fields are false; `wait 1`. If anything changed, play row 1 again with `keys BSpace Enter Enter`, `wait 5`. The last step restores shuffle and repeat to the noted values.
+`start`. Play row 1 of the first playlist: `keys P Enter`, `wait 4`, `keys Enter`, `wait 5`. `daemon status baseline`. Note `shuffle_context`, `repeat_context` and `repeat_track` from baseline. This scenario needs shuffle and repeat off: if shuffle is on, `keys s`; if repeat is not off, press `r` (off, context, track) until both repeat fields are false; `wait 1`. If anything changed, play row 1 again with `keys BSpace`, `wait 2`, `keys Enter`, `wait 4`, `keys Enter`, `wait 5`. The last step restores shuffle and repeat to the noted values.
 
 ## Steps
 1. `keys P`, `keys Down Down Down`, `keys a`, `wait 2`, `keys Down`, `keys a`, `wait 2`, `daemon queue queue-two`

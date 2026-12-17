@@ -4,7 +4,7 @@
 `s` and `r` change the daemon's shuffle and repeat state, and toggling back restores it.
 
 ## Setup
-`start`. Play row 1 of the first playlist: `keys P Enter Enter`, `wait 5`. `daemon status baseline`. Note `shuffle_context`, `repeat_context` and `repeat_track`.
+`start`. Play row 1 of the first playlist: `keys P Enter`, `wait 4`, `keys Enter`, `wait 5`. `daemon status baseline`. Note `shuffle_context`, `repeat_context` and `repeat_track`.
 
 ## Steps
 1. `snap before`
