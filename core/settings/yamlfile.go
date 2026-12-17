@@ -144,8 +144,16 @@ func writeDoc(path string, doc *yaml.Node) error {
 	if err := enc.Close(); err != nil {
 		return err
 	}
+	path, err := resolveTarget(path)
+	if err != nil {
+		return err
+	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
+	}
+	mode := os.FileMode(0o644)
+	if fi, err := os.Stat(path); err == nil {
+		mode = fi.Mode().Perm()
 	}
 	tmp, err := os.CreateTemp(filepath.Dir(path), ".config-*.tmp")
 	if err != nil {
@@ -156,7 +164,7 @@ func writeDoc(path string, doc *yaml.Node) error {
 		tmp.Close()
 		return err
 	}
-	if err := tmp.Chmod(0o644); err != nil {
+	if err := tmp.Chmod(mode); err != nil {
 		tmp.Close()
 		return err
 	}
@@ -164,4 +172,30 @@ func writeDoc(path string, doc *yaml.Node) error {
 		return err
 	}
 	return os.Rename(tmp.Name(), path)
+}
+
+// resolveTarget follows symlinks so the rename replaces the file the link
+// points at, not the link. A dangling link resolves to its target path.
+func resolveTarget(path string) (string, error) {
+	for range 40 {
+		fi, err := os.Lstat(path)
+		if err != nil {
+			if errors.Is(err, fs.ErrNotExist) {
+				return path, nil
+			}
+			return "", err
+		}
+		if fi.Mode()&os.ModeSymlink == 0 {
+			return path, nil
+		}
+		dest, err := os.Readlink(path)
+		if err != nil {
+			return "", err
+		}
+		if !filepath.IsAbs(dest) {
+			dest = filepath.Join(filepath.Dir(path), dest)
+		}
+		path = dest
+	}
+	return "", errors.New("too many levels of symbolic links: " + path)
 }
