@@ -25,7 +25,7 @@ if ((${#missing[@]})); then
   exit 1
 fi
 
-if [[ ! -d "${src}/.git" ]]; then
+if [[ ! -e "${src}/.git" ]]; then
   git clone "$(daemon_repo)" "${src}"
   git -C "${src}" checkout --quiet "$(daemon_commit)"
 fi
