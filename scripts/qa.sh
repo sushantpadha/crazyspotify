@@ -34,7 +34,7 @@ fi
 if [ "$live_mode" = 1 ]; then
   live_gen_config
   live_build
-  if [ ! -s "$live_cfg/token.json" ] || [ ! -s "$live_cfg/librespot/credentials.json" ]; then
+  if ! live_logged_in; then
     echo "no test login: run make qa-live-login" >&2
     exit 1
   fi

@@ -77,3 +77,8 @@ live_confirm() {
   read -r a </dev/tty || return 1
   case "$a" in y|Y|yes) return 0 ;; *) echo "aborted" >&2; return 1 ;; esac
 }
+
+# live_logged_in: both logins exist. The daemon keeps its login in librespot/state.json.
+live_logged_in() {
+  [ -s "$live_cfg/token.json" ] && grep -q '"username":"[^"]' "$live_cfg/librespot/state.json" 2>/dev/null
+}

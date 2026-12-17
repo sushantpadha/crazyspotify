@@ -17,7 +17,4 @@ MSG
 live_env "$live/bin/crazyspotify" || true
 
 echo
-for f in "$live_cfg/token.json" "$live_cfg/librespot/credentials.json"; do
-  if [ -s "$f" ]; then echo "ok:      $f"; else echo "MISSING: $f"; missing=1; fi
-done
-[ -z "${missing:-}" ] && echo "login complete: make qa-live is ready" || { echo "login incomplete: run make qa-live-login again" >&2; exit 1; }
+if live_logged_in; then echo "login complete: make qa-live is ready"; else echo "login incomplete: run make qa-live-login again" >&2; exit 1; fi
