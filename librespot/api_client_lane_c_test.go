@@ -258,12 +258,12 @@ func TestLaneCPostsAreNotRetriedOn5xx(t *testing.T) {
 	}
 	onlyRequest(t, d, "POST", "/player/output")
 
-	// the existing transport calls keep retrying 5xx
+	// transport calls are not retried either
 	d.Reset()
 	d.SetStatus("/player/next", http.StatusInternalServerError)
 	c.Next(context.Background())
-	if n := len(d.Requests()); n < 2 {
-		t.Fatalf("Next sent %d requests, want retries", n)
+	if n := len(d.Requests()); n != 1 {
+		t.Fatalf("Next sent %d requests, want 1 (no retry)", n)
 	}
 }
 

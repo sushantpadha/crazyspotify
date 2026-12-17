@@ -74,7 +74,7 @@ The generated daemon config lives in `~/.config/crazyspotify/librespot/`. You do
 | --- | --- | --- | --- |
 | `librespot.host` | No | `127.0.0.1` | Host for the local playback API server. |
 | `librespot.port` | No | `4040` | Port for the local playback API server. |
-| `librespot.timeout` | No | `180` | Playback API timeout in seconds. |
+| `librespot.timeout` | No | `180` | Timeout in seconds for daemon requests such as library and queue calls. Transport calls (play/pause, seek, next, previous, volume, shuffle) always give up after 5 seconds and are not retried. |
 | `librespot.retry-delay` | No | `100` | Retry delay in milliseconds. |
 | `librespot.max-retries` | No | `3` | Retry count for daemon calls. |
 | `librespot.seek-step-ms` | No | `5000` | Seek step size in milliseconds. |

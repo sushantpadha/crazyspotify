@@ -2,6 +2,7 @@ package player
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 	"time"
@@ -104,7 +105,7 @@ func (p *Player) PlayPause(ctx context.Context) error {
 	logger.Log.Info().Msg("pausing track")
 	res := l.Client.PlayPause(ctx)
 	if res >= 400 {
-		return fmt.Errorf("failed to pause track: daemon returned status %d", res)
+		return transportStatusErr("failed to pause track", res)
 	}
 	logger.Log.Info().Int("status", res).Msg("pause response")
 	return nil
@@ -118,7 +119,7 @@ func (p *Player) Seek(ctx context.Context, position int, relative bool) error {
 	logger.Log.Info().Int("position", position).Bool("relative", relative).Msg("seeking track")
 	res := l.Client.Seek(ctx, position, relative)
 	if res >= 400 {
-		return fmt.Errorf("failed to seek track: daemon returned status %d", res)
+		return transportStatusErr("failed to seek track", res)
 	}
 	logger.Log.Info().Int("status", res).Msg("seek response")
 	return nil
@@ -132,7 +133,7 @@ func (p *Player) Next(ctx context.Context) error {
 	logger.Log.Info().Msg("skipping to next track")
 	res := l.Client.Next(ctx)
 	if res >= 400 {
-		return fmt.Errorf("failed to skip to next track: daemon returned status %d", res)
+		return transportStatusErr("failed to skip to next track", res)
 	}
 	logger.Log.Info().Int("status", res).Msg("next response")
 	return nil
@@ -146,7 +147,7 @@ func (p *Player) Previous(ctx context.Context) error {
 	logger.Log.Info().Msg("skipping to previous track")
 	res := l.Client.Previous(ctx)
 	if res >= 400 {
-		return fmt.Errorf("failed to skip to previous track: daemon returned status %d", res)
+		return transportStatusErr("failed to skip to previous track", res)
 	}
 	logger.Log.Info().Int("status", res).Msg("previous response")
 	return nil
@@ -278,4 +279,15 @@ func (p *Player) Events() <-chan models.PlayerEvent {
 		return nil
 	}
 	return l.EventStream()
+}
+
+// ErrDaemonTimeout is wrapped by a transport call that got no answer in time.
+var ErrDaemonTimeout = errors.New("daemon not responding")
+
+// transportStatusErr words a failed transport call; a timeout reads as "not responding".
+func transportStatusErr(what string, res int) error {
+	if res == librespot.StatusTimeout {
+		return fmt.Errorf("%s: %w", what, ErrDaemonTimeout)
+	}
+	return fmt.Errorf("%s: daemon returned status %d", what, res)
 }

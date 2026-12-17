@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 	"os"
@@ -319,6 +320,10 @@ func (m *Model) showActionError(action string, err error) {
 	if err == nil {
 		return
 	}
+	if errors.Is(err, coreplayer.ErrDaemonTimeout) { // the full "action: error" text would not fit
+		m.showNotice("Daemon not responding")
+		return
+	}
 	if action == "" {
 		action = "Error"
 	}
@@ -407,22 +412,6 @@ func (m *Model) playPause() error {
 	return m.player.PlayPause(context.Background())
 }
 
-func (m *Model) seekForward() error {
-	if m.player == nil {
-		return fmt.Errorf("player not ready")
-	}
-	step := utils.GetConfig().Librespot.SeekStepMs
-	return m.player.Seek(context.Background(), step, true)
-}
-
-func (m *Model) seekBackward() error {
-	if m.player == nil {
-		return fmt.Errorf("player not ready")
-	}
-	step := utils.GetConfig().Librespot.SeekStepMs
-	return m.player.Seek(context.Background(), -step, true)
-}
-
 func (m *Model) next() error {
 	if m.player == nil {
 		return fmt.Errorf("player not ready")
@@ -481,21 +470,11 @@ func (m *Model) playPauseCmd() tea.Cmd {
 }
 
 func (m *Model) seekForwardCmd() tea.Cmd {
-	return func() tea.Msg {
-		if err := m.seekForward(); err != nil {
-			return transportErrMsg{err: err, action: "Failed to seek forward"}
-		}
-		return nil
-	}
+	return m.seekCmd(seekStep(), "Failed to seek forward")
 }
 
 func (m *Model) seekBackwardCmd() tea.Cmd {
-	return func() tea.Msg {
-		if err := m.seekBackward(); err != nil {
-			return transportErrMsg{err: err, action: "Failed to seek backward"}
-		}
-		return nil
-	}
+	return m.seekCmd(-seekStep(), "Failed to seek backward")
 }
 
 func (m *Model) nextCmd() tea.Cmd {

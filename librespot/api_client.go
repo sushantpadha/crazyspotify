@@ -3,6 +3,7 @@ package librespot
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -26,6 +27,10 @@ const (
 	resolveTracksPath = "/resolver/tracks"
 	shufflePath       = "/player/shuffle_context"
 )
+
+// TransportTimeout bounds one transport call (play/pause, seek, next, previous,
+// volume, shuffle). Those calls are not retried. Tests shorten it.
+var TransportTimeout = 5 * time.Second
 
 type LibrespotApiServer struct {
 	url string
@@ -116,6 +121,36 @@ func (l *LibrespotApiClient) doPostStatus(ctx context.Context, path string, body
 	return l.doPost(ctx, path, body, true)
 }
 
+// StatusTimeout is what a transport call returns when the daemon did not answer in time.
+const StatusTimeout = http.StatusGatewayTimeout
+
+// doTransport POSTs a transport call once, giving up after TransportTimeout.
+func (l *LibrespotApiClient) doTransport(ctx context.Context, path string, body []byte) int {
+	ctx, cancel := context.WithTimeout(ctx, TransportTimeout)
+	defer cancel()
+	var rd io.Reader
+	if body != nil {
+		rd = bytes.NewReader(body)
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, l.server.GetServerUrl()+path, rd)
+	if err != nil {
+		return http.StatusInternalServerError
+	}
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	resp, err := l.client.Do(req)
+	if err != nil {
+		logger.Log.Error().Err(err).Str("path", path).Msg("transport request failed")
+		if errors.Is(err, context.DeadlineExceeded) {
+			return StatusTimeout
+		}
+		return http.StatusInternalServerError
+	}
+	defer resp.Body.Close()
+	return resp.StatusCode
+}
+
 func (l *LibrespotApiClient) doPost(ctx context.Context, path string, body []byte, retry5xx bool) int {
 	resp, err := l.doRequestRetry(ctx, http.MethodPost, path, body, retry5xx)
 	if err != nil {
@@ -137,7 +172,7 @@ func (l *LibrespotApiClient) Play(ctx context.Context, uri string, skip_to_uri s
 }
 
 func (l *LibrespotApiClient) PlayPause(ctx context.Context) int {
-	return l.doPostStatus(ctx, playpausePath, nil)
+	return l.doTransport(ctx, playpausePath, nil)
 }
 
 func (l *LibrespotApiClient) Seek(ctx context.Context, position int, relative bool) int {
@@ -146,15 +181,15 @@ func (l *LibrespotApiClient) Seek(ctx context.Context, position int, relative bo
 		logger.Log.Error().Err(err).Msg("failed to marshal seek request")
 		return http.StatusInternalServerError
 	}
-	return l.doPostStatus(ctx, seekPath, seekRequestJSON)
+	return l.doTransport(ctx, seekPath, seekRequestJSON)
 }
 
 func (l *LibrespotApiClient) Next(ctx context.Context) int {
-	return l.doPostStatus(ctx, nextPath, nil)
+	return l.doTransport(ctx, nextPath, nil)
 }
 
 func (l *LibrespotApiClient) Previous(ctx context.Context) int {
-	return l.doPostStatus(ctx, previousPath, nil)
+	return l.doTransport(ctx, previousPath, nil)
 }
 
 func (l *LibrespotApiClient) SetVolume(ctx context.Context, volume int, relative bool) int {
@@ -164,7 +199,7 @@ func (l *LibrespotApiClient) SetVolume(ctx context.Context, volume int, relative
 		return http.StatusInternalServerError
 	}
 
-	return l.doPostStatus(ctx, volumePath, volumeRequestJSON)
+	return l.doTransport(ctx, volumePath, volumeRequestJSON)
 }
 
 func (l *LibrespotApiClient) GetVolume(ctx context.Context) (*models.VolumeResponse, error) {
@@ -197,7 +232,7 @@ func (l *LibrespotApiClient) Shuffle(ctx context.Context, shuffle bool) int {
 		logger.Log.Error().Err(err).Msg("failed to marshal shuffle request")
 		return http.StatusInternalServerError
 	}
-	return l.doPostStatus(ctx, shufflePath, shuffleRequestJSON)
+	return l.doTransport(ctx, shufflePath, shuffleRequestJSON)
 }
 
 func (l *LibrespotApiClient) ResolvePlaylistTracks(ctx context.Context, uri string, offset int, limit int) (*models.ResolveTracksResponse, error) {
