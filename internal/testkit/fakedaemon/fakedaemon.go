@@ -36,6 +36,7 @@ type Server struct {
 	mu     sync.Mutex
 	reqs   []Request
 	status map[string]int
+	stalls map[string]chan struct{}
 	conns  map[*websocket.Conn]struct{}
 	tracks []models.ResolvedTrack
 	lib    libState // see library.go
@@ -47,7 +48,7 @@ type Server struct {
 
 // New starts a fake daemon; it is closed via t.Cleanup.
 func New(t testing.TB) *Server {
-	s := &Server{t: t, done: make(chan struct{}), status: map[string]int{}, conns: map[*websocket.Conn]struct{}{}}
+	s := &Server{t: t, done: make(chan struct{}), status: map[string]int{}, stalls: map[string]chan struct{}{}, conns: map[*websocket.Conn]struct{}{}}
 	s.srv = httptest.NewServer(http.HandlerFunc(s.handle))
 	t.Cleanup(func() {
 		close(s.done)
@@ -105,6 +106,24 @@ func (s *Server) SetStatus(path string, code int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.status[path] = code
+}
+
+// Stall makes requests to path hang, after they are recorded, until the
+// returned release func is called (or the client gives up). Reset keeps stalls.
+func (s *Server) Stall(path string) (release func()) {
+	ch := make(chan struct{})
+	s.mu.Lock()
+	s.stalls[path] = ch
+	s.mu.Unlock()
+	var once sync.Once
+	return func() {
+		once.Do(func() {
+			s.mu.Lock()
+			delete(s.stalls, path)
+			s.mu.Unlock()
+			close(ch)
+		})
+	}
 }
 
 // WaitConnected blocks until at least one /events client is attached.
@@ -200,7 +219,15 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	stall := s.stalls[r.URL.Path]
 	s.mu.Unlock()
+	if stall != nil {
+		select {
+		case <-stall:
+		case <-s.done:
+		case <-r.Context().Done():
+		}
+	}
 	if forced {
 		w.WriteHeader(code)
 		return
