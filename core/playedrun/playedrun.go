@@ -20,9 +20,10 @@ type Library interface {
 
 // Result is how far an add got.
 type Result struct {
-	Added       int // songs sent in batches that succeeded
-	ToAdd       int // songs that had to be sent
-	Present     int // songs skipped because the playlist holds them
+	Added       int      // songs sent in batches that succeeded
+	Sent        []string // those songs
+	ToAdd       int      // songs that had to be sent
+	Present     int      // songs skipped because the playlist holds them
 	Err         error
 	CheckFailed bool // Err is from the check, so nothing was sent
 }
@@ -76,6 +77,7 @@ func Add(lib Library, timeout time.Duration, playlistURI string, uris []string, 
 		}
 		res.Added += len(batch)
 	}
+	res.Sent = missing[:res.Added]
 	return res
 }
 

@@ -41,6 +41,19 @@ const (
 // ErrNoSession is returned when the daemon answers 204: no active Spotify session.
 var ErrNoSession = errors.New("daemon has no active session")
 
+// GetError is a GET the daemon answered with status >= 400.
+type GetError struct {
+	Path string
+	Code int
+}
+
+func (e *GetError) Error() string {
+	return fmt.Sprintf("GET %s: daemon returned status %d", e.Path, e.Code)
+}
+
+// HTTPStatus lets a caller read the code of a GET or a POST error alike.
+func (e *GetError) HTTPStatus() int { return e.Code }
+
 func (l *LibrespotApiClient) postJSON(ctx context.Context, path string, body any) int {
 	raw, err := json.Marshal(body)
 	if err != nil {
@@ -64,7 +77,7 @@ func getJSON[T any](l *LibrespotApiClient, ctx context.Context, path string, que
 		return nil, ErrNoSession
 	}
 	if resp.StatusCode >= http.StatusBadRequest {
-		return nil, fmt.Errorf("GET %s: daemon returned status %d", path, resp.StatusCode)
+		return nil, &GetError{Path: path, Code: resp.StatusCode}
 	}
 	var out T
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {

@@ -56,7 +56,6 @@ The keys to learn first are below. Use `enter` to open or play and `backspace` t
 | `/` / `f` | search Spotify / filter this list |
 | `a` / `Q` | add to queue / show queue |
 | `L` / `+` | like / add to playlist |
-| `m` | in Played, select a run of plays: move to extend it, `m` again to fix the end; `x` drops or restores a row, `esc` clears |
 | `y` / `v` / `z` | lyrics / visualizer / zen mode |
 | `,` | settings and themes |
 | `?` | every other key |
@@ -173,6 +172,7 @@ Press `?` in the app for the same list.
 | `L` / `+` | like / add to playlist |
 | `c` `e` `x` `J` `K` `D` | create, rename, remove song, move down, move up, delete playlist |
 | `t` | pin a playlist in full screen |
+| `A` | auto-add autoplayed songs to the pinned playlist, on or off |
 | `R` | in the Recent tab, switch songs / playlists / every play |
 | `m` | in Played, select a run of plays: move to extend it, `m` again to fix the end; `x` drops or restores a row, `esc` clears |
 | `y` / `v` / `z` | lyrics / visualizer / zen mode |

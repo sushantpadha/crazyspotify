@@ -21,6 +21,7 @@ import (
 	"github.com/sushantpadha/crazyspotify/ui/v1/visualizer"
 	"github.com/sushantpadha/crazyspotify/ui/v1/workspace"
 
+	"github.com/sushantpadha/crazyspotify/core/autoadd"
 	"github.com/sushantpadha/crazyspotify/core/cache"
 	"github.com/sushantpadha/crazyspotify/core/history"
 	"github.com/sushantpadha/crazyspotify/core/hooks"
@@ -59,6 +60,7 @@ type Model struct {
 	lyrics             *lyrics.Model
 	overlay            *overlay.Model // open overlay, nil when closed; see overlay.go
 	features           []feature      // lane C features; see features.go
+	autoAdd            autoadd.State  // see autoadd.go
 	now                func() time.Time
 	noticeUntil        time.Time       // when the current notice ends; see notice.go
 	wsSaved            workspace.Saved // last panel state written; see workspace.go

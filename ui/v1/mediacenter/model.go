@@ -17,6 +17,7 @@ type Model struct {
 	mode          workspace.Mode // closed, side or full; see workspace.go
 	pinned        fullscreen.Pinned
 	rightFocused  bool // full screen: keys go to the pinned column
+	autoAdd       bool // the pinned column's title says auto-add is on
 	np            fullscreen.NowPlaying
 	zenMode       bool
 	keys          common.AppKeyMap
@@ -35,6 +36,9 @@ func (m *Model) SetDisplay(text string) {
 	m.displayScreen.SetDisplay(text)
 	m.np.Notice = text
 }
+
+// Notice is the notice on screen, "" when the song is shown.
+func (m *Model) Notice() string { return m.np.Notice }
 
 func (m *Model) ResetDisplay() {
 	m.displayScreen.ResetDisplay()
