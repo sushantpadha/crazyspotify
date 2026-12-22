@@ -139,6 +139,11 @@ func (m *Model) FilterLoadFailed(req common.MediaRequest) {
 	}
 }
 
+// EditRequest is RefreshRequest after an edit: a filter does not stop it.
+func (m *Model) EditRequest() (common.MediaRequest, bool) {
+	return m.activePanel().activeList().EditRequest()
+}
+
 // RefreshRequest is the page the visible list shows, as a request that reloads
 // it in place. False while nothing is shown or a filter is active.
 func (m *Model) RefreshRequest() (common.MediaRequest, bool) {
@@ -230,7 +235,8 @@ func (p *panel) SetContent(entities []common.Entity, kind common.ListKind, pagin
 	}
 	// A Recent refresh of the view on screen keeps the user's place in it.
 	prev, hadPrev := p.activeList().SelectedEntity()
-	keepPlace := hadPrev && (request.Refresh || p.kind == common.Recent && request.Kind == p.activeList().Request().Kind)
+	// Under a filter, Refresh below places the cursor itself.
+	keepPlace := hadPrev && (request.Refresh && !p.activeList().FilterActive() || p.kind == common.Recent && request.Kind == p.activeList().Request().Kind)
 	prevIndex := p.activeList().Index()
 	cmd := p.activeList().SetContent(entities, kind)
 	if keepPlace {
@@ -242,6 +248,11 @@ func (p *panel) SetContent(entities []common.Entity, kind common.ListKind, pagin
 		}, prevIndex)
 	}
 	p.activeList().ApplyPagination(pagination, request)
+	if request.Refresh {
+		if next, ok := p.activeList().Refresh(); ok {
+			cmd = tea.Batch(cmd, func() tea.Msg { return next })
+		}
+	}
 	p.activeList().SetTitle(stackTitle(p.lists.Items))
 	switch request.Kind {
 	case common.GetRecentTracks:

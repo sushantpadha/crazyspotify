@@ -336,7 +336,7 @@ func (f *editFeature) refetchSongs(m *Model, playlist string) tea.Cmd {
 	if uri, _ := m.mediaCenter.Pinned(); uri == playlist {
 		cmds = append(cmds, loadPinnedCmd(m, uri))
 	}
-	if req, ok := m.mediaCenter.RefreshRequest(); ok && req.Kind == common.GetPlaylistTracks && req.EntityURI == playlist {
+	if req, ok := m.mediaCenter.EditRequest(); ok && req.Kind == common.GetPlaylistTracks && req.EntityURI == playlist {
 		cmds = append(cmds, m.handleMediaRequest(req))
 	}
 	return tea.Batch(cmds...)

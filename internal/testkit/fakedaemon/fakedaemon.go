@@ -59,7 +59,8 @@ func New(t testing.TB) *Server {
 
 func (s *Server) URL() string { return s.srv.URL }
 
-// SetResolvedTracks makes /resolver/tracks return tracks (one page) for any uri.
+// SetResolvedTracks makes /resolver/tracks return tracks for any uri, paged by
+// offset and limit (no limit: all of them).
 func (s *Server) SetResolvedTracks(tracks []models.ResolvedTrack) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -286,7 +287,13 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 			tracks = ordered
 		}
 		s.mu.Unlock()
-		writeJSON(w, models.ResolveTracksResponse{URI: q.Get("uri"), Offset: offset, Limit: limit, Total: len(tracks), Tracks: tracks})
+		total := len(tracks)
+		tracks = tracks[min(max(offset, 0), total):]
+		hasNext := limit > 0 && limit < len(tracks)
+		if hasNext {
+			tracks = tracks[:limit]
+		}
+		writeJSON(w, models.ResolveTracksResponse{URI: q.Get("uri"), Offset: offset, Limit: limit, Total: total, HasNext: hasNext, Tracks: tracks})
 	default:
 		if !s.serveLibrary(w, r, raw) {
 			http.NotFound(w, r)
