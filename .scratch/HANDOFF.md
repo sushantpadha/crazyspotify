@@ -19,6 +19,13 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 
 Tracking issue: #17 "Road to v0.3.0" (#9, #13, #14, #15, #16, #4). #9 is grilled; #16 needs triage.
 
+Planned on 2026-12-22, nothing built yet. Each plan ends with questions for the user; get answers
+before writing tickets.
+
+- `.scratch/v0.3.0/plan.md`: the open issues, a cause for #16, and two new bugs (N1, N2) not yet filed.
+- `.scratch/played-queue/plan.md`: played list, save to playlist, auto-add. Needs N1 first.
+- `.scratch/graphics/plan.md`: album art, themes, static art.
+
 ## Loose ends the user owns
 
 - Delete the retired GitHub fork `sushantpadha/lazyspotify` (needs
