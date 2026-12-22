@@ -28,6 +28,8 @@ type feature interface {
 	// event runs for every player event, after the app applied it:
 	// m.songInfo already holds the new track on a metadata event.
 	event(m *Model, ev models.PlayerEvent) tea.Cmd
+	// tick runs on every app tick, for work that depends on elapsed time.
+	tick(m *Model) tea.Cmd
 }
 
 // noFeature is the do-nothing base of every feature.
@@ -37,9 +39,11 @@ func (noFeature) key(*Model, tea.KeyPressMsg) (tea.Cmd, bool) { return nil, fals
 func (noFeature) msg(*Model, tea.Msg) (tea.Cmd, bool)         { return nil, false }
 func (noFeature) ready(*Model) tea.Cmd                        { return nil }
 func (noFeature) event(*Model, models.PlayerEvent) tea.Cmd    { return nil }
+func (noFeature) tick(*Model) tea.Cmd                         { return nil }
 
 func newFeatures() []feature {
-	return []feature{&repeatFeature{}, &likeFeature{}, &pinFeature{}, &playlistFeature{}, &editFeature{}, &outputFeature{}, &queueFeature{}, &settingsFeature{}, &cacheFeature{}, &seekFeature{}, &resyncFeature{}}
+	picker := &playlistFeature{}
+	return []feature{&repeatFeature{}, &likeFeature{}, &runFeature{picker: picker}, &pinFeature{}, picker, &editFeature{}, &outputFeature{}, &queueFeature{}, &settingsFeature{}, &cacheFeature{}, &seekFeature{}, &resyncFeature{}, &autoAddFeature{picker: picker}}
 }
 
 func (m *Model) handleFeatureKey(msg tea.Msg, typing bool) (tea.Cmd, bool) {
@@ -85,6 +89,14 @@ func (m *Model) featuresEvent(ev models.PlayerEvent) tea.Cmd {
 	var cmds []tea.Cmd
 	for _, f := range m.features {
 		cmds = append(cmds, f.event(m, ev))
+	}
+	return tea.Batch(cmds...)
+}
+
+func (m *Model) featuresTick() tea.Cmd {
+	var cmds []tea.Cmd
+	for _, f := range m.features {
+		cmds = append(cmds, f.tick(m))
 	}
 	return tea.Batch(cmds...)
 }

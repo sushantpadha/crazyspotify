@@ -5,6 +5,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 type daemonRestartedMsg struct{ err error }
@@ -14,7 +15,8 @@ func (m *Model) daemonCrashed(msg daemonRestartErrMsg) tea.Cmd {
 	logger.Log.Error().Err(msg.err).Msg("daemon exited and could not be restarted")
 	m.playerReady = false
 	m.startup.Crash(msg.err, msg.lines)
-	return nil
+	// nothing is heard until the events come back
+	return m.playRecorded(m.history.OnEvent(models.PlayerEvent{Type: models.EventTypeDisconnected}))
 }
 
 // handleCrashInput owns the keyboard while the crash screen is up: r restarts

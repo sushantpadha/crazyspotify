@@ -65,9 +65,12 @@ func TestPauseOrHideFreezesAndStopsCava(t *testing.T) {
 		if tc.stop() != nil {
 			t.Fatalf("%s: stopping returned a cmd", tc.name)
 		}
-		if m.proc != nil || len(groupMembers(pgid)) != 0 {
+		if m.proc != nil {
 			t.Fatalf("%s: cava still running", tc.name)
 		}
+		// Stop waits for cava itself; its children, killed with it, are
+		// reaped by init and may take a moment to go.
+		waitFor(t, tc.name+": process group to die", func() bool { return len(groupMembers(pgid)) == 0 })
 		if got := m.View(120, 2); got != shown {
 			t.Fatalf("%s: strip not frozen:\n%s\nwas:\n%s", tc.name, got, shown)
 		}

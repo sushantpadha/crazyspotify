@@ -15,6 +15,7 @@ import (
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	m.syncPosition(msg)
 	_, cmd := m.update(msg)
+	m.checkAutoAddPin() // after the message, so its notice is the one that stays
 	m.saveWorkspace()
 	return m, tea.Batch(cmd, m.visualizer.SetPlaying(m.playing))
 }
@@ -126,7 +127,7 @@ func (m *Model) handleSystemMessages(msg tea.Msg) (tea.Cmd, bool) {
 		m.expireNotice()
 		m.startup.Tick(m.clock())
 		m.session.Tick(m.player.Shuffled())
-		return tea.Batch(m.mediaCenter.TickDisplay(), m.playRecorded(m.history.Tick())), true
+		return tea.Batch(m.mediaCenter.TickDisplay(), m.playRecorded(m.history.Tick()), m.featuresTick()), true
 	case ticker.TickMsgVolume:
 		m.mediaCenter.HideVolume()
 		return nil, true

@@ -36,6 +36,8 @@ type Server struct {
 	mu     sync.Mutex
 	reqs   []Request
 	status map[string]int
+	later  map[string]laterStatus // see SetStatusAfter
+	drops  map[string]bool        // see DropConnection
 	stalls map[string]chan struct{}
 	conns  map[*websocket.Conn]struct{}
 	tracks []models.ResolvedTrack
@@ -100,6 +102,7 @@ func (s *Server) Reset() {
 	defer s.mu.Unlock()
 	s.reqs = nil
 	s.status = map[string]int{}
+	s.later, s.drops = nil, nil
 }
 
 // SetStatus makes every request to path answer with code and an empty body.
@@ -107,6 +110,30 @@ func (s *Server) SetStatus(path string, code int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.status[path] = code
+}
+
+type laterStatus struct{ ok, code int }
+
+// SetStatusAfter lets the next ok requests to path through, then answers every
+// later one with code. Reset clears it.
+func (s *Server) SetStatusAfter(path string, ok, code int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.later == nil {
+		s.later = map[string]laterStatus{}
+	}
+	s.later[path] = laterStatus{ok, code}
+}
+
+// DropConnection makes requests to path be read and recorded, then cut without
+// an answer. Reset clears it.
+func (s *Server) DropConnection(path string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.drops == nil {
+		s.drops = map[string]bool{}
+	}
+	s.drops[path] = true
 }
 
 // Stall makes requests to path hang, after they are recorded, until the
@@ -242,6 +269,15 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	s.reqs = append(s.reqs, req)
 	code, forced := s.status[r.URL.Path]
+	if l, set := s.later[r.URL.Path]; set {
+		if l.ok > 0 {
+			l.ok--
+			s.later[r.URL.Path] = l
+		} else {
+			code, forced = l.code, true
+		}
+	}
+	drop := s.drops[r.URL.Path]
 	if s.async && !forced {
 		switch r.URL.Path {
 		case "/player/play", "/player/next", "/player/prev", "/player/skip_to":
@@ -260,6 +296,9 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		case <-s.done:
 		case <-r.Context().Done():
 		}
+	}
+	if drop {
+		panic(http.ErrAbortHandler) // net/http closes the connection, quietly
 	}
 	if forced {
 		w.WriteHeader(code)

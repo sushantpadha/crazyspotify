@@ -39,6 +39,9 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 				return nil
 			}
 		}
+		if cmd, ok := m.runKey(msg); ok {
+			return cmd
+		}
 		if key.Matches(msg, m.keys.Filter) {
 			return m.startFilter()
 		}
@@ -66,6 +69,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 		beforeSelection = m.selectionSignature(entity)
 	}
 	cmd := m.activePanel().Update(msg, m.keys)
+	m.syncRun() // a live run follows the cursor
 	if m.infoOpen {
 		afterSelection := ""
 		if entity, ok := m.selectedEntity(); ok {
@@ -91,6 +95,7 @@ func (m *Model) SetContent(entities []common.Entity, kind common.ListKind, pagin
 	if request.PanelKind == m.activePanel().kind {
 		m.syncInfoContent(request.PanelKind != common.Recent) // Recent refreshes live: keep the info scroll
 	}
+	m.runAfterContent(request)
 	return cmd
 }
 
@@ -104,6 +109,7 @@ func (m *Model) RefreshRecent() tea.Cmd {
 }
 
 func (m *Model) activateNextPanel() tea.Cmd {
+	m.ClearRun()
 	m.active = (m.active + 1) % len(m.panels)
 	m.syncInfoContent(true)
 	return m.activePanel().Prepare(m.searchQuery)
@@ -213,10 +219,13 @@ func (p *panel) recentRequest(kind common.MediaRequestKind) tea.Cmd {
 }
 
 func (p *panel) toggleRecentView() tea.Cmd {
-	if p.activeList().Request().Kind == common.GetRecentContexts {
-		return p.recentRequest(common.GetRecentTracks)
+	switch p.activeList().Request().Kind {
+	case common.GetRecentTracks:
+		return p.recentRequest(common.GetRecentContexts)
+	case common.GetRecentContexts:
+		return p.recentRequest(common.GetRecentPlayed)
 	}
-	return p.recentRequest(common.GetRecentContexts)
+	return p.recentRequest(common.GetRecentTracks)
 }
 
 func (p *panel) SetStatus(message string) tea.Cmd {
@@ -244,7 +253,7 @@ func (p *panel) SetContent(entities []common.Entity, kind common.ListKind, pagin
 			if request.Kind == common.GetRecentContexts {
 				return e.ContextURI == prev.ContextURI // ID is the context's last track, which moves
 			}
-			return e.ID == prev.ID
+			return e.ID == prev.ID && e.Key == prev.Key
 		}, prevIndex)
 	}
 	p.activeList().ApplyPagination(pagination, request)
@@ -259,6 +268,8 @@ func (p *panel) SetContent(entities []common.Entity, kind common.ListKind, pagin
 		p.activeList().SetTitle("Recent tracks")
 	case common.GetRecentContexts:
 		p.activeList().SetTitle("Recent contexts")
+	case common.GetRecentPlayed:
+		p.activeList().SetTitle("Played")
 	}
 	return cmd
 }

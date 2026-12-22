@@ -30,7 +30,7 @@ func (m *Model) View() tea.View {
 
 	helpKeys := m.keys.WithMediaPanelOpen(m.mediaCenter.IsOpen()).WithInfoOpen(m.mediaCenter.InfoOpen())
 	helpKeys.Visualizer = m.visualizer.HelpBinding(helpKeys.Visualizer)
-	helpLine := helpStyle.Width(m.width).Align(lipgloss.Center).Render(m.help.View(helpKeys))
+	helpLine := helpStyle.Width(m.width).Align(lipgloss.Center).Render(m.helpText(helpKeys))
 	mediaCenterView := m.mediaCenter.View(m.width, m.height-m.fullScreenHelpRows(helpLine))
 	if m.viewportTooSmall(mediaCenterView, helpLine) {
 		m.visualizer.View(m.width, 0) // no room: lets the visualizer stop cava

@@ -38,7 +38,12 @@ Add to this list as lanes land.
 1. #18: play from a playlist for 30 s, open Recent, press `R`. The playlist is in Contexts. Quit during
    a song and reopen: the playlist goes on after it.
 2. #19: in a playlist with more than 10 songs press `f`, `esc`, remove a song with `x`, filter for it. It is gone.
-3. #37: let a playlist end. `curl -s 127.0.0.1:4040/status | jq .context_uri` starts with
+3. Played view: Recent, `R` twice. Autoplayed songs have a `~`. `m`, move, `m`, then `x` on one row,
+   then `+` and "+ New playlist". The songs land oldest first.
+4. Auto-add: pin a playlist, press `A`, let a playlist run out so autoplay starts. Each autoplayed song
+   appears in the pinned column once half of it has been heard. This rests on the daemon sending a
+   `spotify:station:` context for autoplay, which only a real account can confirm.
+5. #37: let a playlist end. `curl -s 127.0.0.1:4040/status | jq .context_uri` starts with
    `spotify:station:`. Note whether the music stops by itself and after how many songs.
 
 ## Loose ends the user owns

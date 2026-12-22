@@ -113,6 +113,17 @@ func newCatalog() *catalog {
 	return c
 }
 
+// tracks looks up URIs, skipping unknown ones.
+func (c *catalog) tracks(uris []string) []*track {
+	var out []*track
+	for _, u := range uris {
+		if t := c.ByURI[u]; t != nil {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
 func (t *track) matches(q string) bool {
 	return strings.Contains(strings.ToLower(t.Name+" "+t.Artist+" "+t.Album), q)
 }

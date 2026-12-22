@@ -113,14 +113,8 @@ func run(theme string, smoke bool) error {
 	t := &tb{}
 	d := fakedaemon.New(t)
 	web := fakewebapi.New(t)
-	serveWeb(web, c)
-	d.SetLiked(mapSlice(c.Liked, func(t *track) string { return t.URI })...)
-	d.SetPlaylists(mapSlice(c.Playlists, func(p *playlist) models.LibraryPlaylist {
-		return models.LibraryPlaylist{URI: "spotify:playlist:" + p.ID, Name: p.Name, Description: p.Desc, OwnerUsername: "demo", Length: len(p.Tracks), CanEdit: true}
-	}))
-	for _, p := range c.Playlists {
-		d.SetPlaylistTracks("spotify:playlist:"+p.ID, mapSlice(p.Tracks, func(t *track) string { return t.URI })...)
-	}
+	seedDaemon(d, c)
+	serveWeb(web, c, d)
 	go (&sim{d: d, c: c}).run()
 
 	front := httptest.NewServer(daemonFront(d, c))
@@ -132,6 +126,17 @@ func run(theme string, smoke bool) error {
 		return err
 	}
 	return app.RunDemo(p, web.Client(), lyricsProvider{})
+}
+
+// seedDaemon gives the fake daemon the liked songs and playlists.
+func seedDaemon(d *fakedaemon.Server, c *catalog) {
+	d.SetLiked(mapSlice(c.Liked, func(t *track) string { return t.URI })...)
+	d.SetPlaylists(mapSlice(c.Playlists, func(p *playlist) models.LibraryPlaylist {
+		return models.LibraryPlaylist{URI: "spotify:playlist:" + p.ID, Name: p.Name, Description: p.Desc, OwnerUsername: "demo", Length: len(p.Tracks), CanEdit: true}
+	}))
+	for _, p := range c.Playlists {
+		d.SetPlaylistTracks("spotify:playlist:"+p.ID, mapSlice(p.Tracks, func(t *track) string { return t.URI })...)
+	}
 }
 
 // daemonFront answers /resolver/tracks with real paging and forwards the rest
@@ -146,17 +151,8 @@ func daemonFront(d *fakedaemon.Server, c *catalog) http.Handler {
 		}
 		q := r.URL.Query()
 		uri := q.Get("uri")
-		var all []*track
-		for _, p := range c.Playlists {
-			if "spotify:playlist:"+p.ID == uri {
-				// The fake daemon holds edits (add/remove/move) made through the app.
-				for _, u := range d.PlaylistTracks(uri) {
-					if t := c.ByURI[u]; t != nil {
-						all = append(all, t)
-					}
-				}
-			}
-		}
+		// The fake daemon holds edits (create, add, remove, move) made through the app.
+		all := c.tracks(d.PlaylistTracks(uri))
 		off, _ := strconv.Atoi(q.Get("offset"))
 		lim, _ := strconv.Atoi(q.Get("limit"))
 		off = min(max(off, 0), len(all))
@@ -189,8 +185,23 @@ func seedHistory(c *catalog) {
 			e.ContextURI, e.ContextName = "spotify:playlist:"+p.ID, p.Name
 		}
 		f.Entries = append(f.Entries, e)
+		if i == 0 {
+			f.Entries = append(f.Entries, autoplayed(c, now)...)
+		}
 	}
 	_ = state.Save("history.json", f)
+}
+
+// autoplayed is a run of autoplayed songs, one of them heard twice, just below
+// the newest play.
+func autoplayed(c *catalog, now time.Time) []history.Entry {
+	var out []history.Entry
+	for i, ix := range []int{41, 13, 29, 41, 50} {
+		t := c.Tracks[ix]
+		out = append(out, history.Entry{URI: t.URI, Name: t.Name, Artists: []string{t.Artist}, Album: t.Album,
+			PlayedAt: now.Add(-time.Duration(50+3*i) * time.Minute), Auto: true})
+	}
+	return out
 }
 
 // lyricsProvider invents synced lyrics for any track, so no lyrics site is contacted.

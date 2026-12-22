@@ -1,7 +1,6 @@
 package app
 
 import (
-	"context"
 	"strings"
 	"testing"
 	"time"
@@ -9,22 +8,11 @@ import (
 	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
-// reconnect drops the event socket and delivers the next event the model gets,
+// reconnect drops the event socket and delivers the events that follow, up to
 // the reconnect notice.
 func (h *harness) reconnect() {
 	h.t.Helper()
-	h.daemon.DropEvents()
-	select {
-	case msg := <-h.events:
-		h.Send(msg)
-	case <-time.After(cmdTimeout):
-		h.t.Fatal("no event after the socket dropped")
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), cmdTimeout)
-	defer cancel()
-	if err := h.daemon.WaitConnected(ctx); err != nil {
-		h.t.Fatal(err)
-	}
+	h.reconnectAfter(func() {})
 }
 
 func statusReads(h *harness) (n int) {

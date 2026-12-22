@@ -44,12 +44,12 @@ All lanes are done and on `main`. v0.1.0 was released on 2026-12-12, v0.2.0 on 2
 
 v0.3.0 work is tracked in issue #17. Lanes run in this order, each merged into `v0.3.0`, not `main`.
 
-| Lane | Slug | Tickets, in order | Can run in parallel |
-|---|---|---|---|
-| H Played and auto-add | `played` | #20, #21, #22, #23, #24, #25, #26 | none: each needs the one before |
-| K Known limits | `limits` | #27, #28, #9, #29 | #29 beside #27; #9 after #28 (both touch song moves) |
-| T Themes | `themes` | #15, #30, #31 | none; do not ship #30 without #31 |
-| V Album art | `art` | #32, #33, #34, #35 | #34 and #35 after #33 |
+| Lane | Slug | Tickets, in order | Can run in parallel | Status |
+|---|---|---|---|---|
+| H Played and auto-add | `played` | #20, #21, #22, #23, #24, #25, #26 | none: each needs the one before | in `v0.3.0` |
+| K Known limits | `limits` | #27, #28, #9, #29 | #29 beside #27; #9 after #28 (both touch song moves) | |
+| T Themes | `themes` | #15, #30, #31 | none; do not ship #30 without #31 | |
+| V Album art | `art` | #32, #33, #34, #35 | #34 and #35 after #33 | |
 
 #14 closes when #27 and #28 are done.
 

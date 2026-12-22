@@ -115,6 +115,14 @@ func (s *eventSocket) connectAndRead() error {
 
 		var envelope models.EventEnvelope
 		if err := wsjson.Read(context.Background(), conn, &envelope); err != nil {
+			// A dropped connection, not a deliberate close (that ends the
+			// stream): what plays is unknown until the reconnect.
+			if st := websocket.CloseStatus(err); st != websocket.StatusNormalClosure && st != websocket.StatusGoingAway {
+				select {
+				case s.events <- models.PlayerEvent{Type: models.EventTypeDisconnected}:
+				case <-s.done:
+				}
+			}
 			return err
 		}
 

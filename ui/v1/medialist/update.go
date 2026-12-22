@@ -159,13 +159,18 @@ func (m *Model) SetStatus(message string) tea.Cmd {
 type listItem struct {
 	entity common.Entity
 	wide   bool // full screen: add duration and date added to the description
+	gutter Gutter
 }
 
 func (i listItem) Title() string {
-	return i.entity.Name
+	return i.entity.Mark + i.entity.Name
 }
 
 func (i listItem) Description() string {
+	return strings.Repeat(" ", len(i.entity.Mark)) + i.description()
+}
+
+func (i listItem) description() string {
 	if !i.wide {
 		return i.entity.Desc
 	}

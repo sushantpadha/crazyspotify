@@ -54,7 +54,7 @@ func styleList(l *list.Model) {
 	delegate.Styles.SelectedTitle = delegate.Styles.SelectedTitle.Foreground(theme.Current().Accent).Bold(true).BorderLeft(false).PaddingLeft(1)
 	delegate.Styles.SelectedDesc = delegate.Styles.SelectedDesc.Foreground(theme.Current().AccentDim).BorderLeft(false).PaddingLeft(1)
 	delegate.SetSpacing(1)
-	l.SetDelegate(delegate)
+	l.SetDelegate(gutterDelegate{delegate})
 
 	styles := list.New(nil, delegate, 0, 0).Styles
 	theme.Current().StyleList(&styles)

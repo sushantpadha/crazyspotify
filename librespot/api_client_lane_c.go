@@ -41,6 +41,19 @@ const (
 // ErrNoSession is returned when the daemon answers 204: no active Spotify session.
 var ErrNoSession = errors.New("daemon has no active session")
 
+// GetError is a GET the daemon answered with status >= 400.
+type GetError struct {
+	Path string
+	Code int
+}
+
+func (e *GetError) Error() string {
+	return fmt.Sprintf("GET %s: daemon returned status %d", e.Path, e.Code)
+}
+
+// HTTPStatus lets a caller read the code of a GET or a POST error alike.
+func (e *GetError) HTTPStatus() int { return e.Code }
+
 func (l *LibrespotApiClient) postJSON(ctx context.Context, path string, body any) int {
 	raw, err := json.Marshal(body)
 	if err != nil {
@@ -64,7 +77,7 @@ func getJSON[T any](l *LibrespotApiClient, ctx context.Context, path string, que
 		return nil, ErrNoSession
 	}
 	if resp.StatusCode >= http.StatusBadRequest {
-		return nil, fmt.Errorf("GET %s: daemon returned status %d", path, resp.StatusCode)
+		return nil, &GetError{Path: path, Code: resp.StatusCode}
 	}
 	var out T
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
@@ -136,8 +149,14 @@ func (l *LibrespotApiClient) GetPlaylists(ctx context.Context, offset int, limit
 	})
 }
 
+// PlaylistAddTracks appends, so it is sent once and never retried: a request
+// that failed on the way back may already have been applied.
 func (l *LibrespotApiClient) PlaylistAddTracks(ctx context.Context, playlistURI string, uris []string) int {
-	return l.postJSON(ctx, playlistAddTracksPath, models.PlaylistAddTracksRequest{PlaylistURI: playlistURI, URIs: uris})
+	raw, err := json.Marshal(models.PlaylistAddTracksRequest{PlaylistURI: playlistURI, URIs: uris})
+	if err != nil {
+		return http.StatusInternalServerError
+	}
+	return l.doOnce(ctx, playlistAddTracksPath, raw)
 }
 
 // PlaylistContains reports for each of 1 to 50 URIs whether the playlist holds it.
