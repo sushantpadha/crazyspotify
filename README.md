@@ -85,7 +85,8 @@ song or remove one.
 ![Filtering a playlist](docs/assets/screens/filter.png)
 
 **Pick up where you left off.** The Recent tab lists what you played lately. `R` switches it
-between songs and playlists or albums.
+between songs, playlists or albums, and Played: every play in order, repeats included, with `~`
+on autoplayed songs.
 
 ![Recent tracks](docs/assets/screens/recent.png)
 
@@ -171,7 +172,7 @@ Press `?` in the app for the same list.
 | `L` / `+` | like / add to playlist |
 | `c` `e` `x` `J` `K` `D` | create, rename, remove song, move down, move up, delete playlist |
 | `t` | pin a playlist in full screen |
-| `R` | in the Recent tab, switch songs / playlists |
+| `R` | in the Recent tab, switch songs / playlists / every play |
 | `y` / `v` / `z` | lyrics / visualizer / zen mode |
 | `o` | output device |
 | `,` | settings |

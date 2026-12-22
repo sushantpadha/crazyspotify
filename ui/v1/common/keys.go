@@ -142,7 +142,7 @@ func NewAppKeyMap() AppKeyMap {
 		),
 		Recent: key.NewBinding(
 			key.WithKeys("R"),
-			key.WithHelp("R", "recent: tracks/contexts"),
+			key.WithHelp("R", "recent: tracks/contexts/played"),
 		),
 		Visualizer: key.NewBinding(
 			key.WithKeys("v"),

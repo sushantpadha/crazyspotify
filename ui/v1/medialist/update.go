@@ -162,10 +162,14 @@ type listItem struct {
 }
 
 func (i listItem) Title() string {
-	return i.entity.Name
+	return i.entity.Mark + i.entity.Name
 }
 
 func (i listItem) Description() string {
+	return strings.Repeat(" ", len(i.entity.Mark)) + i.description()
+}
+
+func (i listItem) description() string {
 	if !i.wide {
 		return i.entity.Desc
 	}

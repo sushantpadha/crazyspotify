@@ -274,7 +274,7 @@ func (m *Model) selectedEntity() (common.Entity, bool) {
 }
 
 func (m *Model) selectionSignature(entity common.Entity) string {
-	return fmt.Sprintf("%s\x00%s\x00%s", entity.ID, entity.Name, entity.Desc)
+	return fmt.Sprintf("%s\x00%s\x00%s\x00%s", entity.ID, entity.Key, entity.Name, entity.Desc)
 }
 
 func (m *Model) CloseInfo() {
