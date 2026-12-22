@@ -136,8 +136,14 @@ func (l *LibrespotApiClient) GetPlaylists(ctx context.Context, offset int, limit
 	})
 }
 
+// PlaylistAddTracks appends, so it is sent once and never retried: a request
+// that failed on the way back may already have been applied.
 func (l *LibrespotApiClient) PlaylistAddTracks(ctx context.Context, playlistURI string, uris []string) int {
-	return l.postJSON(ctx, playlistAddTracksPath, models.PlaylistAddTracksRequest{PlaylistURI: playlistURI, URIs: uris})
+	raw, err := json.Marshal(models.PlaylistAddTracksRequest{PlaylistURI: playlistURI, URIs: uris})
+	if err != nil {
+		return http.StatusInternalServerError
+	}
+	return l.doOnce(ctx, playlistAddTracksPath, raw)
 }
 
 // PlaylistContains reports for each of 1 to 50 URIs whether the playlist holds it.

@@ -28,6 +28,9 @@ type playlistFeature struct {
 	seq      int // bumped per open; drops results of a closed picker
 	rows     []overlay.Row
 	sem      chan struct{} // bounds the in-flight contains calls of this picker
+	// pick, when set, takes the chosen playlist instead of adding trackURI: the
+	// picker then neither checks the playlists nor asks (run.go).
+	pick func(uri, name string) tea.Cmd
 }
 
 // playlistRow is the payload of a picker row: whether its contains lookup
@@ -49,8 +52,8 @@ type playlistContainsMsg struct {
 }
 
 type playlistAddedMsg struct {
-	name string
-	err  error
+	uri, name string
+	err       error
 }
 
 func (f *playlistFeature) key(m *Model, msg tea.KeyPressMsg) (tea.Cmd, bool) {
@@ -63,14 +66,20 @@ func (f *playlistFeature) key(m *Model, msg tea.KeyPressMsg) (tea.Cmd, bool) {
 		return nil, true
 	}
 	f.trackURI = t.Entity.ID
+	return f.open(m, "Add to playlist", nil), true
+}
+
+// open shows the picker and loads the editable playlists into it.
+func (f *playlistFeature) open(m *Model, title string, pick func(uri, name string) tea.Cmd) tea.Cmd {
+	f.pick = pick
 	f.seq++
 	f.rows = nil
 	f.sem = make(chan struct{}, playlistConcurrency)
 	m.openOverlay(overlay.New(overlay.Config{
-		ID: playlistOverlayID, Title: "Add to playlist", Filter: true,
+		ID: playlistOverlayID, Title: title, Filter: true,
 		Empty: "Loading playlists…", Hint: "enter add  esc close",
 	}))
-	return loadPlaylistsCmd(m, f.seq), true
+	return loadPlaylistsCmd(m, f.seq)
 }
 
 func loadPlaylistsCmd(m *Model, seq int) tea.Cmd {
@@ -122,6 +131,9 @@ func (f *playlistFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		}
 		f.rows = msg.rows
 		m.overlay.SetSections(overlay.Section{Rows: f.rows})
+		if f.pick != nil {
+			return nil, true
+		}
 		cmds := make([]tea.Cmd, len(f.rows))
 		for i, r := range f.rows {
 			cmds[i] = f.containsCmd(m, r.ID)
@@ -148,10 +160,15 @@ func (f *playlistFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 			m.showActionError("Add to playlist", msg.err)
 		} else {
 			m.showNotice("Added to " + msg.name)
+			return m.reloadPinned(msg.uri), true
 		}
 	case overlay.SelectMsg:
 		if msg.Overlay != playlistOverlayID {
 			return nil, false
+		}
+		if f.pick != nil {
+			m.closeOverlay()
+			return f.pick(msg.Row.ID, msg.Row.Label), true
 		}
 		if st, _ := msg.Row.Data.(playlistRow); !st.checked {
 			// the lookup failed or has not answered yet
@@ -183,6 +200,6 @@ func (f *playlistFeature) add(m *Model, row overlay.Row) tea.Cmd {
 	return func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), playlistTimeout)
 		defer cancel()
-		return playlistAddedMsg{row.Label, p.PlaylistAddTracks(ctx, row.ID, []string{track})}
+		return playlistAddedMsg{row.ID, row.Label, p.PlaylistAddTracks(ctx, row.ID, []string{track})}
 	}
 }

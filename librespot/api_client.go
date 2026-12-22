@@ -128,6 +128,11 @@ const StatusTimeout = http.StatusGatewayTimeout
 func (l *LibrespotApiClient) doTransport(ctx context.Context, path string, body []byte) int {
 	ctx, cancel := context.WithTimeout(ctx, TransportTimeout)
 	defer cancel()
+	return l.doOnce(ctx, path, body)
+}
+
+// doOnce POSTs once, with no retry of any kind.
+func (l *LibrespotApiClient) doOnce(ctx context.Context, path string, body []byte) int {
 	var rd io.Reader
 	if body != nil {
 		rd = bytes.NewReader(body)
@@ -141,7 +146,7 @@ func (l *LibrespotApiClient) doTransport(ctx context.Context, path string, body 
 	}
 	resp, err := l.client.Do(req)
 	if err != nil {
-		logger.Log.Error().Err(err).Str("path", path).Msg("transport request failed")
+		logger.Log.Error().Err(err).Str("path", path).Msg("request failed")
 		if errors.Is(err, context.DeadlineExceeded) {
 			return StatusTimeout
 		}
