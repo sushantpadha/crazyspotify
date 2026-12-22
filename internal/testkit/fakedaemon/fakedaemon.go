@@ -145,19 +145,41 @@ func (s *Server) WaitConnected(ctx context.Context) error {
 	}
 }
 
-// Emit sends ev to every connected /events client.
+// Emit sends ev to every connected /events client, shaped as the real daemon
+// sends it. A metadata event goes out as two: will_play with its ContextURI
+// (empty for none), then metadata without a context_uri.
 func (s *Server) Emit(ev models.PlayerEvent) {
 	s.t.Helper()
-	data, err := json.Marshal(eventData(ev))
-	if err != nil {
-		s.t.Errorf("fakedaemon: marshal %s event: %v", ev.Type, err)
+	if m := ev.Metadata; ev.Type == models.EventTypeMetadata && m != nil {
+		s.write(models.EventTypeWillPlay, &models.WillPlayEventData{ContextURI: m.ContextURI, URI: m.URI})
+		s.mu.Lock()
+		s.loading = false
+		s.mu.Unlock()
+		var data map[string]any
+		raw, err := json.Marshal(m)
+		if err == nil {
+			err = json.Unmarshal(raw, &data)
+		}
+		if err != nil {
+			s.t.Errorf("fakedaemon: marshal metadata event: %v", err)
+			return
+		}
+		delete(data, "context_uri")
+		s.write(ev.Type, data)
 		return
 	}
-	env := models.EventEnvelope{Type: ev.Type, Data: data}
-	s.mu.Lock()
-	if ev.Type == models.EventTypeMetadata {
-		s.loading = false
+	s.write(ev.Type, eventData(ev))
+}
+
+func (s *Server) write(typ models.EventType, payload any) {
+	s.t.Helper()
+	data, err := json.Marshal(payload)
+	if err != nil {
+		s.t.Errorf("fakedaemon: marshal %s event: %v", typ, err)
+		return
 	}
+	env := models.EventEnvelope{Type: typ, Data: data}
+	s.mu.Lock()
 	conns := make([]*websocket.Conn, 0, len(s.conns))
 	for c := range s.conns {
 		conns = append(conns, c)
@@ -166,7 +188,7 @@ func (s *Server) Emit(ev models.PlayerEvent) {
 	for _, c := range conns {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		if err := wsjson.Write(ctx, c, env); err != nil {
-			s.t.Errorf("fakedaemon: emit %s event: %v", ev.Type, err)
+			s.t.Errorf("fakedaemon: emit %s event: %v", typ, err)
 		}
 		cancel()
 	}
@@ -174,8 +196,8 @@ func (s *Server) Emit(ev models.PlayerEvent) {
 
 func eventData(ev models.PlayerEvent) any {
 	switch ev.Type {
-	case models.EventTypeMetadata:
-		return ev.Metadata
+	case models.EventTypeWillPlay:
+		return ev.WillPlay
 	case models.EventTypePlaying:
 		return ev.Playing
 	case models.EventTypePaused:

@@ -50,6 +50,11 @@ func trackMeta(uri, name, ctx string) models.PlayerEvent {
 
 var playingEvent = models.PlayerEvent{Type: models.EventTypePlaying, Playing: &models.PlayingEventData{}}
 
+// playingIn is the playing event of a track in ctx.
+func playingIn(ctx string) models.PlayerEvent {
+	return models.PlayerEvent{Type: models.EventTypePlaying, Playing: &models.PlayingEventData{ContextURI: ctx}}
+}
+
 // openRecent opens the library and tabs from Playlists to Recent.
 func (h *harness) openRecent() {
 	h.t.Helper()

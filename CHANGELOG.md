@@ -2,6 +2,12 @@
 
 All notable changes to crazyspotify. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- History, Recent contexts, resume and the queue header know which album or playlist is playing. (#18)
+
 ## [0.2.0] - 2026-12-17
 
 This release bundles the daemon tag `v0.8.0-crazyspotify.2`.
