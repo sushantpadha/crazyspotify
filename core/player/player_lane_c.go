@@ -22,6 +22,9 @@ func (e *StatusError) Error() string {
 	return fmt.Sprintf("failed to %s: daemon returned status %d", e.Action, e.Code)
 }
 
+// HTTPStatus is the code, as on librespot.GetError.
+func (e *StatusError) HTTPStatus() int { return e.Code }
+
 // post runs a client call that returns an HTTP status and turns >= 400 into a
 // *StatusError. 204 means the daemon has no session: librespot.ErrNoSession.
 func (p *Player) post(action string, call func(*librespot.LibrespotApiClient) int) error {

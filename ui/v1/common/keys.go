@@ -38,6 +38,7 @@ type AppKeyMap struct {
 	Repeat         key.Binding
 	Like           key.Binding
 	AddToPlaylist  key.Binding
+	AutoAdd        key.Binding
 	Output         key.Binding
 	Settings       key.Binding
 	Pin            key.Binding
@@ -185,6 +186,10 @@ func NewAppKeyMap() AppKeyMap {
 			key.WithKeys("+"),
 			key.WithHelp("+", "add to playlist"),
 		),
+		AutoAdd: key.NewBinding(
+			key.WithKeys("A"),
+			key.WithHelp("A", "auto-add"),
+		),
 		Output: key.NewBinding(
 			key.WithKeys("o"),
 			key.WithHelp("o", "output device"),
@@ -248,6 +253,7 @@ func (k AppKeyMap) FullHelp() [][]key.Binding {
 				[]key.Binding{k.NextPage, k.PrevPage, scrollInfo},
 			)
 		}
+		help[0] = append(help[0], k.AutoAdd) // the shortest column, so no new row
 		return append(help,
 			[]key.Binding{k.CycleLibrary, k.Search, k.MoreInfo, k.Select, k.Back, k.NextPage, k.PrevPage},
 			[]key.Binding{k.AddToQueue, k.Like, k.AddToPlaylist, k.Pin, k.OpenQueue, k.Visualizer, k.Lyrics},
@@ -257,7 +263,7 @@ func (k AppKeyMap) FullHelp() [][]key.Binding {
 	return append(help,
 		[]key.Binding{k.PlayPause, k.SeekForward, k.SeekBackward},
 		[]key.Binding{k.VolumeDown, k.VolumeUp, k.NextTrack, k.PrevTrack, k.Shuffle, k.Visualizer, k.Lyrics},
-		[]key.Binding{k.Repeat, k.Like, k.AddToPlaylist, k.Output, k.OpenQueue},
+		[]key.Binding{k.Repeat, k.Like, k.AddToPlaylist, k.Output, k.OpenQueue, k.AutoAdd},
 	)
 }
 
