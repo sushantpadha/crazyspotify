@@ -47,6 +47,34 @@ type entry struct {
 	Page      json.RawMessage `json:"page"`
 }
 
+// A fetch may only write its page if nothing was dropped since it started.
+// genMu covers that check with the write, and every drop. It only sees this
+// process: a fetch in flight during `crazyspotify cache clear`, run from
+// another one, can still write its page afterwards.
+var (
+	genMu    sync.Mutex
+	kindGens = map[Kind]uint64{}
+	clearGen uint64
+)
+
+type generation struct{ kind, clear uint64 }
+
+// generationLocked needs genMu.
+func generationLocked(kind Kind) generation { return generation{kindGens[kind], clearGen} }
+
+func currentGeneration(kind Kind) generation {
+	genMu.Lock()
+	defer genMu.Unlock()
+	return generationLocked(kind)
+}
+
+// flight is one running refetch. A drop changes gen, so it does not hold back
+// the refetch of a page cached afterwards.
+type flight struct {
+	name string
+	gen  generation
+}
+
 // Refreshed says a background refetch replaced one cached page. Offset
 // identifies offset-paged kinds, After the followed-artists cursor.
 type Refreshed struct {
@@ -65,12 +93,12 @@ type Client struct {
 
 	mu       sync.Mutex
 	user     string
-	inflight map[string]bool
+	inflight map[flight]bool
 }
 
 // New wraps api. now is the clock used for entry ages.
 func New(api *spotify.SpotifyClient, now func() time.Time) *Client {
-	return &Client{SpotifyClient: api, now: now, refreshed: make(chan Refreshed, 16), inflight: map[string]bool{}}
+	return &Client{SpotifyClient: api, now: now, refreshed: make(chan Refreshed, 16), inflight: map[flight]bool{}}
 }
 
 // Refreshed delivers one message per page a background refetch updated.
@@ -164,31 +192,44 @@ func get[T any](c *Client, ctx context.Context, r ref, fetch func(context.Contex
 	name := c.file(r)
 	if page, at, ok := read[T](name); ok {
 		if c.now().Sub(at) >= cfg.CacheTTL() {
-			revalidate(c, name, r, page, fetch)
+			revalidate(c, name, r, cfg.CacheTTL(), page, fetch)
 		}
 		return page, nil
 	}
+	gen := currentGeneration(r.Kind)
 	page, err := fetch(ctx)
 	if err == nil {
-		c.write(name, page)
+		genMu.Lock()
+		if generationLocked(r.Kind) == gen {
+			c.write(name, page)
+		}
+		genMu.Unlock()
 	}
 	return page, err
 }
 
 // revalidate refetches one page in the background, at most one per page at a
 // time. A failure keeps the cached page and says nothing.
-func revalidate[T any](c *Client, name string, r ref, old *T, fetch func(context.Context) (*T, error)) {
+func revalidate[T any](c *Client, name string, r ref, ttl time.Duration, old *T, fetch func(context.Context) (*T, error)) {
+	f := flight{name, currentGeneration(r.Kind)}
 	c.mu.Lock()
-	if c.inflight[name] {
+	if c.inflight[f] {
 		c.mu.Unlock()
 		return
 	}
-	c.inflight[name] = true
+	c.inflight[f] = true
 	c.mu.Unlock()
+	// A refetch may have finished since the caller read the stale page.
+	if _, at, ok := read[T](name); ok && c.now().Sub(at) < ttl {
+		c.mu.Lock()
+		delete(c.inflight, f)
+		c.mu.Unlock()
+		return
+	}
 	go func() {
 		defer func() {
 			c.mu.Lock()
-			delete(c.inflight, name)
+			delete(c.inflight, f)
 			c.mu.Unlock()
 		}()
 		ctx, cancel := context.WithTimeout(context.Background(), refetchWait)
@@ -198,18 +239,33 @@ func revalidate[T any](c *Client, name string, r ref, old *T, fetch func(context
 			logger.Log.Debug().Err(err).Str("entry", name).Msg("cache refetch failed; keeping cached page")
 			return
 		}
-		if snapshotsChanged(any(old), any(page)) {
-			// A playlist changed: every cached playlist-list page may be stale.
-			if err := Invalidate(Playlists); err != nil {
-				logger.Log.Warn().Err(err).Msg("could not drop playlist cache")
-			}
+		if !c.replace(name, r.Kind, f.gen, page, snapshotsChanged(any(old), any(page))) {
+			return
 		}
-		c.write(name, page)
 		select {
 		case c.refreshed <- r:
 		default: // nobody is listening; the page is on disk anyway
 		}
 	}()
+}
+
+// replace writes a refetched page unless it was dropped since gen. A changed
+// playlist snapshot drops the other playlist-list pages first, under the same
+// lock, so an outside drop cannot slip in between.
+func (c *Client) replace(name string, kind Kind, gen generation, page any, changed bool) bool {
+	genMu.Lock()
+	defer genMu.Unlock()
+	if generationLocked(kind) != gen {
+		return false
+	}
+	if changed {
+		// A playlist changed: every cached playlist-list page may be stale.
+		if err := invalidateLocked(Playlists); err != nil {
+			logger.Log.Warn().Err(err).Msg("could not drop playlist cache")
+		}
+	}
+	c.write(name, page)
+	return true
 }
 
 // snapshotsChanged reports whether a refreshed playlist-list page shows a
@@ -240,6 +296,13 @@ func cacheDir() (string, error) {
 // Invalidate drops every cached page of kind, e.g. SavedTracks after a like or
 // Playlists after a create/rename/delete.
 func Invalidate(kind Kind) error {
+	genMu.Lock()
+	defer genMu.Unlock()
+	return invalidateLocked(kind)
+}
+
+func invalidateLocked(kind Kind) error {
+	kindGens[kind]++
 	d, err := cacheDir()
 	if err != nil {
 		return err
@@ -255,6 +318,9 @@ func Invalidate(kind Kind) error {
 
 // Clear deletes the whole cache.
 func Clear() error {
+	genMu.Lock()
+	defer genMu.Unlock()
+	clearGen++
 	d, err := cacheDir()
 	if err != nil {
 		return err
