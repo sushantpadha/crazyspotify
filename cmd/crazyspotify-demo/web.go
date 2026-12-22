@@ -6,7 +6,9 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sushantpadha/crazyspotify/internal/testkit/fakedaemon"
 	"github.com/sushantpadha/crazyspotify/internal/testkit/fakewebapi"
+	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
 type obj = map[string]any
@@ -30,12 +32,16 @@ func (a *album) web() obj {
 	}
 }
 
-func (p *playlist) web() obj {
-	return obj{
-		"id": p.ID, "name": p.Name, "description": p.Desc, "uri": "spotify:playlist:" + p.ID,
-		"owner":  obj{"id": "demo", "display_name": "Demo"},
-		"tracks": obj{"total": len(p.Tracks)},
-	}
+// webPlaylists lists the daemon's playlists, so that one made, renamed or
+// deleted in the app shows in the Playlists tab.
+func webPlaylists(d *fakedaemon.Server) []obj {
+	return mapSlice(d.Playlists(), func(p models.LibraryPlaylist) obj {
+		return obj{
+			"id": strings.TrimPrefix(p.URI, "spotify:playlist:"), "name": p.Name, "description": p.Description, "uri": p.URI,
+			"owner":  obj{"id": "demo", "display_name": "Demo"},
+			"tracks": obj{"total": len(d.PlaylistTracks(p.URI))},
+		}
+	})
 }
 
 func page[T any](r *http.Request, items []T) obj {
@@ -55,7 +61,7 @@ func jsonOut(w http.ResponseWriter, v any) {
 }
 
 // serveWeb replaces the fake Web API's generic fixtures with the demo library.
-func serveWeb(s *fakewebapi.Server, c *catalog) {
+func serveWeb(s *fakewebapi.Server, c *catalog, d *fakedaemon.Server) {
 	list := func(pattern string, items func(r *http.Request) any) {
 		s.Handle(pattern, func(w http.ResponseWriter, r *http.Request) { jsonOut(w, items(r)) })
 	}
@@ -63,7 +69,7 @@ func serveWeb(s *fakewebapi.Server, c *catalog) {
 		return obj{"id": "demo", "display_name": "Demo", "uri": "spotify:user:demo"}
 	})
 	list("GET /me/playlists", func(r *http.Request) any {
-		return page(r, mapSlice(c.Playlists, (*playlist).web))
+		return page(r, webPlaylists(d))
 	})
 	list("GET /me/tracks", func(r *http.Request) any {
 		return page(r, mapSlice(c.Liked, func(t *track) obj { return obj{"added_at": "2026-03-01T00:00:00Z", "track": t.web(c)} }))
@@ -114,9 +120,9 @@ func serveWeb(s *fakewebapi.Server, c *catalog) {
 				}
 			}
 		case "playlist":
-			for _, p := range c.Playlists {
-				if strings.Contains(strings.ToLower(p.Name), q) {
-					out = append(out, p.web())
+			for _, p := range webPlaylists(d) {
+				if strings.Contains(strings.ToLower(p["name"].(string)), q) {
+					out = append(out, p)
 				}
 			}
 		}

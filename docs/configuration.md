@@ -41,7 +41,7 @@ The generated daemon config lives in `~/.config/crazyspotify/librespot/`. You do
 | `visualizer.fps` | `20` | Visualizer frame rate, clamped to 1-30. |
 | `visualizer.color` | `solid` | Bar colours: `solid` (the `visualizer` theme colour), `accent`, `height` (low, mid and high from `ok`, `title` and `error`), `gradient` (`accent` to `title` across the bars) or `rainbow`. The `mono` theme always uses `solid`. Colours are downsampled on 256- and 16-colour terminals. |
 | `session.resume` | `true` | Reopens the last track, paused at the same position, on the next start. |
-| `history.enabled` | `true` | Keeps the list shown by `R` (recent tracks and playlists/albums). |
+| `history.enabled` | `true` | Keeps the lists shown by `R` (recent tracks, playlists/albums and Played). |
 | `history.max_entries` | `500` | History size. |
 | `cache.enabled` | `true` | Caches library pages on disk so lists appear instantly. |
 | `cache.ttl` | `6h` | How long a cached page counts as fresh. Older pages still show at once and refresh in the background. |

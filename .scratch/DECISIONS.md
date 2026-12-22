@@ -18,15 +18,53 @@ when a decision changes; the old per-lane specs were removed after v0.2.0 (see g
 - Audio backend: `pulseaudio` when `pactl info` works, else `alsa`. Config overrides it.
 - `L` and `+` act on the selected row while the panel is open, otherwise on the playing track.
 - The `+` picker lists only editable playlists, marks ones that already hold the track with ✓, and
-  asks y/n before adding a duplicate.
+  asks y/n before adding a duplicate of a single song. A run is handled differently, see below.
 - Transport keys (space, `p`, `n`, `N`, `s`) also work with the side panel open. *(orchestrator)*
 
 ## History and resume
 
 - A play counts after 30 s or half the track, whichever comes first. History keeps 500 plays.
-- `R` opens the Recent panel with a Tracks view and a Contexts view. No in-app clear.
+- `R` opens the Recent panel and cycles the Tracks, Contexts and Played views. No in-app clear.
 - Resume loads the last track paused at the saved position and never auto-plays. It restores
   shuffle, not volume, and fails quietly if the track is gone.
+
+## Played view, runs and auto-add
+
+The goal: add a good run of songs to a playlist in a few keys, or have autoplayed songs added as
+they are heard.
+
+- Played lists every play, newest first, repeats kept. A play is autoplayed when its context is a
+  station, and gets a `~`. A song you queued during autoplay counts too. Old entries have no mark.
+  `enter` plays the row.
+- `m` starts a run at the cursor, the cursor extends or shrinks it, `m` again fixes the end and a
+  third `m` starts a new run. *(orchestrator)*
+- `x` drops or restores a row, `+` adds the run, `esc` clears it. Leaving the view or closing the
+  panel clears it. Runs exist only in Played.
+- With a filter on, `m` says "Clear the filter to select". Opening a filter clears the run.
+  *(orchestrator)*
+- A run goes to the pin in full screen and to the picker otherwise. Songs are added oldest first,
+  each once. Songs already there are skipped without asking.
+- Adds go in batches of 50, one after another, and stop at the first failure. `add_tracks` is never
+  retried, so it cannot apply twice. If the check fails, the app asks whether to add anyway.
+- The picker shows no ✓ marks for a run. *(orchestrator)*
+- The picker's first row is "+ New playlist". The cursor starts on the first real playlist, not on
+  that row. *(orchestrator)*
+- A playlist made from the `+` picker is not pinned. *(orchestrator)* One made from the picker that
+  `A` opens is pinned, like any other choice there.
+- `A` turns auto-add on or off. It adds to the pin. With no pin it opens the picker and pins the
+  choice.
+- A song is added when it is autoplayed and half of it has been heard (playing time, not position;
+  30 s when the length is unknown). The current song counts when auto-add is turned on. If half of
+  it was already heard, it is added at once. *(orchestrator)* Earlier songs are not added.
+- A song already in the playlist is skipped silently.
+- Changing, removing, deleting or unfollowing the pin turns auto-add off with a notice. A rename
+  does not. It is off after a restart and works with history recording off.
+- One add at a time. A failed song is tried again with the next one. 403 or 404 turns auto-add off.
+  Three failures in a row give one notice. *(orchestrator)*
+- While on, `● auto-add: X` shows in the pinned column title in full screen and before the help
+  line otherwise. It is left out while the full help is open and in zen mode. *(orchestrator)*
+- Not done: stopping autoplay (needs a daemon change), runs in other lists, auto-add after a
+  restart, a separate auto-add playlist.
 
 ## Lyrics and visualizer
 
