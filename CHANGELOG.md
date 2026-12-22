@@ -7,6 +7,9 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 ### Fixed
 
 - History, Recent contexts, resume and the queue header know which album or playlist is playing. (#18)
+- The player timer and synced lyrics catch up after the app stalls or loses its connection to the daemon. (#16)
+- Filtering a playlist after removing or moving a song shows the current songs. (#19)
+- A library page dropped from the cache is no longer written back by a refresh already running. (#13)
 
 ## [0.2.0] - 2026-12-17
 
