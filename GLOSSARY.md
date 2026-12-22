@@ -28,10 +28,22 @@ _Avoid_: Stream, scrobble
 
 **Recent**:
 The library tab that lists plays, newest first.
-_Avoid_: History tab, past queue, reverse queue
+_Avoid_: History tab
+
+**Played**:
+The view of Recent that keeps every play in order, repeats included.
+_Avoid_: Past queue, reverse queue
+
+**Run**:
+Plays in a row, selected in Played to be added to a playlist together.
+_Avoid_: Chain, session, batch
 
 ## Playlists
 
 **Pinned playlist**:
 The playlist kept open in the right column of the full-screen view, and the target of adds made there.
 _Avoid_: Target playlist, active playlist
+
+**Auto-add**:
+Adding autoplayed songs to the pinned playlist as they are heard. Songs the user queues during autoplay count as autoplayed.
+_Avoid_: Auto-collect, auto-save

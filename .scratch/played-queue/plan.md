@@ -2,14 +2,24 @@
 
 Planning only. No product code changed.
 
-## Under revision (2026-12-22)
+## Decisions from grilling (2026-12-22). These replace the `H` overlay and conflicting text below
 
-The `H` overlay below is being replaced. A test on the app showed that Recent already covers most of
-it: with Recent on the left and a pinned playlist on the right, `+` adds the selected play straight
-to the pin, and in the side panel `+` opens the picker. `f` filters Recent, and `x`, `J` and `K` do
-nothing there, so they are free. Missing: adding several songs at once, a view of plays in order
-with repeats kept, an autoplay mark, and a "New playlist" row in the picker. The new direction is to
-extend Recent and the picker. Details wait for the grilling answers. P01 (#18) is unchanged.
+Terms are in `GLOSSARY.md`. Tested today: `+` on a Recent row adds to the pin in full screen and
+opens the picker in the side panel; `x`, `J`, `K` do nothing in Recent.
+
+- No new screen. `R` in Recent cycles Tracks, Contexts, **Played**: every play, newest first, repeats
+  kept, autoplayed songs marked `~`. Tracks is unchanged.
+- In Played, `m` starts a run at the cursor and moving extends it. `x` drops a song from the run.
+  `+` adds the run, `esc` clears it. Recent only.
+- A run may include songs that were not autoplayed. It is added in the order heard, oldest first.
+- `+` goes to the pin in full screen, otherwise to the picker, as now. The picker gets a
+  "New playlist" row.
+- `A` turns auto-add on or off. It fills the pinned playlist, and opens the picker (which pins the
+  choice) when nothing is pinned. Changing or removing the pin turns it off with a notice.
+- Auto-add counts a song once half of it was heard, skips songs already in the playlist, and is off
+  after a restart. Songs queued during autoplay count.
+- "Remove last added" is dropped: `x` in the pinned column already removes a song.
+- P01 (#18) is unchanged. P03 to P06 are rewritten as tickets after the last round.
 
 ## Recommendation
 
