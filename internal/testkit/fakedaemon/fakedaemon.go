@@ -146,6 +146,16 @@ func (s *Server) WaitConnected(ctx context.Context) error {
 	}
 }
 
+// DropEvents cuts every /events connection; clients may connect again.
+func (s *Server) DropEvents() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for c := range s.conns {
+		delete(s.conns, c)
+		go c.CloseNow()
+	}
+}
+
 // Emit sends ev to every connected /events client, shaped as the real daemon
 // sends it. A metadata event goes out as two: will_play with its ContextURI
 // (empty for none), then metadata without a context_uri.

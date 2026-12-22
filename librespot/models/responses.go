@@ -48,6 +48,10 @@ const (
 
 	EventTypeRepeatContext EventType = "repeat_context"
 	EventTypeRepeatTrack   EventType = "repeat_track"
+
+	// EventTypeReconnected is made by the app, not the daemon: the event socket
+	// is back after a drop.
+	EventTypeReconnected EventType = "reconnected"
 )
 
 type EventEnvelope struct {
@@ -139,6 +143,8 @@ type StatusTrack struct {
 	Name        string   `json:"name"`
 	ArtistNames []string `json:"artist_names"`
 	AlbumName   string   `json:"album_name"`
+	Position    int      `json:"position"`
+	Duration    int      `json:"duration"`
 }
 
 // Provider values of QueueTrack.

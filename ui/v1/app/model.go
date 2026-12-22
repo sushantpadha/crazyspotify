@@ -63,6 +63,7 @@ type Model struct {
 	noticeUntil        time.Time       // when the current notice ends; see notice.go
 	wsSaved            workspace.Saved // last panel state written; see workspace.go
 	startup            startup.Status  // daemon wait and crash screen; see crash.go
+	positionAt         time.Time       // when the position was last synced; see playclock.go
 }
 
 type mediaLoadedMsg struct {

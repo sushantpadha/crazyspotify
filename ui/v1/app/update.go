@@ -13,6 +13,7 @@ import (
 )
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	m.syncPosition(msg)
 	_, cmd := m.update(msg)
 	m.saveWorkspace()
 	return m, tea.Batch(cmd, m.visualizer.SetPlaying(m.playing))
@@ -119,7 +120,6 @@ func (m *Model) handleSystemMessages(msg tea.Msg) (tea.Cmd, bool) {
 			return m.Init(), true
 		}
 	case ticker.TickFastMsg:
-		m.advancePlayback(180)
 		m.mediaCenter.TickPlayer(m.playing)
 		return ticker.DoTickFast(), true
 	case ticker.TickMsg:

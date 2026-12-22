@@ -19,6 +19,7 @@ type eventSocket struct {
 	events    chan models.PlayerEvent
 	done      chan struct{}
 	startOnce sync.Once
+	connected bool // a dial has succeeded before; used by run's goroutine only
 }
 
 func newEventSocket(serverURL string) *eventSocket {
@@ -95,6 +96,16 @@ func (s *eventSocket) connectAndRead() error {
 	// Per connection: after a reconnect or a daemon restart the old context may
 	// be wrong, and no context is better than a stale one.
 	var tracker contextTracker
+
+	if s.connected { // events sent while the socket was down are lost
+		select {
+		case s.events <- models.PlayerEvent{Type: models.EventTypeReconnected}:
+		case <-s.done:
+			return nil
+		}
+	}
+	s.connected = true
+
 	for {
 		select {
 		case <-s.done:
