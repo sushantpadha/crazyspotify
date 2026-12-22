@@ -40,6 +40,9 @@ type editLibMsg struct {
 type editCreatedMsg struct {
 	uri, name string
 	err       error
+	// then, when set, is the picker waiting for the playlist: it is called with
+	// the outcome and replaces the notice and the pin.
+	then func(uri, name string, err error) tea.Cmd
 }
 
 type editRenamedMsg struct {
@@ -229,10 +232,16 @@ func (f *editFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 	case editCreatedMsg:
 		if msg.err != nil {
 			m.showActionError("Create playlist", msg.err)
+			if msg.then != nil {
+				return msg.then("", msg.name, msg.err), true
+			}
 			return nil, true
 		}
-		m.showNotice("Created " + msg.name)
 		cmds := []tea.Cmd{f.libraryChanged(m)}
+		if msg.then != nil {
+			return tea.Batch(append(cmds, msg.then(msg.uri, msg.name, nil))...), true
+		}
+		m.showNotice("Created " + msg.name)
 		if m.mediaCenter.Full() { // the next thing to do is add songs to it
 			cmds = append(cmds, m.mediaCenter.Pin(msg.uri, msg.name), loadPinnedCmd(m, msg.uri))
 		}
@@ -290,14 +299,24 @@ func (f *editFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 
 func (f *editFeature) submitName(m *Model, name string) tea.Cmd {
 	p, uri := m.player, f.rename
+	if uri == "" {
+		return createPlaylistCmd(m, name, nil)
+	}
 	return func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), playlistTimeout)
 		defer cancel()
-		if uri == "" {
-			newURI, err := p.PlaylistCreate(ctx, name)
-			return editCreatedMsg{uri: newURI, name: name, err: err}
-		}
 		return editRenamedMsg{uri: uri, name: name, err: p.PlaylistRename(ctx, uri, name)}
+	}
+}
+
+// createPlaylistCmd creates a playlist; editFeature takes the result.
+func createPlaylistCmd(m *Model, name string, then func(uri, name string, err error) tea.Cmd) tea.Cmd {
+	p := m.player
+	return func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), playlistTimeout)
+		defer cancel()
+		uri, err := p.PlaylistCreate(ctx, name)
+		return editCreatedMsg{uri: uri, name: name, err: err, then: then}
 	}
 }
 

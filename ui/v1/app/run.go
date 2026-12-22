@@ -22,6 +22,7 @@ type addJob struct {
 	uri, name string
 	songs     []string
 	runKeys   []string // the Played rows the songs came from
+	created   bool     // the playlist was made for this add
 }
 
 type songsAddedMsg struct {
@@ -54,7 +55,7 @@ func (f *runFeature) key(m *Model, msg tea.KeyPressMsg) (tea.Cmd, bool) {
 	if !key.Matches(msg, m.keys.AddToPlaylist) || !m.mediaCenter.IsOpen() || m.mediaCenter.RightFocused() || !m.mediaCenter.RunActive() {
 		return nil, false
 	}
-	if f.adding {
+	if f.adding || f.picker.creating {
 		m.showNotice("Still adding")
 		return nil, true
 	}
@@ -75,9 +76,9 @@ func (f *runFeature) key(m *Model, msg tea.KeyPressMsg) (tea.Cmd, bool) {
 	if len(job.songs) == 1 {
 		title = "Add 1 song to playlist"
 	}
-	return f.picker.open(m, title, func(uri, name string) tea.Cmd {
-		job.uri, job.name = uri, name
-		return f.start(m, job, true)
+	return f.picker.open(m, title, func(uri, name string, created bool) tea.Cmd {
+		job.uri, job.name, job.created = uri, name, created
+		return f.start(m, job, !created) // a new playlist holds nothing to check
 	}), true
 }
 
@@ -113,6 +114,13 @@ func (f *runFeature) done(m *Model, job addJob, res playedrun.Result) tea.Cmd {
 		if slices.Equal(job.runKeys, common.MapSlice(m.mediaCenter.Run(), func(e common.Entity) string { return e.Key })) {
 			m.mediaCenter.ClearRun()
 		}
+	case res.Added == 0 && job.created:
+		logger.Log.Error().Err(res.Err).Msg("adding to the new playlist failed")
+		what := "the songs"
+		if len(job.songs) == 1 {
+			what = "the song"
+		}
+		m.showNotice(fmt.Sprintf("Created %s, but couldn't add %s", job.name, what))
 	case res.Added == 0:
 		m.showActionError("Add to playlist", res.Err)
 	default:

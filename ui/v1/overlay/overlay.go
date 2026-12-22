@@ -26,6 +26,9 @@ type Row struct {
 	Mark  string // "", MarkContains or MarkCurrent
 	Note  string // dim line under the box while the cursor is on this row
 	Data  any    // feature payload, handed back untouched in the msgs
+	// Always keeps the row visible under any filter, for an action such as
+	// "new". The cursor starts past it, on the first other row, if there is one.
+	Always bool
 }
 
 // Section is a group of rows under a header. An empty Header shows no header line.
@@ -105,12 +108,16 @@ func (m *Model) SetInput(s string) { m.filter = s }
 // the row with the same ID when it still exists.
 func (m *Model) SetSections(sections ...Section) {
 	var keep string
-	if row, ok := m.Selected(); ok {
+	row, had := m.Selected()
+	if had {
 		keep = row.ID
 	}
 	m.sections = sections
 	rows := m.visibleRows()
 	m.cursor = max(0, min(m.cursor, len(rows)-1))
+	if !had {
+		m.cursor = m.home()
+	}
 	if keep != "" {
 		for i, r := range rows {
 			if r.ID == keep {
@@ -119,6 +126,16 @@ func (m *Model) SetSections(sections ...Section) {
 			}
 		}
 	}
+}
+
+// home is where the cursor goes when no row holds it.
+func (m *Model) home() int {
+	for i, r := range m.visibleRows() {
+		if !r.Always {
+			return i
+		}
+	}
+	return 0
 }
 
 // Selected is the row under the cursor.
@@ -155,7 +172,7 @@ func (m *Model) matching(s Section) []Row {
 	needle := strings.ToLower(m.filter)
 	var out []Row
 	for _, r := range s.Rows {
-		if strings.Contains(strings.ToLower(r.Label), needle) {
+		if r.Always || strings.Contains(strings.ToLower(r.Label), needle) {
 			out = append(out, r)
 		}
 	}
@@ -222,7 +239,7 @@ func (m *Model) editFilter(k, text string) {
 	default:
 		return
 	}
-	m.cursor = 0
+	m.cursor = m.home()
 }
 
 func (m *Model) emit(msg tea.Msg) tea.Cmd { return func() tea.Msg { return msg } }
