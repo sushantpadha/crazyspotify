@@ -4,8 +4,17 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- `R` in the Recent tab has a third view, Played. It lists every play, newest first, with `~` on autoplayed songs. (#20, #21)
+- `m` in Played selects a run of plays and `x` drops or restores one. `+` adds the run to a playlist, oldest first, and skips songs already there. (#22, #23)
+- The `+` picker has a "+ New playlist" row that creates a playlist and adds to it. (#24)
+- `A` turns auto-add on or off. While it is on, each autoplayed song goes to the pinned playlist once half of it has been heard. (#25)
+
 ### Fixed
 
+- Adding songs to a playlist is no longer retried after a dropped connection, which could add them twice. (#23)
+- Adding a song to the pinned playlist through the `+` picker refreshes the pinned column. (#24)
 - History, Recent contexts, resume and the queue header know which album or playlist is playing. (#18)
 - The player timer and synced lyrics catch up after the app stalls or loses its connection to the daemon. (#16)
 - Filtering a playlist after removing or moving a song shows the current songs. (#19)

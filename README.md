@@ -39,6 +39,7 @@ What it does:
 - Create, rename, reorder and delete playlists, and remove songs from them.
 - Cycle repeat, shuffle, and switch the audio output device.
 - Resume your last track where you stopped, and browse recently played songs and playlists.
+- Add a run of recently played songs to a playlist, or add autoplayed songs as you hear them.
 - Show synced lyrics and an audio visualizer.
 - Open a full-screen two-column view with a pinned playlist.
 - Change the theme, cassette style and panel width in a settings menu, with changes saved to your
@@ -85,10 +86,21 @@ song or remove one.
 ![Filtering a playlist](docs/assets/screens/filter.png)
 
 **Pick up where you left off.** The Recent tab lists what you played lately. `R` switches it
-between songs, playlists or albums, and Played: every play in order, repeats included, with `~`
-on autoplayed songs.
+between songs, playlists or albums, and Played. Played lists every play, newest first, repeats
+included, with `~` on autoplayed songs.
 
 ![Recent tracks](docs/assets/screens/recent.png)
+
+**Keep a good run.** In Played, press `m` on the first song, move to the last one and press `m`
+again. `x` drops a song from the run or puts it back, and `esc` clears the run. `+` adds it to the
+pinned playlist in full screen, and otherwise asks which playlist. The oldest play goes first. A
+song played twice is added once, and songs already in the playlist are skipped. The first row of
+the `+` picker, "+ New playlist", creates one.
+
+**Auto-add.** `A` adds autoplayed songs to the pinned playlist once you've heard half of each. With
+no pinned playlist, `A` asks for one and pins it. Songs that finished before you turned it on are
+not added. A `● auto-add` mark names the playlist while it's on. Changing or removing the pin
+turns it off, and so does a restart.
 
 **Sing along.** `y` shows synced lyrics under the player. They come from lrclib.net, so turning
 them on sends the track title, artist, album and duration there. They're off until you turn them
@@ -174,7 +186,7 @@ Press `?` in the app for the same list.
 | `t` | pin a playlist in full screen |
 | `A` | auto-add autoplayed songs to the pinned playlist, on or off |
 | `R` | in the Recent tab, switch songs / playlists / every play |
-| `m` | in Played, select a run of plays: move to extend it, `m` again to fix the end; `x` drops or restores a row, `esc` clears |
+| `m` | in Played, start or end a run of songs |
 | `y` / `v` / `z` | lyrics / visualizer / zen mode |
 | `o` | output device |
 | `,` | settings |
