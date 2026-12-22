@@ -19,6 +19,7 @@ type eventSocket struct {
 	events    chan models.PlayerEvent
 	done      chan struct{}
 	startOnce sync.Once
+	connected bool // a dial has succeeded before; used by run's goroutine only
 }
 
 func newEventSocket(serverURL string) *eventSocket {
@@ -91,6 +92,15 @@ func (s *eventSocket) connectAndRead() error {
 	}
 	defer conn.Close(websocket.StatusNormalClosure, "")
 	logger.Log.Info().Str("url", wsURL).Msg("connected to event websocket")
+
+	if s.connected { // events sent while the socket was down are lost
+		select {
+		case s.events <- models.PlayerEvent{Type: models.EventTypeReconnected}:
+		case <-s.done:
+			return nil
+		}
+	}
+	s.connected = true
 
 	for {
 		select {

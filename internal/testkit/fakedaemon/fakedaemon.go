@@ -145,6 +145,16 @@ func (s *Server) WaitConnected(ctx context.Context) error {
 	}
 }
 
+// DropEvents cuts every /events connection; clients may connect again.
+func (s *Server) DropEvents() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for c := range s.conns {
+		delete(s.conns, c)
+		go c.CloseNow()
+	}
+}
+
 // Emit sends ev to every connected /events client.
 func (s *Server) Emit(ev models.PlayerEvent) {
 	s.t.Helper()
