@@ -148,9 +148,10 @@ func TestRecentContextsShowStashedPlaylistName(t *testing.T) {
 	assertPlayBodies(t, h, [][2]string{{pl, "spotify:track:p1"}})
 
 	h.Key("P")
+	h.Key("R") // Played
 	h.Key("R")
 	if v := h.View(); !strings.Contains(v, "Recent tracks") {
-		t.Fatalf("R did not flip back to tracks:\n%s", v)
+		t.Fatalf("R did not cycle back to tracks:\n%s", v)
 	}
 }
 

@@ -157,6 +157,7 @@ func NewModel() *Model {
 		common.PlayTrack:          model.handlePlayTrackRequest,
 		common.GetRecentTracks:    model.handleGetRecent,
 		common.GetRecentContexts:  model.handleGetRecent,
+		common.GetRecentPlayed:    model.handleGetRecent,
 	}
 	model.restoreWorkspace()
 	return model

@@ -88,7 +88,9 @@ func rankEntities(query string, src []common.Entity) []common.Entity {
 	return out
 }
 
-func sameEntity(a, b common.Entity) bool { return a.ID == b.ID && a.ContextURI == b.ContextURI }
+func sameEntity(a, b common.Entity) bool {
+	return a.ID == b.ID && a.ContextURI == b.ContextURI && a.Key == b.Key
+}
 
 func (m *Model) FilterActive() bool  { return m.filter.on }
 func (m *Model) FilterFocused() bool { return m.filter.focused }
