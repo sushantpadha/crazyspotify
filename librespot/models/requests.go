@@ -28,6 +28,12 @@ func IsReplayableContext(contextURI string) bool {
 	return strings.HasPrefix(contextURI, "spotify:album:") || strings.HasPrefix(contextURI, "spotify:playlist:")
 }
 
+// IsAutoplayContext reports whether contextURI is the station Spotify plays
+// from once the chosen context has ended.
+func IsAutoplayContext(contextURI string) bool {
+	return strings.HasPrefix(contextURI, "spotify:station:")
+}
+
 type RepeatContextRequest struct {
 	RepeatContext bool `json:"repeat_context"`
 }
