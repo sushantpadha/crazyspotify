@@ -31,6 +31,7 @@ type AppKeyMap struct {
 	Visualizer     key.Binding
 	Redraw         key.Binding
 	Filter         key.Binding
+	SelectRun      key.Binding
 	Lyrics         key.Binding
 	AddToQueue     key.Binding
 	OpenQueue      key.Binding
@@ -156,6 +157,10 @@ func NewAppKeyMap() AppKeyMap {
 			key.WithKeys("f"),
 			key.WithHelp("f", "filter list"),
 		),
+		SelectRun: key.NewBinding(
+			key.WithKeys("m"),
+			key.WithHelp("m", "select run"),
+		),
 		Lyrics: key.NewBinding(
 			key.WithKeys("y"),
 			key.WithHelp("y", "lyrics"),
@@ -246,7 +251,7 @@ func (k AppKeyMap) FullHelp() [][]key.Binding {
 		return append(help,
 			[]key.Binding{k.CycleLibrary, k.Search, k.MoreInfo, k.Select, k.Back, k.NextPage, k.PrevPage},
 			[]key.Binding{k.AddToQueue, k.Like, k.AddToPlaylist, k.Pin, k.OpenQueue, k.Visualizer, k.Lyrics},
-			[]key.Binding{k.CreatePlaylist, k.RenamePlaylist, k.RemoveSong, k.MoveSongDown, k.MoveSongUp, k.DeletePlaylist},
+			[]key.Binding{k.CreatePlaylist, k.RenamePlaylist, k.RemoveSong, k.MoveSongDown, k.MoveSongUp, k.DeletePlaylist, k.SelectRun},
 		)
 	}
 	return append(help,

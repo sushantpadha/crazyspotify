@@ -124,6 +124,7 @@ func (m *Model) RefreshRecent() tea.Cmd {
 func (m *Model) CloseLibrary() {
 	if m.mode == workspace.Side {
 		m.mode = workspace.Closed
+		m.mediaPanel.ClearRun()
 	}
 	m.mediaPanel.CloseInfo()
 }

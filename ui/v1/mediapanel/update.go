@@ -39,6 +39,9 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 				return nil
 			}
 		}
+		if cmd, ok := m.runKey(msg); ok {
+			return cmd
+		}
 		if key.Matches(msg, m.keys.Filter) {
 			return m.startFilter()
 		}
@@ -66,6 +69,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 		beforeSelection = m.selectionSignature(entity)
 	}
 	cmd := m.activePanel().Update(msg, m.keys)
+	m.syncRun() // a live run follows the cursor
 	if m.infoOpen {
 		afterSelection := ""
 		if entity, ok := m.selectedEntity(); ok {
@@ -91,6 +95,7 @@ func (m *Model) SetContent(entities []common.Entity, kind common.ListKind, pagin
 	if request.PanelKind == m.activePanel().kind {
 		m.syncInfoContent(request.PanelKind != common.Recent) // Recent refreshes live: keep the info scroll
 	}
+	m.runAfterContent(request)
 	return cmd
 }
 
@@ -104,6 +109,7 @@ func (m *Model) RefreshRecent() tea.Cmd {
 }
 
 func (m *Model) activateNextPanel() tea.Cmd {
+	m.ClearRun()
 	m.active = (m.active + 1) % len(m.panels)
 	m.syncInfoContent(true)
 	return m.activePanel().Prepare(m.searchQuery)
