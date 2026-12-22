@@ -2,6 +2,15 @@
 
 Planning only. No product code changed.
 
+## Under revision (2026-12-22)
+
+The `H` overlay below is being replaced. A test on the app showed that Recent already covers most of
+it: with Recent on the left and a pinned playlist on the right, `+` adds the selected play straight
+to the pin, and in the side panel `+` opens the picker. `f` filters Recent, and `x`, `J` and `K` do
+nothing there, so they are free. Missing: adding several songs at once, a view of plays in order
+with repeats kept, an autoplay mark, and a "New playlist" row in the picker. The new direction is to
+extend Recent and the picker. Details wait for the grilling answers. P01 (#18) is unchanged.
+
 ## Recommendation
 
 1. Fix context tracking first. The real daemon sends no `context_uri` in `metadata` events, so the

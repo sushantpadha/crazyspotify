@@ -18,7 +18,7 @@ Planning only, no product code changed. Checked against `0d0c162`; build and tes
 N1, #16, #13 and N2 touch different files and can run in parallel. #9 waits for N2. #14 and #9
 both touch `ui/v1/app/edit.go`, so run them one after the other.
 
-## N1 Playing context is lost with the real daemon (new bug)
+## N1 (#18) Playing context is lost with the real daemon (new bug)
 
 - Cause (proven from the daemon source): `metadata` carries `ApiTrack`, which has no `context_uri`.
   The app reads the context only from `metadata`. The fake daemon and the demo add the field, so
@@ -60,7 +60,7 @@ both touch `ui/v1/app/edit.go`, so run them one after the other.
 - Tests: hold the fake Web API handler open, drop, release, assert nothing on disk; same for a
   first fetch; `TestChangedSnapshotDropsPlaylistPages` still passes.
 
-## N2 Filter uses an old copy after an edit (new bug)
+## N2 (#19) Filter uses an old copy after an edit (new bug)
 
 - `medialist` keeps every page in `fullSrc` once a filter has loaded them, and nothing clears it.
 - Proven: open and close the filter, remove a song with `x`, filter again. The removed song is still
