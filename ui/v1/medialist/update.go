@@ -98,8 +98,17 @@ func (m *Model) ApplyPagination(info common.PaginationInfo, request common.Media
 // PageRequest is the request that reloads the page on screen. False before the
 // first load, while loading and while a filter is active.
 func (m *Model) PageRequest() (common.MediaRequest, bool) {
+	if m.filter.on {
+		return common.MediaRequest{}, false
+	}
+	return m.EditRequest()
+}
+
+// EditRequest is PageRequest after an edit of the list: an active filter does
+// not stop it, because the rows it holds are out of date (see Refresh).
+func (m *Model) EditRequest() (common.MediaRequest, bool) {
 	page := m.pagination.CurrentPage
-	if m.state != Ready || m.filter.on || page < 1 || page > len(m.pagination.history) {
+	if m.state != Ready || page < 1 || page > len(m.pagination.history) {
 		return common.MediaRequest{}, false
 	}
 	r := m.request

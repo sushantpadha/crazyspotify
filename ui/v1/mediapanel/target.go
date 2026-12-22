@@ -56,7 +56,7 @@ func (m *Model) MoveSelected(delta int) bool {
 func (m *Model) ReloadPlaylists() tea.Cmd {
 	p := m.panelForKind(common.Playlists)
 	if p.depth() == 1 {
-		req, ok := p.activeList().PageRequest()
+		req, ok := p.activeList().EditRequest()
 		if !ok {
 			return nil
 		}

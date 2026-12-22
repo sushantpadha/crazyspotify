@@ -85,6 +85,14 @@ func (m *Model) SetContent(entities []common.Entity, kind common.ListKind, pagin
 	return m.mediaPanel.SetContent(entities, kind, pagination, request)
 }
 
+// EditRequest is RefreshRequest after an edit; see mediapanel.
+func (m *Model) EditRequest() (common.MediaRequest, bool) {
+	if !m.IsOpen() {
+		return common.MediaRequest{}, false
+	}
+	return m.mediaPanel.EditRequest()
+}
+
 // RefreshRequest is the page on screen as a reload request; see mediapanel.
 func (m *Model) RefreshRequest() (common.MediaRequest, bool) {
 	if !m.IsOpen() {

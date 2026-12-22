@@ -1,6 +1,8 @@
 package medialist
 
 import (
+	"slices"
+
 	"charm.land/bubbles/v2/list"
 	"charm.land/bubbles/v2/paginator"
 	"charm.land/lipgloss/v2"
@@ -145,7 +147,18 @@ func (m *Model) MoveSelected(delta int) bool {
 	if !aok || !bok {
 		return false
 	}
+	// m.items (what ClearFilter restores) trades the two rows as well. It is
+	// copied first: the slice is shared with whoever delivered it.
+	index := func(e common.Entity) int {
+		return slices.IndexFunc(m.items, func(o common.Entity) bool { return sameEntity(o, e) && o.Pos == e.Pos })
+	}
+	ia, ib := index(a.entity), index(b.entity)
 	a.entity.Pos, b.entity.Pos = b.entity.Pos, a.entity.Pos
+	if ia >= 0 && ib >= 0 {
+		m.items = slices.Clone(m.items)
+		m.items[ia], m.items[ib] = b.entity, a.entity
+	}
+	m.fullSrc = nil
 	items[i], items[j] = b, a
 	m.list.SetItems(items)
 	m.list.Select(j)
