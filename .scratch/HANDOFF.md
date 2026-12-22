@@ -19,7 +19,8 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 
 Tracking issue: #17 "Road to v0.3.0" (#9, #13, #14, #15, #16, #4). #9 is grilled; #16 needs triage.
 
-Planned on 2026-12-22, nothing built yet. Each plan ends with questions for the user; get answers
+Planned on 2026-12-22. Fixes for #13, #16, #18 and #19 are built and merged into `lane/v030-fixes`,
+waiting for the user to try them; #16 also needs a `make qa-live S=02` run. The rest is not built. Each plan ends with questions for the user; get answers
 before writing tickets.
 
 - `.scratch/v0.3.0/plan.md`: the open issues, a cause for #16, and two new bugs (#18, #19).
