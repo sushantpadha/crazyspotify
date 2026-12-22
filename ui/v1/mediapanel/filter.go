@@ -12,6 +12,7 @@ func (m *Model) TypingActive() bool {
 }
 
 func (m *Model) startFilter() tea.Cmd {
+	m.ClearRun()
 	l := m.activePanel().activeList()
 	cmd := l.BeginFilter()
 	if l.NeedsFullLoad() {

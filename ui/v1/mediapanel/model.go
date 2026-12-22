@@ -11,6 +11,7 @@ import (
 	"github.com/sushantpadha/crazyspotify/core/utils"
 	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 	"github.com/sushantpadha/crazyspotify/ui/v1/medialist"
+	"github.com/sushantpadha/crazyspotify/ui/v1/runselect"
 	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 )
 
@@ -40,6 +41,7 @@ type Model struct {
 	infoOpen      bool
 	infoViewport  viewport.Model
 	infoSelection string
+	run           runselect.Selection // rows selected in Recent's Played view; see run.go
 }
 
 type panel struct {
@@ -175,6 +177,7 @@ func (m *Model) submitSearch() tea.Cmd {
 }
 
 func (m *Model) applySearch(query string) tea.Cmd {
+	m.ClearRun()
 	m.searchQuery = query
 	m.searchInput.SetValue(query)
 	if m.activePanel().kind == common.Recent { // Recent is not searchable: search tracks
@@ -186,6 +189,7 @@ func (m *Model) applySearch(query string) tea.Cmd {
 }
 
 func (m *Model) clearSearchAndReload() tea.Cmd {
+	m.ClearRun()
 	m.searchQuery = ""
 	m.searchInput.Reset()
 	m.blurSearch()

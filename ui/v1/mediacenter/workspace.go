@@ -129,3 +129,8 @@ func (m *Model) MoveSelected(delta int) bool {
 
 // ReloadPlaylists refreshes the playlist list after the library changed.
 func (m *Model) ReloadPlaylists() tea.Cmd { return m.mediaPanel.ReloadPlaylists() }
+
+// Run, RunActive and ClearRun are the selection in Recent's Played view; see mediapanel.
+func (m *Model) Run() []common.Entity { return m.mediaPanel.Run() }
+func (m *Model) RunActive() bool      { return m.mediaPanel.RunActive() }
+func (m *Model) ClearRun()            { m.mediaPanel.ClearRun() }
