@@ -112,7 +112,8 @@ func (t *Tracker) OnEvent(ev models.PlayerEvent) (Entry, bool) {
 		}
 	case models.EventTypePlaying:
 		t.playing = true
-	case models.EventTypePaused, models.EventTypeStopped:
+	case models.EventTypePaused, models.EventTypeStopped, models.EventTypeDisconnected:
+		// with events lost, nobody knows what is heard: the clock stops
 		t.playing = false
 	}
 	// Seeks need nothing: only elapsed playing time counts, never position.

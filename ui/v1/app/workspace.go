@@ -238,6 +238,9 @@ func (f *pinFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		if msg.Overlay != pinAddOverlayID {
 			return nil, false
 		}
+		if !m.overlayOpen(pinAddOverlayID) { // a second y
+			return nil, true
+		}
 		m.closeOverlay()
 		if uris, _ := msg.Row.Data.([]string); msg.Yes {
 			return f.add(m, uris), true

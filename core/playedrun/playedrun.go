@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"sync"
 	"time"
 )
 
@@ -42,10 +43,16 @@ func Order(newestFirst []string) []string {
 	return out
 }
 
+// adding covers a check and its add, so two adds at once (auto-add and a run)
+// cannot both find a song missing and both send it.
+var adding sync.Mutex
+
 // Add appends uris to the playlist, one batch after another, and stops at the
 // first failure. With check set it first asks about every batch and sends only
 // the missing songs. timeout bounds each call, not the whole add.
 func Add(lib Library, timeout time.Duration, playlistURI string, uris []string, check bool) Result {
+	adding.Lock()
+	defer adding.Unlock()
 	call := func(f func(context.Context) error) error {
 		ctx, cancel := context.WithTimeout(context.Background(), timeout)
 		defer cancel()

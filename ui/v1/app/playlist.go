@@ -176,6 +176,9 @@ func (f *playlistFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		if msg.Overlay != playlistOverlayID {
 			return nil, false
 		}
+		if !m.overlayOpen(playlistOverlayID) { // a second enter
+			return nil, true
+		}
 		if msg.Row.Always {
 			f.askName(m)
 			return nil, true
@@ -212,7 +215,7 @@ func (f *playlistFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		if msg.Overlay != playlistOverlayID {
 			return nil, false
 		}
-		if msg.Yes {
+		if msg.Yes && m.overlayOpen(playlistOverlayID) { // not a second y
 			return f.add(m, msg.Row), true
 		}
 		return nil, true

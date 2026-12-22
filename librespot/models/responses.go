@@ -49,9 +49,10 @@ const (
 	EventTypeRepeatContext EventType = "repeat_context"
 	EventTypeRepeatTrack   EventType = "repeat_track"
 
-	// EventTypeReconnected is made by the app, not the daemon: the event socket
-	// is back after a drop.
-	EventTypeReconnected EventType = "reconnected"
+	// EventTypeDisconnected and EventTypeReconnected are made by the app, not
+	// the daemon: the event socket dropped, and it is back.
+	EventTypeDisconnected EventType = "disconnected"
+	EventTypeReconnected  EventType = "reconnected"
 )
 
 type EventEnvelope struct {
