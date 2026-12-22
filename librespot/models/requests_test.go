@@ -44,6 +44,19 @@ func TestIsReplayableContextOnlyAcceptsAlbumsAndPlaylists(t *testing.T) {
 	}
 }
 
+func TestIsAutoplayContext(t *testing.T) {
+	for uri, want := range map[string]bool{
+		"spotify:station:track:1": true,
+		"spotify:playlist:1":      false,
+		"spotify:album:1":         false,
+		"":                        false,
+	} {
+		if got := IsAutoplayContext(uri); got != want {
+			t.Errorf("IsAutoplayContext(%q) = %v, want %v", uri, got, want)
+		}
+	}
+}
+
 func TestDecodersReadDaemonJSON(t *testing.T) {
 	h, err := DecodeHealthResponse([]byte(`{"playback_ready":true}`))
 	if err != nil || !h.PlaybackReady {
