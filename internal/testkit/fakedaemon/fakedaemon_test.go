@@ -4,8 +4,12 @@ import (
 	"context"
 	"net/http"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/coder/websocket"
+	"github.com/coder/websocket/wsjson"
 
 	"github.com/sushantpadha/crazyspotify/core/player"
 	"github.com/sushantpadha/crazyspotify/internal/testkit/fakedaemon"
@@ -115,5 +119,41 @@ func TestAsyncLoadDropsEarlySeekAndShuffle(t *testing.T) {
 	}
 	if got := s.Dropped(); len(got) != 1 {
 		t.Fatalf("Dropped() after load = %+v, want only the early seek", got)
+	}
+}
+
+func TestEmitMetadataHasTheRealWireShape(t *testing.T) {
+	s := fakedaemon.New(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	conn, _, err := websocket.Dial(ctx, "ws"+strings.TrimPrefix(s.URL(), "http")+"/events", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.CloseNow()
+	if err := s.WaitConnected(ctx); err != nil {
+		t.Fatalf("WaitConnected() = %v", err)
+	}
+
+	s.Emit(models.PlayerEvent{Type: models.EventTypeMetadata, Metadata: &models.MetadataEventData{
+		URI: "spotify:track:t1", ContextURI: "spotify:playlist:p1"}})
+	for _, want := range []models.EventType{models.EventTypeWillPlay, models.EventTypeMetadata} {
+		var env struct {
+			Type models.EventType
+			Data map[string]any
+		}
+		if err := wsjson.Read(ctx, conn, &env); err != nil {
+			t.Fatal(err)
+		}
+		uri, hasContext := env.Data["context_uri"]
+		if env.Type != want || env.Data["uri"] != "spotify:track:t1" {
+			t.Fatalf("event = %s %v, want %s", env.Type, env.Data, want)
+		}
+		if want == models.EventTypeWillPlay && uri != "spotify:playlist:p1" {
+			t.Fatalf("will_play context_uri = %v", uri)
+		}
+		if want == models.EventTypeMetadata && hasContext {
+			t.Fatalf("metadata carries context_uri: %v", env.Data)
+		}
 	}
 }

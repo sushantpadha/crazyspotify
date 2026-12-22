@@ -36,6 +36,9 @@ type ResolveTracksResponse struct {
 type EventType string
 
 const (
+	// EventTypeWillPlay precedes every metadata event. The librespot package
+	// consumes it; it never reaches the app.
+	EventTypeWillPlay EventType = "will_play"
 	EventTypeMetadata EventType = "metadata"
 	EventTypePlaying  EventType = "playing"
 	EventTypePaused   EventType = "paused"
@@ -52,7 +55,15 @@ type EventEnvelope struct {
 	Data json.RawMessage `json:"data"`
 }
 
+type WillPlayEventData struct {
+	ContextURI string `json:"context_uri"`
+	URI        string `json:"uri"`
+	PlayOrigin string `json:"play_origin"`
+}
+
 type MetadataEventData struct {
+	// ContextURI is not sent by the daemon: the librespot package fills it from
+	// the events around it.
 	ContextURI    string   `json:"context_uri"`
 	URI           string   `json:"uri"`
 	Name          string   `json:"name"`
@@ -95,6 +106,7 @@ type VolumeEventData struct {
 
 type PlayerEvent struct {
 	Type     EventType
+	WillPlay *WillPlayEventData
 	Metadata *MetadataEventData
 	Playing  *PlayingEventData
 	Paused   *PausedEventData

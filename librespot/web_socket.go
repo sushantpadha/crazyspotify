@@ -92,6 +92,9 @@ func (s *eventSocket) connectAndRead() error {
 	defer conn.Close(websocket.StatusNormalClosure, "")
 	logger.Log.Info().Str("url", wsURL).Msg("connected to event websocket")
 
+	// Per connection: after a reconnect or a daemon restart the old context may
+	// be wrong, and no context is better than a stale one.
+	var tracker contextTracker
 	for {
 		select {
 		case <-s.done:
@@ -116,12 +119,41 @@ func (s *eventSocket) connectAndRead() error {
 			continue
 		}
 
+		if !tracker.apply(&event) {
+			continue
+		}
+
 		select {
 		case s.events <- event:
 		case <-s.done:
 			return nil
 		}
 	}
+}
+
+// contextTracker supplies the context of metadata events, which the daemon
+// sends without one. Every other event naming a context_uri reports the context
+// in force, so the last one seen wins, empty included (nothing to carry over).
+// It is not matched by track URI: Spotify relinks tracks.
+type contextTracker struct{ uri string }
+
+// apply updates the context from ev or fills it in, and reports whether ev is
+// to be passed on.
+func (c *contextTracker) apply(ev *models.PlayerEvent) bool {
+	switch {
+	case ev.WillPlay != nil:
+		c.uri = ev.WillPlay.ContextURI
+		return false
+	case ev.Playing != nil:
+		c.uri = ev.Playing.ContextURI
+	case ev.Paused != nil:
+		c.uri = ev.Paused.ContextURI
+	case ev.Seek != nil:
+		c.uri = ev.Seek.ContextURI
+	case ev.Metadata != nil && ev.Metadata.ContextURI == "":
+		ev.Metadata.ContextURI = c.uri
+	}
+	return true
 }
 
 func toWebSocketURL(serverURL string) string {

@@ -10,7 +10,7 @@ func TestDecodePlayerEventMetadata(t *testing.T) {
 	raw := `{
 		"type": "metadata",
 		"data": {
-			"context_uri": "spotify:album:album-id",
+			
 			"uri": "spotify:track:track-id",
 			"name": "Track",
 			"artist_names": ["Artist One", "Artist Two"],
@@ -34,8 +34,8 @@ func TestDecodePlayerEventMetadata(t *testing.T) {
 	if event.Playing != nil || event.Paused != nil || event.Stopped != nil || event.Seek != nil || event.Volume != nil {
 		t.Fatalf("non-metadata payloads should be nil: %#v", event)
 	}
-	if event.Metadata.ContextURI != "spotify:album:album-id" || event.Metadata.URI != "spotify:track:track-id" {
-		t.Fatalf("metadata URIs = %q/%q, want album context and track URI", event.Metadata.ContextURI, event.Metadata.URI)
+	if event.Metadata.ContextURI != "" || event.Metadata.URI != "spotify:track:track-id" {
+		t.Fatalf("metadata URIs = %q/%q, want no context and the track URI", event.Metadata.ContextURI, event.Metadata.URI)
 	}
 	if event.Metadata.Name != "Track" || event.Metadata.AlbumName != "Album" {
 		t.Fatalf("metadata names = %q/%q, want Track/Album", event.Metadata.Name, event.Metadata.AlbumName)
@@ -57,6 +57,16 @@ func TestDecodePlayerEventTransportPayloads(t *testing.T) {
 		raw    string
 		assert func(t *testing.T, event PlayerEvent)
 	}{
+		{
+			name: "will_play",
+			raw:  `{"type":"will_play","data":{"context_uri":"spotify:playlist:p","uri":"spotify:track:t","play_origin":"crazyspotify"}}`,
+			assert: func(t *testing.T, event PlayerEvent) {
+				t.Helper()
+				if event.WillPlay == nil || event.WillPlay.ContextURI != "spotify:playlist:p" || event.WillPlay.URI != "spotify:track:t" {
+					t.Fatalf("event.WillPlay = %#v", event.WillPlay)
+				}
+			},
+		},
 		{
 			name: "playing",
 			raw:  `{"type":"playing","data":{"context_uri":"spotify:playlist:p","uri":"spotify:track:t","resume":true,"play_origin":"crazyspotify"}}`,
