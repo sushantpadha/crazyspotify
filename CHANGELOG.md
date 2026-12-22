@@ -15,6 +15,7 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 
 - Adding songs to a playlist is no longer retried after a dropped connection, which could add them twice. (#23)
 - Adding a song to the pinned playlist through the `+` picker refreshes the pinned column. (#24)
+- After a lost connection to the daemon, history and resume pick up the song that is playing now, and the gap does not count as listening. (#29)
 - History, Recent contexts, resume and the queue header know which album or playlist is playing. (#18)
 - The player timer and synced lyrics catch up after the app stalls or loses its connection to the daemon. (#16)
 - Filtering a playlist after removing or moving a song shows the current songs. (#19)

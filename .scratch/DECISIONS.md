@@ -59,6 +59,7 @@ they are heard.
 - A song already in the playlist is skipped silently.
 - Changing, removing, deleting or unfollowing the pin turns auto-add off with a notice. A rename
   does not. It is off after a restart and works with history recording off.
+- Time during a lost daemon connection or a crash does not count as listening. *(orchestrator)*
 - One add at a time. A failed song is tried again with the next one. 403 or 404 turns auto-add off.
   Three failures in a row give one notice. *(orchestrator)*
 - While on, `● auto-add: X` shows in the pinned column title in full screen and before the help
