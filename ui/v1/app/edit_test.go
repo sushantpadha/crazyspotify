@@ -381,7 +381,7 @@ func TestRenameDropsPlaylistCache(t *testing.T) {
 func TestRemoveWaitsForMovesInFlight(t *testing.T) {
 	h := editHarness(t)
 	openSongs(h)
-	h.m.features[4].(*editFeature).moves.Add(playlistedit.Move{Playlist: pl01, URI: trR1, From: 0, To: 1}) // in flight
+	h.m.features[5].(*editFeature).moves.Add(playlistedit.Move{Playlist: pl01, URI: trR1, From: 0, To: 1}) // in flight
 	h.Key("x")
 	if len(writes(h)) != 0 || !strings.Contains(h.View(), "Still saving moves") {
 		t.Fatalf("x sent while a move was in flight: %+v", h.daemon.Requests())
@@ -417,7 +417,7 @@ func TestFailedMoveDropsQueuedMoves(t *testing.T) {
 	h := editHarness(t)
 	openSongs(h)
 	before := songRows(h.View())
-	f := h.m.features[4].(*editFeature)
+	f := h.m.features[5].(*editFeature)
 	f.moves.Add(playlistedit.Move{Playlist: pl01, URI: trR1, From: 0, To: 1}) // in flight
 	h.Key("J")                                                                // queued behind it
 	if len(writes(h)) != 0 {

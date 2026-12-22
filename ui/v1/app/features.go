@@ -39,7 +39,8 @@ func (noFeature) ready(*Model) tea.Cmd                        { return nil }
 func (noFeature) event(*Model, models.PlayerEvent) tea.Cmd    { return nil }
 
 func newFeatures() []feature {
-	return []feature{&repeatFeature{}, &likeFeature{}, &pinFeature{}, &playlistFeature{}, &editFeature{}, &outputFeature{}, &queueFeature{}, &settingsFeature{}, &cacheFeature{}, &seekFeature{}, &resyncFeature{}}
+	picker := &playlistFeature{}
+	return []feature{&repeatFeature{}, &likeFeature{}, &runFeature{picker: picker}, &pinFeature{}, picker, &editFeature{}, &outputFeature{}, &queueFeature{}, &settingsFeature{}, &cacheFeature{}, &seekFeature{}, &resyncFeature{}}
 }
 
 func (m *Model) handleFeatureKey(msg tea.Msg, typing bool) (tea.Cmd, bool) {
