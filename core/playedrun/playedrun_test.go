@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"sync"
 	"testing"
 	"time"
 )
@@ -59,5 +60,50 @@ func TestNotice(t *testing.T) {
 		if got := r.Notice("X"); got != want {
 			t.Errorf("Notice = %q, want %q", got, want)
 		}
+	}
+}
+
+// sharedLib is a playlist whose check is slow enough for a second add to run
+// into it.
+type sharedLib struct {
+	mu    sync.Mutex
+	has   map[string]bool
+	added []string
+}
+
+func (l *sharedLib) PlaylistContains(_ context.Context, _ string, uris []string) (map[string]bool, error) {
+	l.mu.Lock()
+	has := map[string]bool{}
+	for _, u := range uris {
+		has[u] = l.has[u]
+	}
+	l.mu.Unlock()
+	time.Sleep(20 * time.Millisecond)
+	return has, nil
+}
+
+func (l *sharedLib) PlaylistAddTracks(_ context.Context, _ string, uris []string) error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	for _, u := range uris {
+		l.has[u] = true
+	}
+	l.added = append(l.added, uris...)
+	return nil
+}
+
+func TestAddsAtTheSameTimeSendASongOnce(t *testing.T) {
+	lib := &sharedLib{has: map[string]bool{}}
+	var wg sync.WaitGroup
+	for range 2 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			Add(lib, time.Second, "pl", []string{"a"}, true)
+		}()
+	}
+	wg.Wait()
+	if !slices.Equal(lib.added, []string{"a"}) {
+		t.Fatalf("added %v", lib.added)
 	}
 }

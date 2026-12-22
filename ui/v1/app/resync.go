@@ -35,7 +35,12 @@ func (*resyncFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		return nil, false
 	}
 	st := done.status
-	var cmd tea.Cmd
+	var cmds []tea.Cmd
+	// history and session missed the same events as the screen did
+	follow := func(ev models.PlayerEvent) {
+		m.session.OnEvent(ev)
+		cmds = append(cmds, m.playRecorded(m.history.OnEvent(ev)))
+	}
 	m.playing = !st.Paused && !st.Stopped
 	switch t := st.Track; {
 	case t == nil:
@@ -44,11 +49,21 @@ func (*resyncFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 			URI: t.URI, Name: t.Name, ArtistNames: t.ArtistNames, AlbumName: t.AlbumName,
 			Position: t.Position, Duration: t.Duration,
 		}}
+		if st.ContextURI != nil {
+			ev.Metadata.ContextURI = *st.ContextURI
+		}
 		m.applyPlayerEvent(ev)
-		cmd = m.lyricsOnEvent(ev)
+		follow(ev)
+		cmds = append(cmds, m.lyricsOnEvent(ev))
 	default:
 		m.songInfo.Position, m.songInfo.Duration = t.Position, t.Duration
 	}
+	// after the track, so the time counts for the one playing now
+	if m.playing {
+		follow(models.PlayerEvent{Type: models.EventTypePlaying})
+	} else {
+		follow(models.PlayerEvent{Type: models.EventTypePaused})
+	}
 	m.updatePlayerStatus()
-	return cmd, true
+	return tea.Batch(cmds...), true
 }

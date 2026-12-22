@@ -46,6 +46,10 @@ func addSongsCmd(m *Model, job addJob, check bool) tea.Cmd {
 }
 
 func (f *runFeature) start(m *Model, job addJob, check bool) tea.Cmd {
+	if f.adding {
+		m.showNotice("Still adding")
+		return nil
+	}
 	f.adding = true
 	return addSongsCmd(m, job, check)
 }
@@ -90,6 +94,9 @@ func (f *runFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		if msg.Overlay != runAddOverlayID {
 			return nil, false
 		}
+		if !m.overlayOpen(runAddOverlayID) { // a second y
+			return nil, true
+		}
 		m.closeOverlay()
 		if job, ok := msg.Row.Data.(addJob); ok && msg.Yes {
 			return f.start(m, job, false), true
@@ -103,6 +110,12 @@ func (f *runFeature) done(m *Model, job addJob, res playedrun.Result) tea.Cmd {
 	f.adding = false
 	if res.CheckFailed {
 		logger.Log.Warn().Err(res.Err).Msg("checking the playlist failed")
+		// the answer can be seconds late: a question must not take over what
+		// the user is typing now, or its y would confirm it
+		if m.overlay != nil || m.textInputFocused() {
+			m.showNotice(fmt.Sprintf("Couldn't check %s, nothing added", job.name))
+			return nil
+		}
 		m.openOverlay(overlay.New(overlay.Config{ID: runAddOverlayID, Title: "Add to " + job.name}))
 		m.overlay.Ask(fmt.Sprintf("Couldn't check %s, add anyway?", job.name), overlay.Row{Data: job})
 		return nil
