@@ -10,6 +10,3 @@ func (m *Model) SongList() *medialist.Model {
 	}
 	return m.mediaPanel.SongList()
 }
-
-// MarkStale has the browser reload playlist's songs when they are next shown.
-func (m *Model) MarkStale(playlist string) { m.mediaPanel.MarkStale(playlist) }

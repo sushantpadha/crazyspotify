@@ -109,13 +109,16 @@ func (f *pinFeature) loaded(m *Model, msg pinnedLoadedMsg) tea.Cmd {
 		m.showActionError("Load pinned playlist", msg.err)
 		return nil
 	}
+	if !msg.tail && f.edit.pending(m, msg.uri) {
+		f.edit.owe(msg.uri)
+		if s.loaded > 0 {
+			return nil // a reload, maybe in the old order; a first load shows
+		}
+	}
 	var cmd tea.Cmd
-	switch {
-	case msg.tail:
+	if msg.tail {
 		cmd = m.mediaCenter.AppendPinned(msg.entities)
-	case f.edit.moves.Busy() && f.edit.moves.Head().Playlist == msg.uri:
-		return nil // the old order; the last move reloads
-	default:
+	} else {
 		cmd = m.mediaCenter.SetPinnedContent(msg.entities)
 		s.stale = false
 	}

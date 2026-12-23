@@ -94,21 +94,6 @@ func (m *Model) fetchEdgePage() tea.Cmd {
 	return func() tea.Msg { return edgePageMsg{move: h, res: load()} }
 }
 
-// movesDone runs when the queue has drained under a held move. The page on
-// screen is not reloaded, as the neighbour page is about to replace it.
-func (f *editFeature) movesDone(m *Model, playlist string) tea.Cmd {
-	var cmds []tea.Cmd
-	if playlist != m.edge.playlist {
-		cmds = append(cmds, f.refetchSongs(m, playlist))
-	} else {
-		m.mediaCenter.MarkStale(playlist) // should the held move come to nothing
-		if uri, _ := m.mediaCenter.Pinned(); uri == playlist {
-			cmds = append(cmds, loadPinnedCmd(m, uri))
-		}
-	}
-	return tea.Batch(append(cmds, m.fetchEdgePage())...)
-}
-
 // edgeLoaded shows the neighbour page with the song moved into it and queues
 // the request.
 func (f *editFeature) edgeLoaded(m *Model, msg edgePageMsg) tea.Cmd {

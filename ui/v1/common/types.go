@@ -70,6 +70,9 @@ type MediaRequest struct {
 	// ContextName is the display name of the playlist/album the request is
 	// about (EntityURI when opening one, ContextURI when playing from one).
 	ContextName string
+	// Moved is how many J/K moves of the playlist were over when its songs were
+	// asked for.
+	Moved int
 	// Refresh marks a reload of the page on screen after a background cache
 	// refetch: the list keeps the cursor on the same row.
 	Refresh bool

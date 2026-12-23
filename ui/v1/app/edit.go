@@ -26,9 +26,10 @@ const (
 
 type editFeature struct {
 	noFeature
-	lib    playlistedit.Library // the daemon's playlist listing, fetched at startup and after each change
-	moves  playlistedit.MoveQueue
-	rename string // URI the open name prompt renames; "" while it creates
+	lib     playlistedit.Library // the daemon's playlist listing, fetched at startup and after each change
+	moves   playlistedit.MoveQueue
+	reloads songReloads // see reloads.go
+	rename  string      // URI the open name prompt renames; "" while it creates
 }
 
 // editLibMsg is the library listing, loaded for the key pressed meanwhile.
@@ -263,17 +264,26 @@ func (f *editFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		m.showNotice("Removed " + msg.name)
 		return f.refetchSongs(m, msg.playlist), true
 	case editMovedMsg:
+		over := []string{msg.playlist}
+		if msg.err != nil { // the whole queue is dropped
+			over = append(over, f.moves.Playlists()...)
+		}
 		_, more := f.moves.Done(msg.err == nil)
+		for _, uri := range over {
+			f.finish(uri) // settle reloads it
+		}
 		switch {
 		case msg.err != nil:
 			m.edge = nil
-			return f.failed(m, "Move song", msg.playlist, msg.err), true
+			f.report(m, "Move song", msg.err)
 		case more:
 			return f.sendMove(m), true
 		case m.edge != nil && !m.edge.loading:
-			return f.movesDone(m, msg.playlist), true
+			return m.fetchEdgePage(), true
 		}
-		return f.refetchSongs(m, msg.playlist), true
+		return nil, true
+	case mediaLoadedMsg:
+		return nil, f.skip(m, msg.request) // else update.go shows it
 	case edgePageMsg:
 		return f.edgeLoaded(m, msg), true
 	case overlay.ConfirmMsg:
@@ -344,16 +354,20 @@ func (f *editFeature) libraryChanged(m *Model) tea.Cmd {
 	return tea.Batch(f.loadLib(m, nil), m.mediaCenter.ReloadPlaylists())
 }
 
-// failed reports a failed edit and leaves the lists as Spotify has them. A 409
-// means the playlist changed under us.
+// failed reports a failed edit and leaves the lists as Spotify has them.
 func (f *editFeature) failed(m *Model, action, playlist string, err error) tea.Cmd {
+	f.report(m, action, err)
+	return f.refetchSongs(m, playlist)
+}
+
+// report says why an edit failed. A 409 means the playlist changed under us.
+func (f *editFeature) report(m *Model, action string, err error) {
 	var se *player.StatusError
 	if errors.As(err, &se) && se.Code == http.StatusConflict {
 		m.showNotice("Playlist changed, refreshed")
 	} else {
 		m.showActionError(action, err)
 	}
-	return f.refetchSongs(m, playlist)
 }
 
 // refetchSongs reloads the song lists that show playlist: the pinned column
