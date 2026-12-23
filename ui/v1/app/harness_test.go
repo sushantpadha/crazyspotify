@@ -64,7 +64,7 @@ type harness struct {
 	// startup holds the requests made during startup, before the harness's Reset.
 	startup []fakedaemon.Request
 	art     *fakeArt // stands in for the cover fetcher
-	log     []string // "raw:..." for bytes sent past the renderer, "quit", in order
+	log     []string // "raw:..." for bytes sent past the renderer, in order
 }
 
 func newHarness(t *testing.T, w, h int) *harness {
@@ -175,10 +175,7 @@ func (h *harness) run(cmd tea.Cmd) {
 	}
 
 	switch msg := msg.(type) {
-	case nil:
-		return
-	case tea.QuitMsg:
-		h.log = append(h.log, "quit")
+	case nil, tea.QuitMsg:
 		return
 	case tea.RawMsg:
 		h.log = append(h.log, "raw:"+fmt.Sprint(msg.Msg))

@@ -30,7 +30,7 @@ func (m *Model) handleCrashInput(msg tea.Msg) (tea.Cmd, bool) {
 	}
 	switch k.String() {
 	case "q":
-		return m.quit(), true
+		return tea.Quit, true
 	case "ctrl+c":
 		return nil, false
 	case "r":

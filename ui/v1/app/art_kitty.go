@@ -1,10 +1,10 @@
 package app
 
 import (
+	"io"
 	"os"
 	"strconv"
 	"strings"
-	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/sushantpadha/crazyspotify/core/art"
@@ -19,10 +19,6 @@ import (
 // artImageID is the one image the app holds in the terminal.
 const artImageID = 181
 
-// quitFlush is long enough for a frame tick to write the delete: Bubble Tea
-// does not flush raw output when it shuts down.
-const quitFlush = 100 * time.Millisecond
-
 type kittyArt struct {
 	asked   bool
 	colours bool // 256 or more, so the id survives in a cell's colour
@@ -31,6 +27,7 @@ type kittyArt struct {
 	cover      *player.Cover // on the terminal or on its way
 	shown      bool          // cover has been written out
 	onTerminal bool          // there is an image to delete
+	sent       bool          // an image was ever sent; see releaseImage
 	seq        int           // of the newest send; older ones are dropped
 	w, h       int           // the window size at that send
 }
@@ -128,21 +125,14 @@ func (k *kittyArt) drop() tea.Cmd {
 	return tea.Raw(art.Delete(artImageID))
 }
 
-// resend sends the image again where the terminal may have lost it.
-func (a *artFeature) resend(m *Model) tea.Cmd {
-	if !a.kitty.shown || !a.kitty.images() {
-		return nil
-	}
-	return a.kitty.send(m)
-}
-
-// tick resends after a size change, at most once a tick while the window edge is
-// being dragged.
+// tick sends the image again after a size change, where the terminal may have
+// lost it: at most once a tick while the window edge is being dragged.
 func (a *artFeature) tick(m *Model) tea.Cmd {
-	if a.kitty.w == m.width && a.kitty.h == m.height {
+	k := &a.kitty
+	if !k.shown || !k.images() || (k.w == m.width && k.h == m.height) {
 		return nil
 	}
-	return a.resend(m)
+	return k.send(m)
 }
 
 func (a *artFeature) kittyMsg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
@@ -151,8 +141,6 @@ func (a *artFeature) kittyMsg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 	case tea.TerminalVersionMsg:
 		k.capable = !multiplexed() && hasPlaceholders(msg.Name)
 		return a.show(m), true
-	case tea.ResumeMsg: // entering the alternate screen again cleared its images
-		return a.resend(m), true
 	case kittyEncodedMsg:
 		if msg.seq != k.seq {
 			return nil, true
@@ -161,7 +149,7 @@ func (a *artFeature) kittyMsg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 			logger.Log.Debug().Err(msg.err).Msg("encoding the cover failed")
 			return nil, true
 		}
-		k.onTerminal = true
+		k.onTerminal, k.sent = true, true
 		seq := msg.seq
 		return tea.Sequence(tea.Raw(msg.data), func() tea.Msg { return kittyShownMsg{seq} }), true
 	case kittyShownMsg:
@@ -184,15 +172,16 @@ func (a *artFeature) askTerminal() tea.Cmd {
 	return tea.RequestTerminalVersion
 }
 
-// quit is tea.Quit, after freeing the terminal's image.
-func (m *Model) quit() tea.Cmd {
-	del := m.artFeature().kitty.drop()
-	if del == nil {
-		return tea.Quit
+// releaseImage frees the terminal's image. It runs once the program has stopped,
+// so it covers every way out: a key, a signal, an error. kitty keeps images per
+// screen and Bubble Tea has left the alternate one by now, so this goes back to
+// it (mode 47 does not clear it). The first delete is for a transmission that
+// was still queued and landed on this screen.
+func (m *Model) releaseImage(w io.Writer) {
+	a := m.artFeature()
+	if a == nil || !a.kitty.sent {
+		return
 	}
-	pause := func() tea.Msg {
-		time.Sleep(quitFlush)
-		return nil
-	}
-	return tea.Sequence(del, pause, tea.Quit)
+	del := art.Delete(artImageID)
+	_, _ = io.WriteString(w, del+"\x1b[?47h"+del+"\x1b[?47l")
 }

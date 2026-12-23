@@ -128,7 +128,9 @@ lyrics, the visualizer and its colours, resume and history on or off.
 The `art` style shows the album cover in place of the cassette, drawn in coloured block characters,
 or in ASCII on terminals with 16 colours or fewer. With this style on, crazyspotify fetches covers
 from Spotify's image servers. With the other styles it fetches none. A plain record is shown while
-a cover loads or when there is none.
+a cover loads or when there is none. kitty (0.28 or newer) and Ghostty show the real picture
+instead; inside tmux or screen the cover is drawn in blocks. `ui.art_mode: blocks` turns the real
+picture off.
 
 ![Settings menu](docs/assets/screens/settings.png)
 

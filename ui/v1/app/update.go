@@ -79,7 +79,7 @@ func (m *Model) handleShellInput(msg tea.Msg) (tea.Cmd, bool) {
 			m.help.ShowAll = !m.help.ShowAll
 			return nil, true
 		case key.Matches(msg, m.keys.Quit):
-			return m.quit(), true
+			return tea.Quit, true
 		case key.Matches(msg, m.keys.Redraw):
 			return tea.ClearScreen, true
 		}
@@ -117,7 +117,7 @@ func (m *Model) handleSystemMessages(msg tea.Msg) (tea.Cmd, bool) {
 	case fatalErrMsg:
 		return m.setFatalError(msg.err), true
 	case fatalQuitMsg:
-		return m.quit(), true
+		return tea.Quit, true
 	case uiauth.State:
 		if msg == uiauth.Authenticated {
 			logger.Log.Info().Msg("authenticated")

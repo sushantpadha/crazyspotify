@@ -257,18 +257,6 @@ func TestKittyResendsAfterASizeChange(t *testing.T) {
 	h.assertSent(0, 0)
 }
 
-// Coming back to the alternate screen clears its images.
-func TestKittyResendsAfterSuspend(t *testing.T) {
-	outsideMux(t)
-	withArt(t)
-	h := kittyHarness(t, colorprofile.TrueColor, kittyName)
-	h.Emit(coverSong("spotify:track:a", coverA))
-	h.sent()
-	h.Send(tea.ResumeMsg{})
-	h.assertSent(1, 0)
-	h.assertImage()
-}
-
 func TestKittyDeletesWhenSwitchedOff(t *testing.T) {
 	outsideMux(t)
 	for _, key := range []string{"ui.cassette", "ui.art_mode"} {
@@ -295,33 +283,30 @@ func TestKittyDeletesWhenSwitchedOff(t *testing.T) {
 	}
 }
 
-func TestKittyDeletesBeforeQuitting(t *testing.T) {
+// What runs after the program, however it ended.
+func TestKittyFreesTheImageOnExit(t *testing.T) {
 	outsideMux(t)
-	for name, quit := range map[string]func(h *harness){
-		"q":           func(h *harness) { h.Key("q") },
-		"ctrl+c":      func(h *harness) { h.Key("ctrl+c") },
-		"crash q":     func(h *harness) { h.m.Update(crashMsg()); h.Key("q") },
-		"fatal error": func(h *harness) { h.Send(fatalQuitMsg{}) },
-	} {
-		t.Run(name, func(t *testing.T) {
-			withArt(t)
-			h := kittyHarness(t, colorprofile.TrueColor, kittyName)
-			h.Emit(coverSong("spotify:track:a", coverA))
-			h.log = nil
-			quit(h)
-			want := []string{"raw:" + art.Delete(artImageID), "quit"}
-			if fmt.Sprintf("%q", h.log) != fmt.Sprintf("%q", want) {
-				t.Fatalf("got %q, want %q", h.log, want)
-			}
-		})
+	withArt(t)
+	h := kittyHarness(t, colorprofile.TrueColor, kittyName)
+	freed := func() string {
+		var b strings.Builder
+		h.m.releaseImage(&b)
+		return b.String()
 	}
-}
-
-func TestQuitSendsNothingWithoutAnImage(t *testing.T) {
-	h := newHarness(t, 80, 24)
-	h.Key("q")
-	if len(h.log) != 1 || h.log[0] != "quit" {
-		t.Fatalf("got %q", h.log)
+	if got := freed(); got != "" {
+		t.Fatalf("nothing was sent, wrote %q", got)
+	}
+	h.Emit(coverSong("spotify:track:a", coverA))
+	// on this screen, then on the alternate one, which holds the image
+	del := art.Delete(artImageID)
+	want := del + "\x1b[?47h" + del + "\x1b[?47l"
+	if got := freed(); got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+	// also after the style went off: that delete may not have been written
+	h.run(h.m.toggleSetting("ui.cassette"))
+	if got := freed(); got != want {
+		t.Fatalf("after switching off: %q", got)
 	}
 }
 
