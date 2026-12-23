@@ -76,6 +76,7 @@ The user gave these for the whole build, and wants it carried on without waiting
   (`TestSettingsOpenAndClose`, `RowKinds`, `StepsApplyToTransport`, `KeepComments`, `ResetAll`,
   `ActionRowHook`, and `TestSettingsMenuAppliesCassetteAndPanelWidth`). The settings tests move by a fixed
   number of rows and the new row shifts them; that is my reading of the failures and not confirmed.
+  The two quit tests press `q`; compare that with the Quit binding in `ui/v1/common/keys.go` before changing code.
 - Left: those tests, README, `docs/configuration.md`, and the check in real kitty. No screenshot has been taken yet.
   kitty 0.32.2 installs with `apt-get install kitty imagemagick xdotool` and needs `Xvfb`.
 - Look at `quit()`: it sleeps 100 ms so that the delete is written. Check that this is enough in real kitty.
