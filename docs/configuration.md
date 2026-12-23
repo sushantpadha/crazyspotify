@@ -32,7 +32,8 @@ The generated daemon config lives in `~/.config/crazyspotify/librespot/`. You do
 | `theme.name` | `default` | `default`, `gruvbox`, `mono`, `catppuccin`, `catppuccin-latte`, `nord`, `dracula`, `tokyo-night`, `rose-pine`, `rose-pine-dawn`, `solarized-dark` or `solarized-light`. `default`, `gruvbox` and `mono` keep the terminal's background; the others set the background and text colour while the app runs. `catppuccin-latte`, `rose-pine-dawn` and `solarized-light` are light. `mono` shows errors in reverse video. |
 | `theme.colors.<key>` | none | Override one theme colour with a quoted hex value such as `"#8ec07c"`. Keys: `muted`, `text`, `bright`, `accent`, `accent_dim`, `title`, `tape`, `ok`, `error`, `link`, `reel`, `label_bg`, `visualizer`. |
 | `ui.cassette` | `classic` | `classic`, `minimal` (one reel strip, title and progress) or `art` (the album cover, in blocks, or ASCII on terminals with 16 colours or fewer). With `art` the app fetches covers from Spotify's image servers; the other styles fetch none. |
-| `ui.art_mode` | `auto` | With `ui.cassette: art`, `auto` shows the real picture in kitty 0.28 or newer and in Ghostty, with 256 colours or more and outside tmux and screen. `blocks` draws the cover as text everywhere. |
+| `ui.art_mode` | `auto` | With `ui.cassette: art`, `auto` shows the real picture in kitty 0.28 or newer and in Ghostty, with 256 colours or more and outside tmux and screen. `blocks` draws the picture as text everywhere. A picture file named by `ui.art_file` is shown the same way as a cover. |
+| `ui.art_file` | none | Shown by the `art` style in place of the cover: `vinyl`, `cd` (both drawn in theme colours) or the path of a `.png`, `.jpg`, `.txt` or `.ans` file. See [Your own art](#your-own-art). |
 | `ui.panel_width` | `medium` | Side panel width: `narrow`, `medium` or `wide`. |
 | `lyrics.provider` | `lrclib` | The only provider today. |
 | `lyrics.enabled` | `false` | Shows lyrics under the player. Sends track, artist, album and duration to lrclib.net. |
@@ -49,6 +50,32 @@ The generated daemon config lives in `~/.config/crazyspotify/librespot/`. You do
 | `log_level` | `ERROR` | App log level. Logs go to `~/.config/crazyspotify/crazyspotify.log`. |
 
 `crazyspotify cache clear` (or "Clear cache" in the settings menu) deletes the cache.
+
+### Your own art
+
+```yaml
+ui:
+  cassette: art
+  art_file: ~/pictures/cat.ans
+```
+
+The value is a path, or `vinyl` or `cd`. A leading `~` is your home directory; give other paths in
+full. The file is read at startup and when the `art` style is switched on, so switch the style off
+and on to pick up an edit. While `ui.art_file` is set, no covers are fetched.
+
+| Type | Limits | How it is shown |
+| --- | --- | --- |
+| `.png`, `.jpg` | 2 MB, 2000 pixels a side | Drawn like a cover, keeping its shape. |
+| `.txt`, `.ans` | 256 KB, UTF-8 | Cut to 24 columns by 12 rows from the top left; smaller drawings are centred. |
+
+From a text file only printable characters, line breaks, tabs and colour codes (SGR) are used.
+Everything else is dropped, including cursor movement, so a drawing that positions text with cursor
+moves loses its layout. Save it with spaces instead. CP437 `.ans` files must be converted to UTF-8
+first. Combining marks and joined emoji are not kept. A file's own colours are used as they are and
+do not follow the theme.
+
+A file that is missing, too large, not a regular file or of another type shows a notice once and the
+record instead. The reason is written to the log.
 
 ## Login and token store
 

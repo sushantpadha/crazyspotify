@@ -129,8 +129,10 @@ The `art` style shows the album cover in place of the cassette, drawn in coloure
 or in ASCII on terminals with 16 colours or fewer. With this style on, crazyspotify fetches covers
 from Spotify's image servers. With the other styles it fetches none. A plain record is shown while
 a cover loads or when there is none. kitty (0.28 or newer) and Ghostty show the real picture
-instead; inside tmux or screen the cover is drawn in blocks. `ui.art_mode: blocks` turns the real
-picture off.
+instead of blocks; inside tmux or screen it is drawn in blocks. `ui.art_mode: blocks` turns the
+real picture off. `ui.art_file` shows a picture or text drawing of your own instead, or a
+built-in record (`vinyl`) or disc (`cd`); see
+[docs/configuration.md](docs/configuration.md#your-own-art).
 
 ![Settings menu](docs/assets/screens/settings.png)
 

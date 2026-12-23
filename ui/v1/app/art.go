@@ -23,7 +23,7 @@ type ArtFetcher interface {
 var newArtFetcher = func() ArtFetcher { return art.NewFetcher() }
 
 // artFeature follows the track's cover for ui.cassette: art. It only asks for
-// one while that style is on.
+// one while that style is on and ui.art_file is unset.
 type artFeature struct {
 	noFeature
 	fetcher ArtFetcher
@@ -35,6 +35,7 @@ type artFeature struct {
 	gen     int           // of the newest fetch; older results are dropped
 	cancel  context.CancelFunc
 	kitty   kittyArt // the real image, where the terminal has it
+	own     ownArt   // ui.art_file, which takes the cover's place
 }
 
 type artMsg struct {
@@ -54,6 +55,9 @@ func (m *Model) artFeature() *artFeature {
 
 // picture chooses what the slot shows. nil is the built-in vinyl.
 func (a *artFeature) picture() player.Picture {
+	if a.own.value != "" {
+		return a.own.picture
+	}
 	if a.cover == nil {
 		return nil
 	}
@@ -75,11 +79,13 @@ func (a *artFeature) track(m *Model, uri, url string) tea.Cmd {
 
 // sync brings the fetch and the slot in line with the track and the style.
 func (a *artFeature) sync(m *Model) tea.Cmd {
-	want := ""
-	if utils.GetConfig().UI.Cassette == utils.CassetteArt {
-		want = a.url
+	want, own := "", ""
+	if ui := utils.GetConfig().UI; ui.Cassette == utils.CassetteArt {
+		if own = ui.ArtFile; own == "" {
+			want = a.url
+		}
 	}
-	if want == a.want {
+	if want == a.want && own == a.own.value {
 		return a.show(m)
 	}
 	if a.cancel != nil {
@@ -88,18 +94,19 @@ func (a *artFeature) sync(m *Model) tea.Cmd {
 	}
 	a.gen++
 	a.want, a.cover, a.failed = want, nil, false
-	show := a.show(m)
-	if want == "" {
-		return show
+	load := a.own.set(own, a.gen)
+	var fetch tea.Cmd
+	if want != "" {
+		ctx, cancel := context.WithCancel(context.Background())
+		a.cancel = cancel
+		fetcher, gen := a.fetcher, a.gen
+		fetch = func() tea.Msg {
+			img, err := fetcher.Fetch(ctx, want)
+			return artMsg{gen: gen, img: img, err: err}
+		}
 	}
-	ctx, cancel := context.WithCancel(context.Background())
-	a.cancel = cancel
-	fetcher, gen := a.fetcher, a.gen
-	fetch := func() tea.Msg {
-		img, err := fetcher.Fetch(ctx, want)
-		return artMsg{gen: gen, img: img, err: err}
-	}
-	return tea.Batch(show, fetch)
+	// after the fetch is set up, so that show knows a cover is on its way
+	return tea.Batch(a.show(m), load, fetch)
 }
 
 func (a *artFeature) event(m *Model, ev models.PlayerEvent) tea.Cmd {
@@ -118,6 +125,16 @@ func (a *artFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		a.kitty.colours = p == colorprofile.TrueColor || p == colorprofile.ANSI256
 		cmd := tea.Batch(a.askTerminal(), a.show(m))
 		return cmd, cmd != nil
+	case ownArtMsg:
+		if msg.gen != a.gen {
+			return nil, true
+		}
+		if msg.err != nil {
+			a.own.warn(m, msg.err)
+		} else {
+			a.own.picture = msg.picture
+		}
+		return a.show(m), true
 	case artMsg:
 		if msg.gen != a.gen {
 			return nil, true
@@ -127,13 +144,15 @@ func (a *artFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		if msg.err != nil {
 			a.failed = true
 			logger.Log.Debug().Err(msg.err).Msg("fetching the cover failed")
-			return nil, true
+			return a.show(m), true
 		}
 		a.cover = &player.Cover{Image: msg.img}
 		return a.show(m), true
 	}
 	return a.kittyMsg(m, msg)
 }
+
+func (a *artFeature) ready(m *Model) tea.Cmd { return a.sync(m) }
 
 func coverURL(u *string) string {
 	if u == nil {

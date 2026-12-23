@@ -177,6 +177,7 @@ func newHelpModel() help.Model {
 func Run() error {
 	model := NewModel()
 	_, err := tea.NewProgram(model).Run()
+	model.releaseImage(os.Stdout)
 	model.shutdown()
 	return err
 }
@@ -205,7 +206,6 @@ func (m *Model) setSize(width, height int) {
 }
 
 func (m *Model) shutdown() {
-	m.releaseImage(os.Stdout)
 	m.visualizer.Stop()
 	m.hooks.Close()
 	m.session.Save(m.player.Shuffled())

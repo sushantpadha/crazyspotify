@@ -49,7 +49,7 @@ v0.3.0 work is tracked in issue #17. Lanes run in this order, each merged into `
 | H Played and auto-add | `played` | #20, #21, #22, #23, #24, #25, #26 | none: each needs the one before | in `v0.3.0` |
 | K Known limits | `limits` | #27, #28, #9, #29 | #29 beside #27; #9 after #28 (both touch song moves) | in `v0.3.0` |
 | T Themes | `themes` | #15, #30, #31 | none; do not ship #30 without #31 | in `v0.3.0` |
-| V Album art | `art` | #32, #33, #34, #35 | #34 and #35 after #33 | |
+| V Album art | `art` | #32, #33, #34, #35 | #34 and #35 after #33 | #32 and #33 on `lane/art`; #34 and #35 half built |
 
 #14 closed with #27 and #28.
 

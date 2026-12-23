@@ -110,6 +110,7 @@ func configFields(c *AppConfig) []configField {
 		strField("ui.cassette", &c.UI.Cassette),
 		strField("ui.panel_width", &c.UI.PanelWidth),
 		strField("ui.art_mode", &c.UI.ArtMode),
+		strField("ui.art_file", &c.UI.ArtFile),
 	}
 }
 

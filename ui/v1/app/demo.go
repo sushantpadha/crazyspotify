@@ -3,6 +3,7 @@ package app
 import (
 	"errors"
 	"io"
+	"os"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -38,6 +39,7 @@ func RunDemo(p *coreplayer.Player, api *spotify.SpotifyClient, lyrics corelyrics
 	m.player = p
 	m.spotifyClient = cache.New(api, func() time.Time { return m.now() })
 	_, err := tea.NewProgram(demoModel{m}).Run()
+	m.releaseImage(os.Stdout)
 	m.shutdown()
 	return err
 }

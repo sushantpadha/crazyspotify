@@ -88,9 +88,12 @@ func (a *artFeature) show(m *Model) tea.Cmd {
 	}
 	cover, ok := p.(*player.Cover)
 	switch {
-	case !ok:
+	case p == nil && a.cancel != nil: // the next cover will replace the image
 		m.mediaCenter.SetArt(p)
 		return nil
+	case !ok: // drawn in cells, so the image is not needed
+		m.mediaCenter.SetArt(p)
+		return k.drop()
 	case cover == k.cover && k.shown:
 		m.mediaCenter.SetArt(player.Placed{ID: artImageID})
 		return nil

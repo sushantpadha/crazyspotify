@@ -112,6 +112,10 @@ func (f *Fetcher) download(ctx context.Context, rawURL string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Closing the connection on a cancel can look like a clean end of the body.
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	if len(body) > maxBytes {
 		return nil, fmt.Errorf("art: image larger than %d bytes", maxBytes)
 	}

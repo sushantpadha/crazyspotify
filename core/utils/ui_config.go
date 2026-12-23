@@ -57,6 +57,9 @@ type UIConfig struct {
 	Cassette   string `mapstructure:"cassette"`
 	PanelWidth string `mapstructure:"panel_width"`
 	ArtMode    string `mapstructure:"art_mode"`
+	// ArtFile is shown by the art style in place of the cover: a path, or a
+	// built-in piece ("vinyl" or "cd"). The file is checked when it is read.
+	ArtFile string `mapstructure:"art_file"`
 }
 
 // normalizeUIConfig lowercases both values and falls back to the default,
@@ -74,6 +77,7 @@ func normalizeUIConfig(c UIConfig) UIConfig {
 		Cassette:   pick("ui.cassette", c.Cassette, CassetteStyles, CassetteClassic),
 		PanelWidth: pick("ui.panel_width", c.PanelWidth, PanelWidths, PanelMedium),
 		ArtMode:    pick("ui.art_mode", c.ArtMode, ArtModes, ArtAuto),
+		ArtFile:    strings.TrimSpace(c.ArtFile),
 	}
 }
 

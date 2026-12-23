@@ -1,0 +1,100 @@
+package art
+
+import (
+	"errors"
+	"fmt"
+	"image"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"syscall"
+)
+
+const maxTextBytes = 256 << 10
+
+// File is what the user's own art file holds: a picture or a drawing in text.
+type File struct {
+	Image image.Image
+	Text  *Text
+}
+
+// ReadFile loads a .png, .jpg, .txt or .ans file; a leading ~ is the home
+// directory. Images have the same size limits as covers.
+func ReadFile(path string) (file File, err error) {
+	if path == "~" || strings.HasPrefix(path, "~/") {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return File{}, fmt.Errorf("art: %w", err)
+		}
+		path = filepath.Join(home, path[1:])
+	}
+	limit := maxTextBytes
+	picture := false
+	switch strings.ToLower(filepath.Ext(path)) {
+	case ".txt", ".ans":
+	case ".png", ".jpg", ".jpeg":
+		limit, picture = maxBytes, true
+	default:
+		return File{}, errors.New("art: the file must be .png, .jpg, .txt or .ans")
+	}
+	body, err := readRegular(path, limit)
+	if err != nil {
+		return File{}, err
+	}
+	if picture {
+		// A bad image must not take the app down.
+		defer func() {
+			if p := recover(); p != nil {
+				file, err = File{}, fmt.Errorf("art: decode: %v", p)
+			}
+		}()
+		img, err := decode(body)
+		if err != nil {
+			return File{}, err
+		}
+		return File{Image: img}, nil
+	}
+	text := ParseText(body)
+	if text.Empty() {
+		return File{}, errors.New("art: the file has no text to show")
+	}
+	return File{Text: text}, nil
+}
+
+// readRegular reads at most limit bytes of a regular file. A FIFO or a device
+// is refused without waiting on it.
+func readRegular(path string, limit int) ([]byte, error) {
+	regular := func(info os.FileInfo, err error) error {
+		switch {
+		case err != nil:
+			return fmt.Errorf("art: %w", err)
+		case !info.Mode().IsRegular():
+			return fmt.Errorf("art: %s is not a regular file", path)
+		case info.Size() > int64(limit):
+			return fmt.Errorf("art: %s is larger than %d bytes", path, limit)
+		}
+		return nil
+	}
+	// Before opening, since opening some devices has effects.
+	if err := regular(os.Stat(path)); err != nil {
+		return nil, err
+	}
+	// Non-blocking in case the path changed into a FIFO in between.
+	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK|syscall.O_NOCTTY, 0)
+	if err != nil {
+		return nil, fmt.Errorf("art: %w", err)
+	}
+	defer f.Close()
+	if err := regular(f.Stat()); err != nil {
+		return nil, err
+	}
+	body, err := io.ReadAll(io.LimitReader(f, int64(limit)+1))
+	if err != nil {
+		return nil, fmt.Errorf("art: %w", err)
+	}
+	if len(body) > limit { // it grew, or its size was not the truth
+		return nil, fmt.Errorf("art: %s is larger than %d bytes", path, limit)
+	}
+	return body, nil
+}
