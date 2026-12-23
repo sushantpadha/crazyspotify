@@ -26,6 +26,12 @@ func (p *Pinned) SetContent(entities []common.Entity) tea.Cmd {
 	return p.list.SetContent(entities, common.Tracks)
 }
 
+func (p *Pinned) Append(entities []common.Entity) tea.Cmd { return p.list.Append(entities) }
+
+func (p *Pinned) SetWrap(on bool) { p.list.SetWrap(on) }
+
+func (p *Pinned) RowsBelow() int { return p.list.RowsBelow() }
+
 func (p *Pinned) Update(msg tea.Msg) tea.Cmd { return p.list.Update(msg) }
 
 func (p *Pinned) MoveSelected(delta int) bool { return p.list.MoveSelected(delta) }

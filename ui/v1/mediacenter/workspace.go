@@ -34,6 +34,19 @@ func (m *Model) SetPinnedContent(entities []common.Entity) tea.Cmd {
 	return m.pinned.SetContent(entities)
 }
 
+// AppendPinned adds the next page of the pin's tracks.
+func (m *Model) AppendPinned(entities []common.Entity) tea.Cmd { return m.pinned.Append(entities) }
+
+// SetPinnedWrap is off while the pin has tracks still to load: moving past the
+// last row must not jump to the top.
+func (m *Model) SetPinnedWrap(on bool) { m.pinned.SetWrap(on) }
+
+// PinnedRowsBelow is the number of loaded rows under the pin's selected one.
+func (m *Model) PinnedRowsBelow() int { return m.pinned.RowsBelow() }
+
+// PinnedKey reports whether k moves through the pinned column.
+func PinnedKey(k string) bool { return slices.Contains(pinnedKeys, k) }
+
 // rightActive: the pinned column has the keyboard.
 func (m *Model) rightActive() bool {
 	return m.Full() && m.rightFocused && m.pinned.URI != ""

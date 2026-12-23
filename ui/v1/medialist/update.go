@@ -2,6 +2,7 @@ package medialist
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"charm.land/bubbles/v2/list"
@@ -42,14 +43,29 @@ func (m *Model) SetContent(entities []common.Entity, kind common.ListKind) tea.C
 }
 
 func (m *Model) setEntities(entities []common.Entity) tea.Cmd {
-	bubbleItems := make([]list.Item, 0, len(entities))
+	return m.list.SetItems(m.listItems(entities))
+}
+
+func (m *Model) listItems(entities []common.Entity) []list.Item {
+	items := make([]list.Item, 0, len(entities))
 	for _, entity := range entities {
 		if entity.Name != "" {
-			bubbleItems = append(bubbleItems, listItem{entity: entity, wide: m.wide})
+			items = append(items, listItem{entity: entity, wide: m.wide})
 		}
 	}
-	return m.list.SetItems(bubbleItems)
+	return items
 }
+
+// Append adds rows after the ones shown, which keep their order (MoveSelected
+// may have changed it), the cursor and the scroll position. Not for a filtered
+// list.
+func (m *Model) Append(entities []common.Entity) tea.Cmd {
+	m.items = append(slices.Clip(m.items), entities...)
+	return m.list.SetItems(append(slices.Clip(m.list.Items()), m.listItems(entities)...))
+}
+
+// RowsBelow is the number of rows under the selected one.
+func (m *Model) RowsBelow() int { return max(0, len(m.list.Items())-1-m.list.Index()) }
 
 func (m *Model) ApplyPagination(info common.PaginationInfo, request common.MediaRequest) {
 	if request.Page <= 0 {
