@@ -134,3 +134,35 @@ func TestPlaceholdersAreOneCellEach(t *testing.T) {
 		t.Fatalf("composited: %d placeholders in %q", n, first)
 	}
 }
+
+// The terminal blends the picture with the cells behind it, so a downscaled one
+// must keep its alpha, as a small one does.
+func TestTransmitDownscaleKeepsAlpha(t *testing.T) {
+	img := image.NewNRGBA(image.Rect(0, 0, 960, 320))
+	for y := range 320 {
+		for x := range 960 {
+			a := []uint8{0, 128, 255}[x/320]
+			img.SetNRGBA(x, y, color.NRGBA{200, 100, 50, a})
+		}
+	}
+	seq, err := Transmit(img, 181, 24, 12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, payloads := chunks(t, seq)
+	raw, err := base64.StdEncoding.DecodeString(strings.Join(payloads, ""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := png.Decode(bytes.NewReader(raw))
+	if err != nil || got.Bounds().Dx() != 480 {
+		t.Fatalf("payload: %v", err)
+	}
+	near := func(a, b uint8) bool { return max(a, b)-min(a, b) <= 1 }
+	for x, want := range map[int]color.NRGBA{80: {}, 240: {200, 100, 50, 128}, 400: {200, 100, 50, 255}} {
+		c := color.NRGBAModel.Convert(got.At(x, 80)).(color.NRGBA)
+		if c.A != want.A || !near(c.R, want.R) || !near(c.G, want.G) || !near(c.B, want.B) {
+			t.Errorf("x=%d: %v, want %v", x, c, want)
+		}
+	}
+}

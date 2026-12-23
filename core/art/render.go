@@ -130,8 +130,7 @@ func fit(img image.Image, cols, rows int, bg color.Color) (canvas, bool) {
 	}, true
 }
 
-// resize is a box filter: each pixel is the mean of the source pixels it
-// covers, composited over bg. Enlarging repeats pixels.
+// resize is scale composited over bg, black if nil, so every pixel is opaque.
 func resize(img image.Image, w, h int, bg color.Color) *image.RGBA {
 	if bg == nil {
 		bg = color.Black
@@ -139,6 +138,20 @@ func resize(img image.Image, w, h int, bg color.Color) *image.RGBA {
 	br, bgG, bb, _ := bg.RGBA()
 	back := [3]int{int(br >> 8), int(bgG >> 8), int(bb >> 8)}
 
+	dst := scale(img, w, h)
+	for i := 0; i < len(dst.Pix); i += 4 {
+		clear := 255 - int(dst.Pix[i+3])
+		for c := range back {
+			dst.Pix[i+c] += uint8((back[c]*clear + 127) / 255)
+		}
+		dst.Pix[i+3] = 255
+	}
+	return dst
+}
+
+// scale is a box filter: each pixel is the mean of the source pixels it covers,
+// alpha included (image.RGBA is premultiplied). Enlarging repeats pixels.
+func scale(img image.Image, w, h int) *image.RGBA {
 	// draw has fast paths for decoded JPEG and PNG; At per pixel does not.
 	b := img.Bounds()
 	src := image.NewRGBA(image.Rect(0, 0, b.Dx(), b.Dy()))
@@ -161,12 +174,10 @@ func resize(img image.Image, w, h int, bg color.Color) *image.RGBA {
 				}
 			}
 			n := (x1 - x0) * (y1 - y0)
-			clear := 255 - (sum[3]+n/2)/n
 			out := dst.Pix[dst.PixOffset(x, y):]
-			for c := range back {
-				out[c] = uint8((sum[c]+n/2)/n + (back[c]*clear+127)/255)
+			for c := range sum {
+				out[c] = uint8((sum[c] + n/2) / n)
 			}
-			out[3] = 255
 		}
 	}
 	return dst

@@ -27,7 +27,7 @@ func Transmit(img image.Image, id, cols, rows int) (string, error) {
 	}
 	if w, h := img.Bounds().Dx(), img.Bounds().Dy(); max(w, h) > maxSent {
 		long := max(w, h)
-		img = resize(img, max(1, w*maxSent/long), max(1, h*maxSent/long), nil)
+		img = scale(img, max(1, w*maxSent/long), max(1, h*maxSent/long))
 	}
 	var b bytes.Buffer
 	err := kitty.EncodeGraphics(&b, img, &kitty.Options{
