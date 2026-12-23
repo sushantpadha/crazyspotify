@@ -8,6 +8,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"github.com/sushantpadha/crazyspotify/core/cache"
+	"github.com/sushantpadha/crazyspotify/core/library"
 	"github.com/sushantpadha/crazyspotify/core/player"
 	"github.com/sushantpadha/crazyspotify/core/playlistedit"
 	"github.com/sushantpadha/crazyspotify/ui/v1/common"
@@ -153,13 +154,11 @@ func (f *editFeature) loadLib(m *Model, retry *tea.KeyPressMsg) tea.Cmd {
 		return nil
 	}
 	return func() tea.Msg {
-		ctx, cancel := context.WithTimeout(context.Background(), playlistTimeout)
-		defer cancel()
-		res, err := p.Playlists(ctx, 0, playlistLimit)
+		items, err := library.AllPlaylists(playlistTimeout, p.Playlists)
 		if err != nil {
-			return editLibMsg{err: err}
+			return editLibMsg{err: err, retry: retry}
 		}
-		return editLibMsg{lib: playlistedit.NewLibrary(res.Items), retry: retry}
+		return editLibMsg{lib: playlistedit.NewLibrary(items), retry: retry}
 	}
 }
 
