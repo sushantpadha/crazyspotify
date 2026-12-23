@@ -34,6 +34,7 @@ type artFeature struct {
 	failed  bool          // want could not be fetched
 	gen     int           // of the newest fetch; older results are dropped
 	cancel  context.CancelFunc
+	kitty   kittyArt // the real image, where the terminal has it
 }
 
 type artMsg struct {
@@ -79,7 +80,7 @@ func (a *artFeature) sync(m *Model) tea.Cmd {
 		want = a.url
 	}
 	if want == a.want {
-		return nil
+		return a.show(m)
 	}
 	if a.cancel != nil {
 		a.cancel()
@@ -87,17 +88,18 @@ func (a *artFeature) sync(m *Model) tea.Cmd {
 	}
 	a.gen++
 	a.want, a.cover, a.failed = want, nil, false
-	m.mediaCenter.SetArt(a.picture())
+	show := a.show(m)
 	if want == "" {
-		return nil
+		return show
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	a.cancel = cancel
 	fetcher, gen := a.fetcher, a.gen
-	return func() tea.Msg {
+	fetch := func() tea.Msg {
 		img, err := fetcher.Fetch(ctx, want)
 		return artMsg{gen: gen, img: img, err: err}
 	}
+	return tea.Batch(show, fetch)
 }
 
 func (a *artFeature) event(m *Model, ev models.PlayerEvent) tea.Cmd {
@@ -113,6 +115,9 @@ func (a *artFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		// Unknown keeps the blocks.
 		p := msg.Profile
 		m.mediaCenter.SetArtRamp(p == colorprofile.NoTTY || p == colorprofile.Ascii || p == colorprofile.ANSI)
+		a.kitty.colours = p == colorprofile.TrueColor || p == colorprofile.ANSI256
+		cmd := tea.Batch(a.askTerminal(), a.show(m))
+		return cmd, cmd != nil
 	case artMsg:
 		if msg.gen != a.gen {
 			return nil, true
@@ -125,10 +130,9 @@ func (a *artFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 			return nil, true
 		}
 		a.cover = &player.Cover{Image: msg.img}
-		m.mediaCenter.SetArt(a.picture())
-		return nil, true
+		return a.show(m), true
 	}
-	return nil, false
+	return a.kittyMsg(m, msg)
 }
 
 func coverURL(u *string) string {

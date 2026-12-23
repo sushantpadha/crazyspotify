@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"flag"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -63,6 +64,7 @@ type harness struct {
 	// startup holds the requests made during startup, before the harness's Reset.
 	startup []fakedaemon.Request
 	art     *fakeArt // stands in for the cover fetcher
+	log     []string // "raw:..." for bytes sent past the renderer, "quit", in order
 }
 
 func newHarness(t *testing.T, w, h int) *harness {
@@ -173,8 +175,13 @@ func (h *harness) run(cmd tea.Cmd) {
 	}
 
 	switch msg := msg.(type) {
-	case nil, tea.QuitMsg:
+	case nil:
 		return
+	case tea.QuitMsg:
+		h.log = append(h.log, "quit")
+		return
+	case tea.RawMsg:
+		h.log = append(h.log, "raw:"+fmt.Sprint(msg.Msg))
 	case tea.BatchMsg:
 		for _, c := range msg {
 			h.run(c)
