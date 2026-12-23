@@ -18,9 +18,14 @@ func (m *Model) View(zenMode bool) string {
 		buttonsView = lipgloss.JoinHorizontal(lipgloss.Left, buttonsView, " ", m.controls[i].View())
 	}
 
-	cassetteView := m.cassette.View()
-	if minimalCassette() {
+	var cassetteView string
+	switch {
+	case minimalCassette():
 		cassetteView = m.cassette.minimalView(m.title, lipgloss.Width(buttonsView))
+	case artStyle():
+		cassetteView = m.artView()
+	default:
+		cassetteView = m.cassette.View()
 	}
 	cassetteW, cassetteH := lipgloss.Width(cassetteView), lipgloss.Height(cassetteView)
 	playerW := max(lipgloss.Width(buttonsView), cassetteW) + 2

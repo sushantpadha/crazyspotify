@@ -56,6 +56,15 @@ func Blocks(img image.Image, cols, rows int, bg color.Color) string {
 // Ramp is Blocks for terminals with few colours: one ASCII character per cell
 // by brightness, with no escape codes.
 func Ramp(img image.Image, cols, rows int, bg color.Color) string {
+	return asciiRamp(img, cols, rows, bg, false)
+}
+
+// InvertedRamp is Ramp for a light background, where dark is dense.
+func InvertedRamp(img image.Image, cols, rows int, bg color.Color) string {
+	return asciiRamp(img, cols, rows, bg, true)
+}
+
+func asciiRamp(img image.Image, cols, rows int, bg color.Color, invert bool) string {
 	c, ok := fit(img, cols, rows, bg)
 	if !ok {
 		return ""
@@ -76,7 +85,11 @@ func Ramp(img image.Image, cols, rows int, bg color.Color) string {
 			}
 			level := 0
 			if n > 0 {
-				level = sum / n * (len(ramp) - 1) / 255
+				luma := sum / n
+				if invert {
+					luma = 255 - luma
+				}
+				level = luma * (len(ramp) - 1) / 255
 			}
 			b.WriteByte(ramp[level])
 		}

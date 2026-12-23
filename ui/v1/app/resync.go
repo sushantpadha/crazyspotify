@@ -129,7 +129,7 @@ func (m *Model) applyStatus(st *models.Status) tea.Cmd {
 	case t.URI != m.songInfo.URI: // the track changed during the gap
 		ev := models.PlayerEvent{Type: models.EventTypeMetadata, Metadata: &models.MetadataEventData{
 			URI: t.URI, Name: t.Name, ArtistNames: t.ArtistNames, AlbumName: t.AlbumName,
-			Position: t.Position, Duration: t.Duration,
+			Position: t.Position, Duration: t.Duration, AlbumCoverURL: t.AlbumCoverURL,
 		}}
 		if st.ContextURI != nil {
 			ev.Metadata.ContextURI = *st.ContextURI
@@ -143,6 +143,9 @@ func (m *Model) applyStatus(st *models.Status) tea.Cmd {
 		if st.ContextURI != nil {
 			m.history.SetContext(t.URI, *st.ContextURI)
 		}
+	}
+	if t := st.Track; t != nil {
+		cmds = append(cmds, m.artFeature().track(m, t.URI, coverURL(t.AlbumCoverURL)))
 	}
 	// after the track, so the time counts for the one playing now
 	if m.playing {

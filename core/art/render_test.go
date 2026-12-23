@@ -4,6 +4,7 @@ import (
 	"flag"
 	"image"
 	"image/color"
+	"image/draw"
 	"os"
 	"path/filepath"
 	"strings"
@@ -183,5 +184,18 @@ func BenchmarkBlocks(b *testing.B) {
 	img := image.NewYCbCr(image.Rect(0, 0, 300, 300), image.YCbCrSubsampleRatio420)
 	for b.Loop() {
 		Blocks(img, 24, 12, nil)
+	}
+}
+
+func TestInvertedRampMakesDarkDense(t *testing.T) {
+	for _, tc := range []struct {
+		c    color.Color
+		want string
+	}{{color.Black, "@"}, {color.White, " "}} {
+		img := image.NewRGBA(image.Rect(0, 0, 2, 4))
+		draw.Draw(img, img.Rect, image.NewUniform(tc.c), image.Point{}, draw.Src)
+		if got := InvertedRamp(img, 2, 2, nil); got != tc.want+tc.want+"\n"+tc.want+tc.want {
+			t.Errorf("%v: %q", tc.c, got)
+		}
 	}
 }

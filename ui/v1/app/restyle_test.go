@@ -38,6 +38,8 @@ func TestLiveThemeSwitchMatchesFreshStart(t *testing.T) {
 	}
 	scenes := []scene{
 		{name: "start", drive: func(*harness) {}},
+		{name: "art_vinyl", setup: withArt, drive: func(h *harness) { h.Emit(testSongEvent()) }},
+		{name: "art_cover", setup: withArt, drive: func(h *harness) { h.Emit(coverSong("spotify:track:a", coverA)) }},
 		{name: "marquee", drive: func(h *harness) {
 			longSong(h)
 			for range 40 {

@@ -31,7 +31,7 @@ The generated daemon config lives in `~/.config/crazyspotify/librespot/`. You do
 | --- | --- | --- |
 | `theme.name` | `default` | `default`, `gruvbox`, `mono`, `catppuccin`, `catppuccin-latte`, `nord`, `dracula`, `tokyo-night`, `rose-pine`, `rose-pine-dawn`, `solarized-dark` or `solarized-light`. `default`, `gruvbox` and `mono` keep the terminal's background; the others set the background and text colour while the app runs. `catppuccin-latte`, `rose-pine-dawn` and `solarized-light` are light. `mono` shows errors in reverse video. |
 | `theme.colors.<key>` | none | Override one theme colour with a quoted hex value such as `"#8ec07c"`. Keys: `muted`, `text`, `bright`, `accent`, `accent_dim`, `title`, `tape`, `ok`, `error`, `link`, `reel`, `label_bg`, `visualizer`. |
-| `ui.cassette` | `classic` | `classic` or `minimal` (one reel strip, title and progress). |
+| `ui.cassette` | `classic` | `classic`, `minimal` (one reel strip, title and progress) or `art` (the album cover, in blocks, or ASCII on terminals with 16 colours or fewer). With `art` the app fetches covers from Spotify's image servers; the other styles fetch none. |
 | `ui.panel_width` | `medium` | Side panel width: `narrow`, `medium` or `wide`. |
 | `lyrics.provider` | `lrclib` | The only provider today. |
 | `lyrics.enabled` | `false` | Shows lyrics under the player. Sends track, artist, album and duration to lrclib.net. |
