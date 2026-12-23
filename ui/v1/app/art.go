@@ -34,7 +34,8 @@ type artFeature struct {
 	failed  bool          // want could not be fetched
 	gen     int           // of the newest fetch; older results are dropped
 	cancel  context.CancelFunc
-	own     ownArt // ui.art_file, which takes the cover's place
+	kitty   kittyArt // the real image, where the terminal has it
+	own     ownArt   // ui.art_file, which takes the cover's place
 }
 
 type artMsg struct {
@@ -85,7 +86,7 @@ func (a *artFeature) sync(m *Model) tea.Cmd {
 		}
 	}
 	if want == a.want && own == a.own.value {
-		return nil
+		return a.show(m)
 	}
 	if a.cancel != nil {
 		a.cancel()
@@ -94,20 +95,18 @@ func (a *artFeature) sync(m *Model) tea.Cmd {
 	a.gen++
 	a.want, a.cover, a.failed = want, nil, false
 	load := a.own.set(own, a.gen)
-	m.mediaCenter.SetArt(a.picture())
-	if load != nil {
-		return load
+	var fetch tea.Cmd
+	if want != "" {
+		ctx, cancel := context.WithCancel(context.Background())
+		a.cancel = cancel
+		fetcher, gen := a.fetcher, a.gen
+		fetch = func() tea.Msg {
+			img, err := fetcher.Fetch(ctx, want)
+			return artMsg{gen: gen, img: img, err: err}
+		}
 	}
-	if want == "" {
-		return nil
-	}
-	ctx, cancel := context.WithCancel(context.Background())
-	a.cancel = cancel
-	fetcher, gen := a.fetcher, a.gen
-	return func() tea.Msg {
-		img, err := fetcher.Fetch(ctx, want)
-		return artMsg{gen: gen, img: img, err: err}
-	}
+	// after the fetch is set up, so that show knows a cover is on its way
+	return tea.Batch(a.show(m), load, fetch)
 }
 
 func (a *artFeature) event(m *Model, ev models.PlayerEvent) tea.Cmd {
@@ -123,17 +122,19 @@ func (a *artFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		// Unknown keeps the blocks.
 		p := msg.Profile
 		m.mediaCenter.SetArtRamp(p == colorprofile.NoTTY || p == colorprofile.Ascii || p == colorprofile.ANSI)
+		a.kitty.colours = p == colorprofile.TrueColor || p == colorprofile.ANSI256
+		cmd := tea.Batch(a.askTerminal(), a.show(m))
+		return cmd, cmd != nil
 	case ownArtMsg:
 		if msg.gen != a.gen {
 			return nil, true
 		}
 		if msg.err != nil {
 			a.own.warn(m, msg.err)
-			return nil, true
+		} else {
+			a.own.picture = msg.picture
 		}
-		a.own.picture = msg.picture
-		m.mediaCenter.SetArt(a.picture())
-		return nil, true
+		return a.show(m), true
 	case artMsg:
 		if msg.gen != a.gen {
 			return nil, true
@@ -143,13 +144,12 @@ func (a *artFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		if msg.err != nil {
 			a.failed = true
 			logger.Log.Debug().Err(msg.err).Msg("fetching the cover failed")
-			return nil, true
+			return a.show(m), true
 		}
 		a.cover = &player.Cover{Image: msg.img}
-		m.mediaCenter.SetArt(a.picture())
-		return nil, true
+		return a.show(m), true
 	}
-	return nil, false
+	return a.kittyMsg(m, msg)
 }
 
 func (a *artFeature) ready(m *Model) tea.Cmd { return a.sync(m) }

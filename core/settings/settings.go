@@ -39,6 +39,7 @@ var all = []Setting{
 	{Key: "visualizer.enabled", Label: "Visualizer", Kind: Bool, Note: "Needs cava on PATH"},
 	{Key: "visualizer.color", Label: "Visualizer colours", Kind: Choice, Choices: utils.VisualizerColors, Note: "mono theme always uses solid"},
 	{Key: "ui.cassette", Label: "Cassette style", Kind: Choice, Choices: utils.CassetteStyles, Note: "art fetches covers from Spotify's image servers"},
+	{Key: "ui.art_mode", Label: "Cover images", Kind: Choice, Choices: utils.ArtModes, Note: "auto shows the real picture in kitty and Ghostty"},
 	{Key: "ui.panel_width", Label: "Side panel width", Kind: Choice, Choices: utils.PanelWidths},
 	{Key: "session.resume", Label: "Resume last session", Kind: Bool},
 	{Key: "history.enabled", Label: "Listening history", Kind: Bool},
@@ -78,6 +79,8 @@ func (s Setting) Get(cfg utils.AppConfig) any {
 		return cfg.UI.Cassette
 	case "ui.panel_width":
 		return cfg.UI.PanelWidth
+	case "ui.art_mode":
+		return cfg.UI.ArtMode
 	case "session.resume":
 		return cfg.Session.Resume
 	case "history.enabled":
@@ -108,6 +111,8 @@ func (s Setting) put(cfg *utils.AppConfig, v any) {
 		cfg.UI.Cassette = v.(string)
 	case "ui.panel_width":
 		cfg.UI.PanelWidth = v.(string)
+	case "ui.art_mode":
+		cfg.UI.ArtMode = v.(string)
 	case "session.resume":
 		cfg.Session.Resume = v.(bool)
 	case "history.enabled":

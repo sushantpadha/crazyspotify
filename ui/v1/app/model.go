@@ -177,6 +177,7 @@ func newHelpModel() help.Model {
 func Run() error {
 	model := NewModel()
 	_, err := tea.NewProgram(model).Run()
+	model.releaseImage(os.Stdout)
 	model.shutdown()
 	return err
 }

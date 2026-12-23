@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// Values accepted by ui.cassette and ui.panel_width.
+// Values accepted by ui.cassette, ui.panel_width and ui.art_mode.
 const (
 	CassetteClassic = "classic"
 	CassetteMinimal = "minimal"
@@ -14,12 +14,15 @@ const (
 	PanelNarrow     = "narrow"
 	PanelMedium     = "medium"
 	PanelWide       = "wide"
+	ArtAuto         = "auto"
+	ArtBlocks       = "blocks"
 )
 
-// CassetteStyles and PanelWidths list the accepted values.
+// CassetteStyles, PanelWidths and ArtModes list the accepted values.
 var (
 	CassetteStyles = []string{CassetteClassic, CassetteMinimal, CassetteArt}
 	PanelWidths    = []string{PanelNarrow, PanelMedium, PanelWide}
+	ArtModes       = []string{ArtAuto, ArtBlocks}
 )
 
 // Values accepted by lyrics.layout, and the range of lyrics.max_lines.
@@ -53,6 +56,7 @@ func normalizeLyricsConfig(layout string, maxLines int) (string, int) {
 type UIConfig struct {
 	Cassette   string `mapstructure:"cassette"`
 	PanelWidth string `mapstructure:"panel_width"`
+	ArtMode    string `mapstructure:"art_mode"`
 	// ArtFile is shown by the art style in place of the cover: a path, or a
 	// built-in piece ("vinyl" or "cd"). The file is checked when it is read.
 	ArtFile string `mapstructure:"art_file"`
@@ -72,6 +76,7 @@ func normalizeUIConfig(c UIConfig) UIConfig {
 	return UIConfig{
 		Cassette:   pick("ui.cassette", c.Cassette, CassetteStyles, CassetteClassic),
 		PanelWidth: pick("ui.panel_width", c.PanelWidth, PanelWidths, PanelMedium),
+		ArtMode:    pick("ui.art_mode", c.ArtMode, ArtModes, ArtAuto),
 		ArtFile:    strings.TrimSpace(c.ArtFile),
 	}
 }
