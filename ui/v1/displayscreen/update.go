@@ -16,18 +16,23 @@ func (m *Model) SetDisplayFromSong(song common.SongInfo) {
 	if song.Title == "" {
 		return
 	}
-	separator := " • "
-	title := m.styles.primary.Render(song.Title)
-	if song.Liked {
-		title += m.styles.primary.Render(" ♥")
-	}
-	m.display = title +
-		m.styles.accent.Render(separator) +
-		m.styles.muted.Render(song.Artist) +
-		m.styles.accent.Render(separator) +
-		m.styles.muted.Render(song.Album)
+	m.song = song
+	m.display = m.songLine()
 	m.isError = false
 	m.scrollOffset = 0
+}
+
+func (m *Model) songLine() string {
+	separator := " • "
+	title := m.styles.primary.Render(m.song.Title)
+	if m.song.Liked {
+		title += m.styles.primary.Render(" ♥")
+	}
+	return title +
+		m.styles.accent.Render(separator) +
+		m.styles.muted.Render(m.song.Artist) +
+		m.styles.accent.Render(separator) +
+		m.styles.muted.Render(m.song.Album)
 }
 
 func (m *Model) Update(tea.Msg) tea.Cmd {
