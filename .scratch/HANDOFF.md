@@ -46,7 +46,11 @@ Add to this list as lanes land.
 5. #9: in a playlist with more than 10 songs, put the cursor on row 10 and press `J`, then `K`. The song
    crosses to page 2 and back. Hold `J` for a few rows: the song should not jump back.
 6. #28: pin a playlist with more than 100 songs and scroll past row 100 in full screen.
-7. #37: let a playlist end. `curl -s 127.0.0.1:4040/status | jq .context_uri` starts with
+7. Themes: `,`, then `l` on Theme. Look at `catppuccin-latte`, `rose-pine-dawn` and `solarized-light` in
+   your own terminal, and check that its colours are back after ctrl+c.
+8. #15: with `mono`, make an action fail (for example, turn Wi-Fi off and press `L`). The message is in
+   reverse video.
+9. #37: let a playlist end. `curl -s 127.0.0.1:4040/status | jq .context_uri` starts with
    `spotify:station:`. Note whether the music stops by itself and after how many songs.
 
 ## Loose ends the user owns
