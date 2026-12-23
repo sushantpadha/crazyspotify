@@ -312,7 +312,7 @@ func (s *sgr) apply(params string) bool {
 			next.fg = ""
 		case n == 49:
 			next.bg = ""
-		case n == 38 || n == 48:
+		case n == 38 || n == 48 || n == 58: // 58, underline colour, is only skipped
 			var size int
 			if i+1 < len(nums) {
 				size = map[int]int{5: 2, 2: 4}[nums[i+1]]
@@ -324,9 +324,10 @@ func (s *sgr) apply(params string) bool {
 			for k := range parts {
 				parts[k] = strconv.Itoa(nums[i+k])
 			}
-			if n == 38 {
+			switch n {
+			case 38:
 				next.fg = strings.Join(parts, ";")
-			} else {
+			case 48:
 				next.bg = strings.Join(parts, ";")
 			}
 			i += size
