@@ -42,6 +42,7 @@ type Model struct {
 	filter     filterState
 	fullSrc    []common.Entity // every page, once a filter has fetched them
 	wide       bool            // see SetWide
+	stale      bool            // edited since it was loaded; see MarkStale
 }
 
 // styleList gives l the current theme: the item delegate and the list chrome.

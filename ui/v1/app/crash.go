@@ -16,7 +16,9 @@ func (m *Model) daemonCrashed(msg daemonRestartErrMsg) tea.Cmd {
 	m.playerReady = false
 	m.startup.Crash(msg.err, msg.lines)
 	// nothing is heard until the events come back
-	return m.playRecorded(m.history.OnEvent(models.PlayerEvent{Type: models.EventTypeDisconnected}))
+	ev := models.PlayerEvent{Type: models.EventTypeDisconnected}
+	m.session.OnEvent(ev)
+	return m.playRecorded(m.history.OnEvent(ev))
 }
 
 // handleCrashInput owns the keyboard while the crash screen is up: r restarts

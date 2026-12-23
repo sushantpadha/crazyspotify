@@ -115,7 +115,11 @@ func (m *Model) BeginFilter() tea.Cmd {
 		}
 	}
 	m.filter.focused = true
-	return m.filter.input.Focus()
+	var show tea.Cmd
+	if m.filter.full { // all pages are at hand: show them before any typing
+		show = m.applyFilter(true)
+	}
+	return tea.Batch(show, m.filter.input.Focus())
 }
 
 // NeedsFullLoad is true when other pages exist and the list is small enough to
