@@ -44,6 +44,7 @@ What it does:
 - Open a full-screen two-column view with a pinned playlist.
 - Change the theme, cassette style and panel width in a settings menu, with changes saved to your
   config.
+- Show the album cover in place of the cassette.
 - Run a command on every track change and write the current track to a file for status bars.
 
 The keys to learn first are below. Use `enter` to open or play and `backspace` to go back.
@@ -120,9 +121,14 @@ on.
 
 **Make it yours.** `,` opens settings. Changes apply at once and get saved to your config. Pick a
 theme (default, gruvbox, mono, catppuccin, catppuccin-latte, nord, dracula, tokyo-night,
-rose-pine, rose-pine-dawn, solarized-dark or solarized-light), a minimal cassette or a panel width,
-set how lyrics are laid out (truncate, wrap or wide), and turn
+rose-pine, rose-pine-dawn, solarized-dark or solarized-light), a cassette style (classic, minimal
+or art) or a panel width, set how lyrics are laid out (truncate, wrap or wide), and turn
 lyrics, the visualizer and its colours, resume and history on or off.
+
+The `art` style shows the album cover in place of the cassette, drawn in coloured block characters,
+or in ASCII on terminals with 16 colours or fewer. With this style on, crazyspotify fetches covers
+from Spotify's image servers. With the other styles it fetches none. A plain record is shown while
+a cover loads or when there is none.
 
 ![Settings menu](docs/assets/screens/settings.png)
 

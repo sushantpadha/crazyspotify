@@ -144,8 +144,10 @@ type StatusTrack struct {
 	Name        string   `json:"name"`
 	ArtistNames []string `json:"artist_names"`
 	AlbumName   string   `json:"album_name"`
-	Position    int      `json:"position"`
-	Duration    int      `json:"duration"`
+	// AlbumCoverURL is the same field as in the metadata event.
+	AlbumCoverURL *string `json:"album_cover_url"`
+	Position      int     `json:"position"`
+	Duration      int     `json:"duration"`
 }
 
 // Provider values of QueueTrack.

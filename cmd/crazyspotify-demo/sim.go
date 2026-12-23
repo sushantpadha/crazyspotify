@@ -193,8 +193,9 @@ func (s *sim) seek(ms int) {
 
 func (s *sim) emitTrack() {
 	t := s.cur
+	cover := coverScheme + t.albumID
 	s.d.Emit(models.PlayerEvent{Type: models.EventTypeMetadata, Metadata: &models.MetadataEventData{
-		ContextURI: s.ctxURI, URI: t.URI, Name: t.Name, ArtistNames: []string{t.Artist}, AlbumName: t.Album, Duration: t.DurMs}})
+		ContextURI: s.ctxURI, URI: t.URI, Name: t.Name, ArtistNames: []string{t.Artist}, AlbumName: t.Album, Duration: t.DurMs, AlbumCoverURL: &cover}})
 }
 
 func (s *sim) emitState() {

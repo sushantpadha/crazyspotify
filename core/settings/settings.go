@@ -38,7 +38,7 @@ var all = []Setting{
 	{Key: "lyrics.max_lines", Label: "Lyrics lines (0 = all)", Kind: Int, Min: 0, Max: 20, Step: 1},
 	{Key: "visualizer.enabled", Label: "Visualizer", Kind: Bool, Note: "Needs cava on PATH"},
 	{Key: "visualizer.color", Label: "Visualizer colours", Kind: Choice, Choices: utils.VisualizerColors, Note: "mono theme always uses solid"},
-	{Key: "ui.cassette", Label: "Cassette style", Kind: Choice, Choices: utils.CassetteStyles},
+	{Key: "ui.cassette", Label: "Cassette style", Kind: Choice, Choices: utils.CassetteStyles, Note: "art fetches covers from Spotify's image servers"},
 	{Key: "ui.panel_width", Label: "Side panel width", Kind: Choice, Choices: utils.PanelWidths},
 	{Key: "session.resume", Label: "Resume last session", Kind: Bool},
 	{Key: "history.enabled", Label: "Listening history", Kind: Bool},

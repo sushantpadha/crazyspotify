@@ -10,6 +10,7 @@ import (
 const (
 	CassetteClassic = "classic"
 	CassetteMinimal = "minimal"
+	CassetteArt     = "art"
 	PanelNarrow     = "narrow"
 	PanelMedium     = "medium"
 	PanelWide       = "wide"
@@ -17,7 +18,7 @@ const (
 
 // CassetteStyles and PanelWidths list the accepted values.
 var (
-	CassetteStyles = []string{CassetteClassic, CassetteMinimal}
+	CassetteStyles = []string{CassetteClassic, CassetteMinimal, CassetteArt}
 	PanelWidths    = []string{PanelNarrow, PanelMedium, PanelWide}
 )
 
