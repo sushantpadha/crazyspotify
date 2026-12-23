@@ -19,12 +19,12 @@ func registerClearCacheRow() {
 			return
 		}
 	}
-	settings.RegisterAction(settings.Action{ID: "clear-cache", Label: "Clear cache", Run: func() string {
+	settings.RegisterAction(settings.Action{ID: "clear-cache", Label: "Clear cache", Run: func() (string, bool) {
 		if err := cache.Clear(); err != nil {
 			logger.Log.Warn().Err(err).Msg("clear cache failed")
-			return "Couldn't clear the cache"
+			return "Couldn't clear the cache", true
 		}
-		return "Cache cleared"
+		return "Cache cleared", false
 	}})
 }
 

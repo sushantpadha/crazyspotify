@@ -181,7 +181,7 @@ func TestSettingsResetAll(t *testing.T) {
 func TestSettingsActionRowHook(t *testing.T) {
 	ran := false
 	settings.ResetActions() // the app adds its own rows (Clear cache) after this test's
-	settings.RegisterAction(settings.Action{ID: "test", Label: "Run test action", Run: func() string { ran = true; return "done" }})
+	settings.RegisterAction(settings.Action{ID: "test", Label: "Run test action", Run: func() (string, bool) { ran = true; return "done", false }})
 	t.Cleanup(settings.ResetActions)
 	h := newHarness(t, 120, 40)
 	h.Key(",")

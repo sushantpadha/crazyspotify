@@ -11,7 +11,7 @@ import (
 func (m *Model) View() tea.View {
 	helpStyle := lipgloss.NewStyle().Foreground(theme.Current().Muted)
 	if m.fatalErr != nil {
-		title := lipgloss.NewStyle().Bold(true).Foreground(theme.Current().Error).Render("Error")
+		title := theme.Current().ErrorStyle().Bold(true).Render("Error")
 		message := lipgloss.NewStyle().MarginTop(1).Align(lipgloss.Center).Render(fmt.Sprintf("%v", m.fatalErr))
 		hint := lipgloss.NewStyle().MarginTop(1).Foreground(theme.Current().Muted).Render("Exiting...")
 		content := lipgloss.JoinVertical(lipgloss.Center, title, message, hint)

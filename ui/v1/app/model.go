@@ -327,13 +327,13 @@ func (m *Model) showActionError(action string, err error) {
 		return
 	}
 	if errors.Is(err, coreplayer.ErrDaemonTimeout) { // the full "action: error" text would not fit
-		m.showNotice("Daemon not responding")
+		m.showError("Daemon not responding")
 		return
 	}
 	if action == "" {
 		action = "Error"
 	}
-	m.showNotice(fmt.Sprintf("%s: %v", action, err))
+	m.showError(fmt.Sprintf("%s: %v", action, err))
 }
 
 func (m *Model) applyPlayerEvent(ev models.PlayerEvent) {

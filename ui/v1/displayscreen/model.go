@@ -11,6 +11,7 @@ type Model struct {
 	width        int
 	height       int
 	display      string
+	isError      bool // display is a failed action's message
 	scrollOffset int
 	styles       styles
 }
@@ -50,5 +51,12 @@ func (m *Model) SetSize(width, height int) {
 
 func (m *Model) SetDisplay(s string) {
 	m.display = s
+	m.isError = false
 	m.scrollOffset = 0
+}
+
+// SetError shows s in the theme's error style, until the display next changes.
+func (m *Model) SetError(s string) {
+	m.SetDisplay(s)
+	m.isError = true
 }

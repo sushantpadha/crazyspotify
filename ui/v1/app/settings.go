@@ -87,7 +87,11 @@ func (m *Model) settingsSelect(row overlay.Row) tea.Cmd {
 	case strings.HasPrefix(row.ID, settingsmenu.ActionPrefix):
 		for _, a := range settings.Actions() {
 			if settingsmenu.ActionPrefix+a.ID == row.ID {
-				m.showNotice(a.Run())
+				if notice, failed := a.Run(); failed {
+					m.showError(notice)
+				} else {
+					m.showNotice(notice)
+				}
 			}
 		}
 		return nil
@@ -114,7 +118,7 @@ func (m *Model) toggleSetting(key string) tea.Cmd {
 func (m *Model) changeSetting(s settings.Setting, v any) tea.Cmd {
 	if err := settings.Set(s.Key, v); err != nil {
 		logger.Log.Warn().Err(err).Str("key", s.Key).Msg("saving setting failed")
-		m.showNotice("Couldn't save settings")
+		m.showError("Couldn't save settings")
 	}
 	return m.settingsApplied()
 }
@@ -122,7 +126,7 @@ func (m *Model) changeSetting(s settings.Setting, v any) tea.Cmd {
 func (m *Model) resetSettings() tea.Cmd {
 	if err := settings.ResetAll(); err != nil {
 		logger.Log.Warn().Err(err).Msg("resetting settings failed")
-		m.showNotice("Couldn't save settings")
+		m.showError("Couldn't save settings")
 	}
 	return m.settingsApplied()
 }

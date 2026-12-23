@@ -78,7 +78,7 @@ func (r *repeatFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		r.context, r.track = msg.context, msg.track
 		m.showNotice("Repeat: " + repeatNames[r.mode()])
 	case repeatErrMsg:
-		m.showNotice("Failed to set repeat: " + msg.err.Error())
+		m.showError("Failed to set repeat: " + msg.err.Error())
 	default:
 		return nil, false
 	}

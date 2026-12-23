@@ -29,7 +29,7 @@ The generated daemon config lives in `~/.config/crazyspotify/librespot/`. You do
 
 | Key | Default | Notes |
 | --- | --- | --- |
-| `theme.name` | `default` | `default`, `gruvbox` or `mono`. |
+| `theme.name` | `default` | `default`, `gruvbox` or `mono`. `mono` shows errors in reverse video. |
 | `theme.colors.<key>` | none | Override one theme colour with a quoted hex value such as `"#8ec07c"`. Keys: `muted`, `text`, `bright`, `accent`, `accent_dim`, `title`, `tape`, `ok`, `error`, `link`, `reel`, `label_bg`, `visualizer`. |
 | `ui.cassette` | `classic` | `classic` or `minimal` (one reel strip, title and progress). |
 | `ui.panel_width` | `medium` | Side panel width: `narrow`, `medium` or `wide`. |

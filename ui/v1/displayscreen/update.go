@@ -26,6 +26,7 @@ func (m *Model) SetDisplayFromSong(song common.SongInfo) {
 		m.styles.muted.Render(song.Artist) +
 		m.styles.accent.Render(separator) +
 		m.styles.muted.Render(song.Album)
+	m.isError = false
 	m.scrollOffset = 0
 }
 

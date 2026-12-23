@@ -85,7 +85,11 @@ func (f *autoAddFeature) done(m *Model, msg autoAddedMsg) tea.Cmd {
 		logger.Log.Warn().Err(msg.res.Err).Msg("auto-add failed")
 	}
 	if notice := m.autoAdd.Done(msg.job, msg.res); notice != "" {
-		m.showNotice(notice)
+		show := m.showNotice
+		if msg.res.Err != nil {
+			show = m.showError
+		}
+		show(notice)
 	}
 	m.mediaCenter.SetAutoAdd(m.autoAdd.On())
 	var reload tea.Cmd

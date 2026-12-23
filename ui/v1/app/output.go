@@ -84,7 +84,7 @@ func (f *outputFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		}
 		if msg.err != nil {
 			logger.Log.Warn().Err(msg.err).Msg("listing outputs failed")
-			m.showNotice("Can't list outputs")
+			m.showError("Can't list outputs")
 			return nil, true
 		}
 		f.load()
@@ -127,7 +127,7 @@ func (f *outputFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		return nil, true
 	case outputSetMsg:
 		if msg.err != nil {
-			m.showNotice("Failed to set output: " + msg.err.Error())
+			m.showError("Failed to set output: " + msg.err.Error())
 			return nil, true
 		}
 		f.current, f.loaded = msg.device, true
