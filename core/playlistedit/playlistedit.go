@@ -124,6 +124,15 @@ func (q *MoveQueue) Add(m Move) (start bool) {
 // Busy reports whether a move is in flight or waiting.
 func (q *MoveQueue) Busy() bool { return q.busy }
 
+// Playlists is the playlist of each move in flight or waiting.
+func (q *MoveQueue) Playlists() []string {
+	out := make([]string, len(q.pending))
+	for i, m := range q.pending {
+		out[i] = m.Playlist
+	}
+	return out
+}
+
 // Head is the request to send now.
 func (q *MoveQueue) Head() Move { return q.pending[0] }
 
