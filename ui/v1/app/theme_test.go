@@ -60,7 +60,10 @@ func TestDefaultThemeANSIUnchanged(t *testing.T) {
 // TestBuiltinThemeGoldens renders the main screen under each non-default
 // built-in theme, raw ANSI included, so a palette change is visible in review.
 func TestBuiltinThemeGoldens(t *testing.T) {
-	for _, name := range []string{utils.ThemeGruvbox, utils.ThemeMono} {
+	for _, name := range utils.ThemeNames() {
+		if name == utils.ThemeDefault {
+			continue // pinned by TestDefaultThemeANSIUnchanged
+		}
 		t.Run(name, func(t *testing.T) {
 			cfg := utils.GetConfig()
 			cfg.Theme = utils.ThemeConfig{Name: name}
