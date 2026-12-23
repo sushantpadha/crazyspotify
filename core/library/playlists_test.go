@@ -27,7 +27,12 @@ func TestAllPlaylistsStops(t *testing.T) {
 	}{
 		{"empty library", func(int) *models.LibraryPlaylists { return page(0, 0, 0) }, 1, 0},
 		{"total reached on a full page", func(o int) *models.LibraryPlaylists { return page(o, 500, 1000) }, 2, 1000},
-		{"short page under total", func(o int) *models.LibraryPlaylists { return page(o, 10, 9999) }, 1, 10},
+		{"short page in the middle", func(o int) *models.LibraryPlaylists {
+			if o == 0 {
+				return page(0, 490, 1100)
+			}
+			return page(o, min(500, 1100-o), 1100)
+		}, 3, 1090},
 		{"offset ignored", func(int) *models.LibraryPlaylists { return page(0, 500, 1100) }, 2, 500},
 		{"list shrank", func(o int) *models.LibraryPlaylists {
 			if o > 0 {

@@ -38,9 +38,10 @@ func AllPlaylists(timeout time.Duration, fetch PlaylistPage) ([]models.LibraryPl
 				all = append(all, pl)
 			}
 		}
-		offset += len(res.Items)
+		// by the page size, not the rows received: a page can be short in the middle
+		offset += playlistPageSize
 		// nothing new also covers an empty page and a server that ignores offset
-		if len(all) == before || len(res.Items) < playlistPageSize || offset >= res.Total {
+		if len(all) == before || offset >= res.Total {
 			break
 		}
 	}
