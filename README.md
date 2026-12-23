@@ -119,7 +119,9 @@ on.
 ![Full-screen view with a pinned playlist](docs/assets/screens/fullscreen.png)
 
 **Make it yours.** `,` opens settings. Changes apply at once and get saved to your config. Pick a
-theme (default, gruvbox, mono, catppuccin, nord, dracula, tokyo-night, rose-pine or solarized-dark), a minimal cassette or a panel width, set how lyrics are laid out (truncate, wrap or wide), and turn
+theme (default, gruvbox, mono, catppuccin, catppuccin-latte, nord, dracula, tokyo-night,
+rose-pine, rose-pine-dawn, solarized-dark or solarized-light), a minimal cassette or a panel width,
+set how lyrics are laid out (truncate, wrap or wide), and turn
 lyrics, the visualizer and its colours, resume and history on or off.
 
 ![Settings menu](docs/assets/screens/settings.png)

@@ -6,6 +6,8 @@ import (
 	"slices"
 	"testing"
 
+	"charm.land/lipgloss/v2"
+
 	"github.com/sushantpadha/crazyspotify/core/utils"
 )
 
@@ -23,21 +25,14 @@ func TestNameListsMatch(t *testing.T) {
 	}
 }
 
-// contrast is the WCAG 2 contrast ratio of two colours.
-func contrast(a, b color.Color) float64 {
-	lum := func(c color.Color) float64 {
-		r, g, bl, _ := c.RGBA()
-		lin := func(v uint32) float64 {
-			s := float64(v) / 0xffff
-			if s <= 0.04045 {
-				return s / 12.92
-			}
-			return math.Pow((s+0.055)/1.055, 2.4)
-		}
-		return 0.2126*lin(r) + 0.7152*lin(g) + 0.0722*lin(bl)
+func TestContrast(t *testing.T) {
+	white, black := lipgloss.Color("#ffffff"), lipgloss.Color("#000000")
+	if r := Contrast(black, white); math.Abs(r-21) > 0.01 {
+		t.Fatalf("black on white is %.2f:1", r)
 	}
-	la, lb := lum(a), lum(b)
-	return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+	if r := Contrast(white, white); r != 1 {
+		t.Fatalf("white on white is %.2f:1", r)
+	}
 }
 
 // Themes with a background of their own must be readable on it. label_bg is
@@ -59,8 +54,11 @@ func TestContrastFloor(t *testing.T) {
 			floor := 3.0
 			if k == "text" {
 				floor = 5
+				if name == utils.ThemeSolarizedLight {
+					floor = 4.98 // the published base01 on base3 is 4.99:1, kept as it is
+				}
 			}
-			if r := contrast(*th.slot(k), th.Background); r < floor {
+			if r := Contrast(*th.slot(k), th.Background); r < floor {
 				t.Errorf("%s: %s is %.2f:1 on the background, want %.0f:1", name, k, r, floor)
 			}
 		}
@@ -71,6 +69,70 @@ func TestDarkThemesOffered(t *testing.T) {
 	for _, name := range []string{"catppuccin", "nord", "dracula", "tokyo-night", "rose-pine", "solarized-dark"} {
 		if !slices.Contains(utils.ThemeNames(), name) || Builtin(name).Name != name {
 			t.Errorf("%s is not a built-in theme", name)
+		}
+	}
+}
+
+// Each light theme follows its dark partner in the , menu.
+func TestLightThemesOffered(t *testing.T) {
+	names := utils.ThemeNames()
+	if !slices.Equal(names[:3], []string{"default", "gruvbox", "mono"}) {
+		t.Fatalf("first names are %v", names[:3])
+	}
+	for dark, light := range map[string]string{
+		"catppuccin": "catppuccin-latte", "rose-pine": "rose-pine-dawn", "solarized-dark": "solarized-light",
+	} {
+		i := slices.Index(names, dark)
+		if i < 0 || i+1 >= len(names) || names[i+1] != light || Builtin(light).Name != light {
+			t.Errorf("%s does not follow %s", light, dark)
+		}
+		if !Builtin(light).Light() || Builtin(dark).Light() {
+			t.Errorf("%s / %s: wrong Light()", light, dark)
+		}
+	}
+	if Default().Light() || Gruvbox().Light() || Mono().Light() {
+		t.Error("a theme without a background is not light")
+	}
+}
+
+// The pairs drawn on a colour of their own rather than on the background: the
+// list title and the cassette label.
+func TestContrastOnColours(t *testing.T) {
+	for _, name := range utils.ThemeNames() {
+		th := Builtin(name)
+		if th.Background == nil {
+			continue
+		}
+		for _, p := range []struct {
+			what   string
+			fg, bg color.Color
+		}{
+			{"list title", th.LabelBg, th.AccentDim},
+			{"label text", th.Reel, th.LabelBg},
+			{"label stars", th.Title, th.LabelBg},
+		} {
+			if r := Contrast(p.fg, p.bg); r < 3 {
+				t.Errorf("%s: %s is %.2f:1", name, p.what, r)
+			}
+		}
+	}
+}
+
+// Computed colours are lifted to 3:1 against a theme's background.
+func TestReadable(t *testing.T) {
+	yellow, blue := lipgloss.Color("#ffff00"), lipgloss.Color("#0000ff")
+	for _, name := range utils.ThemeNames() {
+		th := Builtin(name)
+		for _, c := range []color.Color{yellow, blue} {
+			got := th.Readable(c)
+			switch {
+			case th.Background == nil || Contrast(c, th.Background) >= 3:
+				if got != c {
+					t.Errorf("%s: %v changed to %v", name, c, got)
+				}
+			case Contrast(got, th.Background) < 3:
+				t.Errorf("%s: %v became %v, %.2f:1", name, c, got, Contrast(got, th.Background))
+			}
 		}
 	}
 }
