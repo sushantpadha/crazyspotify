@@ -24,6 +24,11 @@ func withArtFile(t *testing.T, value string) {
 	t.Cleanup(utils.SetConfig(cfg))
 }
 
+// withOwnArt is withArtFile for a scene whose file is made when it runs.
+func withOwnArt(value func(*testing.T) string) func(*testing.T) {
+	return func(t *testing.T) { t.Helper(); withArtFile(t, value(t)) }
+}
+
 func artPath(t *testing.T, name, body string) string {
 	t.Helper()
 	p := filepath.Join(t.TempDir(), name)
@@ -211,5 +216,21 @@ func TestArtFileLateResultIsDropped(t *testing.T) {
 	h.Send(load())
 	if strings.Contains(h.View(), "drawing") {
 		t.Fatalf("late file applied:\n%s", h.View())
+	}
+}
+
+// Turning the style off and on reads the file again, so an edit can be picked
+// up without restarting.
+func TestArtFileReadAgainWhenTheStyleTurnsOn(t *testing.T) {
+	path := artPath(t, "cat.txt", "first")
+	withArtFile(t, path)
+	h := newHarness(t, 80, 24)
+	if err := os.WriteFile(path, []byte("second"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	h.run(h.m.stepSetting("ui.cassette", 1))  // off
+	h.run(h.m.stepSetting("ui.cassette", -1)) // and on
+	if !strings.Contains(h.View(), "second") {
+		t.Fatalf("not read again:\n%s", h.View())
 	}
 }

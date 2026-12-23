@@ -243,6 +243,10 @@ func (p *parser) char(r rune) {
 	if ansi.StringWidthWc(s) != w {
 		s, w = "?", 1
 	}
+	// A prepending character takes in whatever follows it, the padding too.
+	if ansi.StringWidth(s+"a") != w+1 || ansi.StringWidthWc(s+"a") != w+1 {
+		return
+	}
 	if n := len(p.line); n > 0 && ansi.StringWidth(p.line[n-1].char+s) != p.line[n-1].width+w {
 		return
 	}

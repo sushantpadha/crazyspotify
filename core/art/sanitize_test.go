@@ -75,6 +75,7 @@ func TestTextDropsHostileSequences(t *testing.T) {
 		"bidi and zero width": {"a\u202eb\u2066c\u200bd\u200de\ufefff\u00adg\u2028h", "abcdefgh"},
 		"marks and joiners":   {"a\u0301b\ufe0fc\U000e0041d", "abcd"},
 		"private use":         {"a\U0010eeeeb\ue000c", "abc"},
+		"prepended marks":     {"a\u0d4eb\U000111c2\u0d4e", "ab"},
 		"invalid UTF-8":       {"a\xffb\xc3c", "a?b?c"},
 		"byte order mark":     {"\ufeffab", "ab"},
 		"SAUCE record":        {"ab\r\n\x1aSAUCE00title", "ab"},

@@ -128,7 +128,9 @@ lyrics, the visualizer and its colours, resume and history on or off.
 The `art` style shows the album cover in place of the cassette, drawn in coloured block characters,
 or in ASCII on terminals with 16 colours or fewer. With this style on, crazyspotify fetches covers
 from Spotify's image servers. With the other styles it fetches none. A plain record is shown while
-a cover loads or when there is none.
+a cover loads or when there is none. `ui.art_file` shows a picture or text drawing of your own
+instead, or a built-in record (`vinyl`) or disc (`cd`); see
+[docs/configuration.md](docs/configuration.md#your-own-art).
 
 ![Settings menu](docs/assets/screens/settings.png)
 
