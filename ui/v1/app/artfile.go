@@ -61,5 +61,5 @@ func (o *ownArt) warn(m *Model, err error) {
 	o.warned = o.value
 	// Error, so that it is in the log at the default level.
 	logger.Log.Error().Err(err).Str("ui.art_file", o.value).Msg("loading the art file failed")
-	m.showError(artFileNotice)
+	m.holdError(artFileNotice)
 }
