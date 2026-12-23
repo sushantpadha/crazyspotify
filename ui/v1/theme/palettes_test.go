@@ -54,9 +54,6 @@ func TestContrastFloor(t *testing.T) {
 			floor := 3.0
 			if k == "text" {
 				floor = 5
-				if name == utils.ThemeSolarizedLight {
-					floor = 4.98 // the published base01 on base3 is 4.99:1, kept as it is
-				}
 			}
 			if r := Contrast(*th.slot(k), th.Background); r < floor {
 				t.Errorf("%s: %s is %.2f:1 on the background, want %.0f:1", name, k, r, floor)
