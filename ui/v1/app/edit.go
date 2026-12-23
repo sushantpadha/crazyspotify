@@ -364,7 +364,7 @@ func (f *editFeature) failed(m *Model, action, playlist string, err error) tea.C
 func (f *editFeature) report(m *Model, action string, err error) {
 	var se *player.StatusError
 	if errors.As(err, &se) && se.Code == http.StatusConflict {
-		m.showNotice("Playlist changed, refreshed")
+		m.showError("Playlist changed, refreshed")
 	} else {
 		m.showActionError(action, err)
 	}

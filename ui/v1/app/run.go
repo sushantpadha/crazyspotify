@@ -113,7 +113,7 @@ func (f *runFeature) done(m *Model, job addJob, res playedrun.Result) tea.Cmd {
 		// the answer can be seconds late: a question must not take over what
 		// the user is typing now, or its y would confirm it
 		if m.overlay != nil || m.textInputFocused() {
-			m.showNotice(fmt.Sprintf("Couldn't check %s, nothing added", job.name))
+			m.showError(fmt.Sprintf("Couldn't check %s, nothing added", job.name))
 			return nil
 		}
 		m.openOverlay(overlay.New(overlay.Config{ID: runAddOverlayID, Title: "Add to " + job.name}))
@@ -133,12 +133,12 @@ func (f *runFeature) done(m *Model, job addJob, res playedrun.Result) tea.Cmd {
 		if len(job.songs) == 1 {
 			what = "the song"
 		}
-		m.showNotice(fmt.Sprintf("Created %s, but couldn't add %s", job.name, what))
+		m.showError(fmt.Sprintf("Created %s, but couldn't add %s", job.name, what))
 	case res.Added == 0:
 		m.showActionError("Add to playlist", res.Err)
 	default:
 		logger.Log.Error().Err(res.Err).Msg("adding songs stopped part way")
-		m.showNotice(res.Notice(job.name))
+		m.showError(res.Notice(job.name))
 	}
 	if res.ToAdd == 0 {
 		return nil

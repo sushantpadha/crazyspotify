@@ -79,8 +79,16 @@ they are heard.
 - `,` opens a settings overlay. Changes apply at once and are written to `config.yml`, keeping
   comments. "Reset all" removes the keys instead of writing defaults. Auth, ports, daemon command,
   hooks and log level stay file-only.
-- Themes: `default`, `gruvbox`, `mono`. `default` renders byte-identical to upstream. Bad theme
-  config warns and falls back; it never fails startup.
+- Themes: `default`, `gruvbox`, `mono`, plus `catppuccin`, `catppuccin-latte`, `nord`, `dracula`,
+  `tokyo-night`, `rose-pine`, `rose-pine-dawn`, `solarized-dark` and `solarized-light`. The first
+  three keep the terminal's background; the other nine paint their own while the app runs. `default`
+  renders byte-identical to upstream except for failed-action messages. Bad theme config warns and
+  falls back; it never fails startup.
+- Text is at least 5:1 against a painted background and every other colour at least 3:1. The
+  `solarized-light` text is one step darker than the published colour for this, and visualizer
+  gradients are adjusted to 3:1. *(orchestrator)*
+- Failed actions show in the error colour in every theme. `mono` shows errors in reverse video.
+  Refusals such as "Can't move there" stay plain. *(orchestrator)*
 - Cassette style `classic` or `minimal`. Panel width narrow 22 columns, medium 30, wide
   max(37, 50 %), capped so the cassette still fits at 80x24.
 
@@ -134,7 +142,8 @@ they are heard.
 ## Known limits, accepted
 
 - If the resume load fails, the pending seek stays until the next metadata event.
-- Mono theme shows errors in the same white as titles. Theme colours can't be set from env vars.
+- Theme colours can't be set from env vars.
+- A terminal that ignores background colour requests shows light-theme text on its own background.
 - `crazyspotify cache clear` run beside the app can't stop a refresh the app has in flight.
 - With more than 500 playlists the `+` picker still checks each editable one for the song, eight at a
   time, so its ✓ marks take a while.

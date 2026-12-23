@@ -8,10 +8,13 @@ import (
 	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 )
 
-func (m *Model) View() tea.View {
+// View is the screen, painted with the theme's background when it has one.
+func (m *Model) View() tea.View { return theme.Current().Paint(m.screen()) }
+
+func (m *Model) screen() tea.View {
 	helpStyle := lipgloss.NewStyle().Foreground(theme.Current().Muted)
 	if m.fatalErr != nil {
-		title := lipgloss.NewStyle().Bold(true).Foreground(theme.Current().Error).Render("Error")
+		title := theme.Current().ErrorStyle().Bold(true).Render("Error")
 		message := lipgloss.NewStyle().MarginTop(1).Align(lipgloss.Center).Render(fmt.Sprintf("%v", m.fatalErr))
 		hint := lipgloss.NewStyle().MarginTop(1).Foreground(theme.Current().Muted).Render("Exiting...")
 		content := lipgloss.JoinVertical(lipgloss.Center, title, message, hint)

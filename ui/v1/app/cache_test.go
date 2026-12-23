@@ -197,7 +197,7 @@ func TestClearCacheRow(t *testing.T) {
 	if len(cacheFiles(t, cache.Playlists)) == 0 {
 		t.Fatal("playlists not cached")
 	}
-	var run func() string
+	var run func() (string, bool)
 	for _, a := range settings.Actions() {
 		if a.ID == "clear-cache" {
 			run = a.Run

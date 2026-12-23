@@ -196,9 +196,9 @@ func (f *queueFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		case msg.queued == 0 && msg.noContext:
 			m.showNotice(queueNothingPlaying)
 		case msg.queued == 0:
-			m.showNotice("Couldn't queue " + msg.name)
+			m.showError("Couldn't queue " + msg.name)
 		case msg.queued < msg.total:
-			m.showNotice(fmt.Sprintf("Queued %d of %d", msg.queued, msg.total))
+			m.showError(fmt.Sprintf("Queued %d of %d", msg.queued, msg.total))
 		case msg.batch && msg.total > 1:
 			m.showNotice(fmt.Sprintf("Queued: %s (%d tracks)", msg.name, msg.total))
 		default:
@@ -216,9 +216,9 @@ func (f *queueFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		if msg.err != nil {
 			var se *player.StatusError
 			if errors.As(msg.err, &se) && se.Code == http.StatusConflict {
-				m.showNotice(queueStaleText)
+				m.showError(queueStaleText)
 			} else {
-				m.showNotice("Couldn't " + msg.what)
+				m.showError("Couldn't " + msg.what)
 			}
 		}
 		if m.overlayOpen(queueOverlayID) {
@@ -268,7 +268,7 @@ func (f *queueFeature) listed(m *Model, msg queueListMsg) {
 	}
 	if msg.err != nil {
 		if msg.open {
-			m.showNotice("Couldn't load the queue")
+			m.showError("Couldn't load the queue")
 		}
 		return
 	}

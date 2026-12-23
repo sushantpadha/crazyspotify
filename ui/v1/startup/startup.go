@@ -68,7 +68,7 @@ func (s *Status) View(w, h int) string {
 	muted := lipgloss.NewStyle().Foreground(theme.Current().Muted)
 	var rows []string
 	if s.crashed {
-		rows = append(rows, lipgloss.NewStyle().Bold(true).Foreground(theme.Current().Error).Render("The Spotify daemon stopped"))
+		rows = append(rows, theme.Current().ErrorStyle().Bold(true).Render("The Spotify daemon stopped"))
 		if s.err != nil {
 			rows = append(rows, "", fmt.Sprint(s.err))
 		}

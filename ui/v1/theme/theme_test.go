@@ -103,3 +103,17 @@ func TestStyleListOnlyForThemedThemes(t *testing.T) {
 		t.Fatal("gruvbox list chrome not themed")
 	}
 }
+
+func TestErrorStyle(t *testing.T) {
+	for _, name := range []string{utils.ThemeDefault, utils.ThemeGruvbox} {
+		th := Builtin(name)
+		if got, want := th.ErrorStyle().Render("x"), lipgloss.NewStyle().Foreground(th.Error).Render("x"); got != want {
+			t.Errorf("%s: %q, want %q", name, got, want)
+		}
+	}
+	th := FromConfig(utils.ThemeConfig{Name: utils.ThemeMono, Colors: map[string]string{"error": "#ff0000"}})
+	want := lipgloss.NewStyle().Foreground(lipgloss.Color("#ff0000")).Reverse(true).Render("x")
+	if got := th.ErrorStyle().Render("x"); got != want {
+		t.Errorf("mono with override: %q, want %q", got, want)
+	}
+}

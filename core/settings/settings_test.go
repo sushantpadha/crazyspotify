@@ -103,10 +103,10 @@ func TestResetAllRemovesKeys(t *testing.T) {
 
 func TestNext(t *testing.T) {
 	theme, _ := Find("theme.name")
-	if got := theme.Next("mono", 1); got != "default" {
+	if got := theme.Next("solarized-light", 1); got != "default" {
 		t.Fatalf("wrap: %v", got)
 	}
-	if got := theme.Next("default", -1); got != "mono" {
+	if got := theme.Next("default", -1); got != "solarized-light" {
 		t.Fatalf("wrap back: %v", got)
 	}
 	seek, _ := Find("librespot.seek-step-ms")

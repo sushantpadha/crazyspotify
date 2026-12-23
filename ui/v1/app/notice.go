@@ -6,10 +6,16 @@ import "time"
 // song comes back.
 const noticeDuration = 3 * time.Second
 
-// showNotice shows a short message (a confirmation or an error) in the player
+// showNotice shows a short message (a confirmation or a refusal) in the player
 // display. The song returns after noticeDuration, on the next app tick.
 func (m *Model) showNotice(text string) {
 	m.mediaCenter.SetDisplay(text)
+	m.noticeUntil = m.clock().Add(noticeDuration)
+}
+
+// showError is showNotice for something that failed: it looks like an error.
+func (m *Model) showError(text string) {
+	m.mediaCenter.SetError(text)
 	m.noticeUntil = m.clock().Add(noticeDuration)
 }
 
