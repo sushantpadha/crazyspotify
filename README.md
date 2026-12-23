@@ -44,6 +44,7 @@ What it does:
 - Open a full-screen two-column view with a pinned playlist.
 - Change the theme, cassette style and panel width in a settings menu, with changes saved to your
   config.
+- Show the album cover in place of the cassette.
 - Run a command on every track change and write the current track to a file for status bars.
 
 The keys to learn first are below. Use `enter` to open or play and `backspace` to go back.
@@ -120,9 +121,18 @@ on.
 
 **Make it yours.** `,` opens settings. Changes apply at once and get saved to your config. Pick a
 theme (default, gruvbox, mono, catppuccin, catppuccin-latte, nord, dracula, tokyo-night,
-rose-pine, rose-pine-dawn, solarized-dark or solarized-light), a minimal cassette or a panel width,
-set how lyrics are laid out (truncate, wrap or wide), and turn
+rose-pine, rose-pine-dawn, solarized-dark or solarized-light), a cassette style (classic, minimal
+or art) or a panel width, set how lyrics are laid out (truncate, wrap or wide), and turn
 lyrics, the visualizer and its colours, resume and history on or off.
+
+The `art` style shows the album cover in place of the cassette. kitty (0.28 or newer) and Ghostty show
+the real picture. Other terminals, and tmux and screen, draw it in coloured block characters, or in
+ASCII with 16 colours or fewer. `ui.art_mode: blocks` turns the real picture off. crazyspotify fetches
+covers from Spotify's image servers only while this style is on. A plain record is shown while a cover
+loads or when there is none.
+
+`ui.art_file` shows a picture or text drawing of your own instead of the cover, or a built-in record
+(`vinyl`) or disc (`cd`). See [docs/configuration.md](docs/configuration.md#your-own-art).
 
 ![Settings menu](docs/assets/screens/settings.png)
 

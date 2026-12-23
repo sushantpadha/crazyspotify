@@ -32,6 +32,7 @@ type Model struct {
 	cassette cassette
 	controls []button
 	title    string
+	art      artSlot
 }
 
 type button struct {

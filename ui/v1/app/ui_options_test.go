@@ -12,7 +12,7 @@ import (
 func withUI(t *testing.T, cassette, width string) {
 	t.Helper()
 	cfg := utils.GetConfig()
-	cfg.UI = utils.UIConfig{Cassette: cassette, PanelWidth: width}
+	cfg.UI = utils.UIConfig{Cassette: cassette, PanelWidth: width, ArtMode: utils.ArtAuto}
 	t.Cleanup(utils.SetConfig(cfg))
 }
 
@@ -70,6 +70,7 @@ func TestSettingsMenuAppliesCassetteAndPanelWidth(t *testing.T) {
 	if got := utils.GetConfig().UI.Cassette; got != utils.CassetteMinimal {
 		t.Fatalf("cassette = %q", got)
 	}
+	h.Key("down") // cover images
 	h.Key("down")
 	h.Key("l")
 	if got := utils.GetConfig().UI.PanelWidth; got != utils.PanelWide {

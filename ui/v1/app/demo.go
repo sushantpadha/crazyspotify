@@ -3,6 +3,7 @@ package app
 import (
 	"errors"
 	"io"
+	"os"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -28,14 +29,17 @@ func (d demoModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 // RunDemo runs the real UI on injected clients, with no daemon, login or network.
 // Only cmd/crazyspotify-demo calls it. A nil lyrics keeps the configured provider.
-func RunDemo(p *coreplayer.Player, api *spotify.SpotifyClient, lyrics corelyrics.Provider) error {
+// covers stands in for the cover fetcher and is required.
+func RunDemo(p *coreplayer.Player, api *spotify.SpotifyClient, lyrics corelyrics.Provider, covers ArtFetcher) error {
 	if lyrics != nil {
 		newLyricsProvider = func() corelyrics.Provider { return lyrics }
 	}
+	newArtFetcher = func() ArtFetcher { return covers }
 	m := NewModel()
 	m.player = p
 	m.spotifyClient = cache.New(api, func() time.Time { return m.now() })
 	_, err := tea.NewProgram(demoModel{m}).Run()
+	m.releaseImage(os.Stdout)
 	m.shutdown()
 	return err
 }
@@ -57,10 +61,11 @@ func (s *smokeModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 // SmokeDemo starts the real UI on injected clients without a terminal, renders
 // one frame at w x h and quits. It returns that frame, escapes included.
-func SmokeDemo(p *coreplayer.Player, api *spotify.SpotifyClient, lyrics corelyrics.Provider, w, h int) (string, error) {
+func SmokeDemo(p *coreplayer.Player, api *spotify.SpotifyClient, lyrics corelyrics.Provider, covers ArtFetcher, w, h int) (string, error) {
 	if lyrics != nil {
 		newLyricsProvider = func() corelyrics.Provider { return lyrics }
 	}
+	newArtFetcher = func() ArtFetcher { return covers }
 	m := NewModel()
 	m.player = p
 	m.spotifyClient = cache.New(api, func() time.Time { return m.now() })

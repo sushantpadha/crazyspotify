@@ -10,6 +10,7 @@ const noticeDuration = 3 * time.Second
 // display. The song returns after noticeDuration, on the next app tick.
 func (m *Model) showNotice(text string) {
 	m.mediaCenter.SetDisplay(text)
+	m.noticeHeld = false
 	m.noticeUntil = m.clock().Add(noticeDuration)
 }
 
@@ -17,6 +18,14 @@ func (m *Model) showNotice(text string) {
 func (m *Model) showError(text string) {
 	m.mediaCenter.SetError(text)
 	m.noticeUntil = m.clock().Add(noticeDuration)
+	m.noticeHeld = false
+}
+
+// holdError is showError for a failure found at startup: a track that loads
+// while it runs, such as the resumed one, does not cover it.
+func (m *Model) holdError(text string) {
+	m.showError(text)
+	m.noticeHeld = true
 }
 
 // expireNotice brings the song back once the notice has run its time.
@@ -24,7 +33,7 @@ func (m *Model) expireNotice() {
 	if m.noticeUntil.IsZero() || m.clock().Before(m.noticeUntil) {
 		return
 	}
-	m.noticeUntil = time.Time{}
+	m.noticeUntil, m.noticeHeld = time.Time{}, false
 	if m.songInfo.Title != "" {
 		m.mediaCenter.SetDisplayFromSong(m.songInfo)
 	} else {

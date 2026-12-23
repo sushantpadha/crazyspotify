@@ -95,6 +95,8 @@ theme:
 ui:
   cassette: classic
   panel_width: wide
+  art_mode: blocks
+  art_file: cd
 `
 
 func TestLoadConfigEveryKeyFromYAML(t *testing.T) {
@@ -136,7 +138,7 @@ func TestLoadConfigEveryKeyFromYAML(t *testing.T) {
 	want.Cache.TTL = "2h"
 	want.Hooks.OnTrackChange = []string{"notify-send", "--", "{title}"}
 	want.Theme = ThemeConfig{Name: "gruvbox", Colors: map[string]string{"accent": "#8ec07c"}}
-	want.UI = UIConfig{Cassette: "classic", PanelWidth: "wide"}
+	want.UI = UIConfig{Cassette: "classic", PanelWidth: "wide", ArtMode: "blocks", ArtFile: "cd"}
 	if !reflect.DeepEqual(cfg, want) {
 		t.Fatalf("config mismatch\n got: %#v\nwant: %#v", cfg, want)
 	}
@@ -185,6 +187,8 @@ func TestLoadConfigEveryKeyFromEnv(t *testing.T) {
 		"THEME_NAME":                                    "gruvbox",
 		"UI_CASSETTE":                                   "classic",
 		"UI_PANEL_WIDTH":                                "wide",
+		"UI_ART_MODE":                                   "blocks",
+		"UI_ART_FILE":                                   "cd",
 	}
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -232,7 +236,7 @@ func TestLoadConfigEveryKeyFromEnv(t *testing.T) {
 	want.Cache.TTL = "2h"
 	want.Hooks.OnTrackChange = []string{"notify-send", "--", "{title}"}
 	want.Theme = ThemeConfig{Name: "gruvbox"}
-	want.UI = UIConfig{Cassette: "classic", PanelWidth: "wide"}
+	want.UI = UIConfig{Cassette: "classic", PanelWidth: "wide", ArtMode: "blocks", ArtFile: "cd"}
 	if !reflect.DeepEqual(cfg, want) {
 		t.Fatalf("config mismatch\n got: %#v\nwant: %#v", cfg, want)
 	}

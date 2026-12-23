@@ -121,11 +121,11 @@ func run(theme string, smoke bool) error {
 	defer front.Close()
 	p := coreplayer.NewWithLibrespot(librespot.Connect(context.Background(), front.URL))
 	if smoke {
-		frame, err := app.SmokeDemo(p, web.Client(), lyricsProvider{}, 120, 40)
+		frame, err := app.SmokeDemo(p, web.Client(), lyricsProvider{}, coverProvider{}, 120, 40)
 		fmt.Print(ansi.Strip(frame))
 		return err
 	}
-	return app.RunDemo(p, web.Client(), lyricsProvider{})
+	return app.RunDemo(p, web.Client(), lyricsProvider{}, coverProvider{})
 }
 
 // seedDaemon gives the fake daemon the liked songs and playlists.

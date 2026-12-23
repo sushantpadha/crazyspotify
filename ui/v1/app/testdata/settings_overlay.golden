@@ -7,7 +7,6 @@
 
 
 
-
                               ╭──────────────────────────────────────────────────────────╮
                               │ Settings                                                 │
                               │                                                          │
@@ -18,6 +17,7 @@
                               │     Visualizer             on                            │
                               │     Visualizer colours     ‹ solid ›                     │
                               │     Cassette style         ‹ classic ›                   │
+                              │     Cover images           ‹ auto ›                      │
                               │     Side panel width       ‹ medium ›                    │
                               │     Resume last session    on                            │
                               │     Listening history      on                            │

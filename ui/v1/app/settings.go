@@ -142,7 +142,7 @@ func (m *Model) settingsApplied() tea.Cmd {
 	if m.overlayOpen(settingsmenu.ID) {
 		m.overlay.SetSections(settingsmenu.Sections()...)
 	}
-	return m.lyrics.Refresh()
+	return tea.Batch(m.lyrics.Refresh(), m.artFeature().sync(m))
 }
 
 func restyledHelp(old help.Model, width int) help.Model {

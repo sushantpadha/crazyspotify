@@ -233,7 +233,7 @@ func getDefaultAppConfig() AppConfig {
 	cfg.Lyrics.Layout = LyricsTruncate
 	cfg.Lyrics.MaxLines = 0
 	cfg.Theme.Name = ThemeDefault
-	cfg.UI = UIConfig{Cassette: CassetteClassic, PanelWidth: PanelMedium}
+	cfg.UI = UIConfig{Cassette: CassetteClassic, PanelWidth: PanelMedium, ArtMode: ArtAuto}
 	return cfg
 }
 
