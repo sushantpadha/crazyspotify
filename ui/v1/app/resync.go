@@ -57,6 +57,10 @@ func (*resyncFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		cmds = append(cmds, m.lyricsOnEvent(ev))
 	default:
 		m.songInfo.Position, m.songInfo.Duration = t.Position, t.Duration
+		m.session.Resync(t.Position, st.ContextURI)
+		if st.ContextURI != nil {
+			m.history.SetContext(t.URI, *st.ContextURI)
+		}
 	}
 	// after the track, so the time counts for the one playing now
 	if m.playing {

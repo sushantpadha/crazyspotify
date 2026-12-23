@@ -86,6 +86,17 @@ func (t *Tracker) SetContextName(contextURI, name string) {
 	t.names[contextURI] = name
 }
 
+// SetContext moves the current play of uri to contextURI, without starting a
+// new play-through: the change was seen late, after events were lost.
+func (t *Tracker) SetContext(uri, contextURI string) {
+	if t.cur == nil || t.cur.URI != uri {
+		return
+	}
+	cur := *t.cur // the event it came from is shared
+	cur.ContextURI = contextURI
+	t.cur = &cur
+}
+
 // ContextName is the display name known for a context, or "" when none is
 // (never the placeholder).
 func (t *Tracker) ContextName(contextURI, album string) string {

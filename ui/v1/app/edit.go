@@ -349,14 +349,13 @@ func (f *editFeature) failed(m *Model, action, playlist string, err error) tea.C
 }
 
 // refetchSongs reloads the song lists that show playlist: the pinned column
-// and the browser's list, each keeping its cursor.
+// and the browser's list, each keeping its cursor. A hidden browser list is
+// reloaded when it is shown again.
 func (f *editFeature) refetchSongs(m *Model, playlist string) tea.Cmd {
 	var cmds []tea.Cmd
 	if uri, _ := m.mediaCenter.Pinned(); uri == playlist {
 		cmds = append(cmds, loadPinnedCmd(m, uri))
 	}
-	if req, ok := m.mediaCenter.EditRequest(); ok && req.Kind == common.GetPlaylistTracks && req.EntityURI == playlist {
-		cmds = append(cmds, m.handleMediaRequest(req))
-	}
+	cmds = append(cmds, m.mediaCenter.SongsChanged(playlist))
 	return tea.Batch(cmds...)
 }

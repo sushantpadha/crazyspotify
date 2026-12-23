@@ -97,11 +97,22 @@ func (s *Saver) OnEvent(ev models.PlayerEvent) {
 		}
 	case models.EventTypePlaying:
 		s.playing, s.played = true, true
-	case models.EventTypePaused:
+	case models.EventTypePaused, models.EventTypeDisconnected:
+		// with events lost, nobody knows what is heard: the position holds
 		s.playing = false
 	case models.EventTypeStopped:
 		// The context finished: resume it from the start, not 1 s before the end.
 		s.playing, s.cur.PositionMs = false, 0
+	}
+}
+
+// Resync corrects the current track after events were lost. A nil contextURI
+// means the daemon did not say, so the context is kept.
+func (s *Saver) Resync(positionMs int, contextURI *string) {
+	s.anchor()
+	s.cur.PositionMs = positionMs
+	if contextURI != nil {
+		s.cur.ContextURI = keptContext(*contextURI)
 	}
 }
 

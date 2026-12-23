@@ -18,8 +18,9 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 			if !m.IsOpen() {
 				m.mediaPanel.CloseInfo()
 				m.mediaPanel.ClearRun()
+				return nil
 			}
-			return nil
+			return m.mediaPanel.ReloadStale()
 		case key.Matches(msg, m.keys.ZenMode):
 			m.zenMode = !m.zenMode
 		}

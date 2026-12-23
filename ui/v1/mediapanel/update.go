@@ -112,7 +112,7 @@ func (m *Model) activateNextPanel() tea.Cmd {
 	m.ClearRun()
 	m.active = (m.active + 1) % len(m.panels)
 	m.syncInfoContent(true)
-	return m.activePanel().Prepare(m.searchQuery)
+	return tea.Batch(m.activePanel().Prepare(m.searchQuery), m.ReloadStale())
 }
 
 func (m *Model) updateSearchInput(msg tea.KeyPressMsg) tea.Cmd {
@@ -143,11 +143,6 @@ func (m *Model) FilterLoadFailed(req common.MediaRequest) {
 	if l := m.panelForKind(req.PanelKind).filterOwner(req); l != nil {
 		l.FilterLoadFailed(req)
 	}
-}
-
-// EditRequest is RefreshRequest after an edit: a filter does not stop it.
-func (m *Model) EditRequest() (common.MediaRequest, bool) {
-	return m.activePanel().activeList().EditRequest()
 }
 
 // RefreshRequest is the page the visible list shows, as a request that reloads
@@ -240,6 +235,10 @@ func (p *panel) SetContent(entities []common.Entity, kind common.ListKind, pagin
 				return func() tea.Msg { return next }
 			}
 		}
+		return nil
+	}
+	// A reload that answers after the user moved on is dropped.
+	if request.Refresh && !p.activeList().Shows(request) {
 		return nil
 	}
 	// A Recent refresh of the view on screen keeps the user's place in it.
