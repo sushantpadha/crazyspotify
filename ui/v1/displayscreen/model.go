@@ -2,6 +2,7 @@ package displayscreen
 
 import (
 	"charm.land/lipgloss/v2"
+	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 )
 
@@ -11,7 +12,8 @@ type Model struct {
 	width        int
 	height       int
 	display      string
-	isError      bool // display is a failed action's message
+	song         common.SongInfo // the song on display; zero for other text
+	isError      bool            // display is a failed action's message
 	scrollOffset int
 	styles       styles
 }
@@ -29,7 +31,12 @@ func NewModel() Model {
 }
 
 // Restyle re-applies the current theme after a live theme change.
-func (m *Model) Restyle() { m.styles = newStyles() }
+func (m *Model) Restyle() {
+	m.styles = newStyles()
+	if m.song.Title != "" { // the song line holds its colours; the scroll stays
+		m.display = m.songLine()
+	}
+}
 
 func newStyles() styles {
 	return styles{
@@ -51,6 +58,7 @@ func (m *Model) SetSize(width, height int) {
 
 func (m *Model) SetDisplay(s string) {
 	m.display = s
+	m.song = common.SongInfo{}
 	m.isError = false
 	m.scrollOffset = 0
 }
