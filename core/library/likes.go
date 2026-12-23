@@ -1,4 +1,4 @@
-// Package library holds session-local Spotify library state.
+// Package library holds the app's view of the Spotify library.
 package library
 
 // Likes caches whether tracks are in Liked Songs, per URI, for the session.

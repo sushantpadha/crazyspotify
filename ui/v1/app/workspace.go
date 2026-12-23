@@ -8,6 +8,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/sushantpadha/crazyspotify/core/library"
 	"github.com/sushantpadha/crazyspotify/core/logger"
 	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 	"github.com/sushantpadha/crazyspotify/ui/v1/overlay"
@@ -117,13 +118,11 @@ func (f *pinFeature) key(m *Model, msg tea.KeyPressMsg) (tea.Cmd, bool) {
 func (f *pinFeature) lookup(m *Model, uri, name string) tea.Cmd {
 	p := m.player
 	return func() tea.Msg {
-		ctx, cancel := context.WithTimeout(context.Background(), playlistTimeout)
-		defer cancel()
-		res, err := p.Playlists(ctx, 0, playlistLimit)
+		items, err := library.AllPlaylists(playlistTimeout, p.Playlists)
 		if err != nil {
 			return pinCheckedMsg{err: err}
 		}
-		for _, pl := range res.Items {
+		for _, pl := range items {
 			if pl.URI == uri {
 				return pinCheckedMsg{uri: uri, name: name, canEdit: pl.CanEdit}
 			}
