@@ -62,6 +62,7 @@ type Model struct {
 	features           []feature      // lane C features; see features.go
 	autoAdd            autoadd.State  // see autoadd.go
 	pinPages           pinPages       // see pinpages.go
+	edge               *edgeMove      // a song move waiting for the next page; see edgemove.go
 	now                func() time.Time
 	noticeUntil        time.Time       // when the current notice ends; see notice.go
 	wsSaved            workspace.Saved // last panel state written; see workspace.go

@@ -163,6 +163,7 @@ func (f *editFeature) loadLib(m *Model, retry *tea.KeyPressMsg) tea.Cmd {
 }
 
 func (f *editFeature) removeSong(m *Model, pl playlistedit.Playlist) tea.Cmd {
+	m.edge = nil
 	if f.moves.Busy() { // the row's position counts moves the daemon has not seen yet
 		m.showNotice("Still saving moves, try again")
 		return nil
@@ -176,16 +177,19 @@ func (f *editFeature) removeSong(m *Model, pl playlistedit.Playlist) tea.Cmd {
 	}
 }
 
-// moveSong moves the row on screen at once and queues the request.
+// moveSong moves the row on screen at once and queues the request. See
+// edgemove.go for a move off the page.
 func (f *editFeature) moveSong(m *Model, pl playlistedit.Playlist, down bool) tea.Cmd {
+	if m.edge != nil {
+		return nil // one held move at a time
+	}
 	e, _, _ := m.mediaCenter.Selection()
 	delta := -1
 	if down {
 		delta = 1
 	}
 	if !m.mediaCenter.MoveSelected(delta) {
-		m.showNotice("Can't move there")
-		return nil
+		return f.startEdgeMove(m, pl, down)
 	}
 	if f.moves.Add(playlistedit.Move{Playlist: pl.URI, URI: e.ID, From: e.Pos, To: e.Pos + delta}) {
 		return f.sendMove(m)
@@ -262,11 +266,16 @@ func (f *editFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		_, more := f.moves.Done(msg.err == nil)
 		switch {
 		case msg.err != nil:
+			m.edge = nil
 			return f.failed(m, "Move song", msg.playlist, msg.err), true
 		case more:
 			return f.sendMove(m), true
+		case m.edge != nil && !m.edge.loading:
+			return f.movesDone(m, msg.playlist), true
 		}
 		return f.refetchSongs(m, msg.playlist), true
+	case edgePageMsg:
+		return f.edgeLoaded(m, msg), true
 	case overlay.ConfirmMsg:
 		if msg.Overlay != editConfirmOverlayID {
 			return nil, false

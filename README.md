@@ -225,8 +225,8 @@ To log in over SSH, open the login link in your local browser. When the browser 
 `http://127.0.0.1:8287/callback`, copy the full URL from the address bar, press `p` on
 crazyspotify's login screen, paste it and press Enter.
 
-Known limits: `J`/`K` can't move a song past the edge of the loaded page, and the queue view shows
-at most 1024 tracks.
+Known limits: in the pinned column `J`/`K` can't move a song past the last loaded row, and the queue
+view shows at most 1024 tracks.
 
 </details>
 

@@ -248,12 +248,16 @@ func (p *panel) SetContent(entities []common.Entity, kind common.ListKind, pagin
 	prevIndex := p.activeList().Index()
 	cmd := p.activeList().SetContent(entities, kind)
 	if keepPlace {
-		p.activeList().Reselect(func(e common.Entity) bool {
+		same := func(e common.Entity) bool {
 			if request.Kind == common.GetRecentContexts {
 				return e.ContextURI == prev.ContextURI // ID is the context's last track, which moves
 			}
 			return e.ID == prev.ID && e.Key == prev.Key
-		}, prevIndex)
+		}
+		// A playlist can hold a song twice: the copy at the same position wins.
+		if !p.activeList().Reselect(func(e common.Entity) bool { return same(e) && e.Pos == prev.Pos }, prevIndex) {
+			p.activeList().Reselect(same, prevIndex)
+		}
 	}
 	p.activeList().ApplyPagination(pagination, request)
 	if request.Refresh {

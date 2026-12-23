@@ -192,7 +192,7 @@ func (h *harness) Key(k string) {
 	h.t.Helper()
 	named := map[string]rune{
 		"enter": tea.KeyEnter, "esc": tea.KeyEscape, "tab": tea.KeyTab, "space": tea.KeySpace,
-		"up": tea.KeyUp, "down": tea.KeyDown, "left": tea.KeyLeft, "right": tea.KeyRight,
+		"up": tea.KeyUp, "down": tea.KeyDown, "left": tea.KeyLeft, "right": tea.KeyRight, "backspace": tea.KeyBackspace,
 	}
 	var key tea.Key
 	switch rest, ctrl := strings.CutPrefix(k, "ctrl+"); {
