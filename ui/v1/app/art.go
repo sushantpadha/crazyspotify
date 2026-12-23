@@ -23,7 +23,7 @@ type ArtFetcher interface {
 var newArtFetcher = func() ArtFetcher { return art.NewFetcher() }
 
 // artFeature follows the track's cover for ui.cassette: art. It only asks for
-// one while that style is on.
+// one while that style is on and ui.art_file is unset.
 type artFeature struct {
 	noFeature
 	fetcher ArtFetcher
@@ -34,6 +34,7 @@ type artFeature struct {
 	failed  bool          // want could not be fetched
 	gen     int           // of the newest fetch; older results are dropped
 	cancel  context.CancelFunc
+	own     ownArt // ui.art_file, which takes the cover's place
 }
 
 type artMsg struct {
@@ -53,6 +54,9 @@ func (m *Model) artFeature() *artFeature {
 
 // picture chooses what the slot shows. nil is the built-in vinyl.
 func (a *artFeature) picture() player.Picture {
+	if a.own.value != "" {
+		return a.own.picture
+	}
 	if a.cover == nil {
 		return nil
 	}
@@ -74,11 +78,13 @@ func (a *artFeature) track(m *Model, uri, url string) tea.Cmd {
 
 // sync brings the fetch and the slot in line with the track and the style.
 func (a *artFeature) sync(m *Model) tea.Cmd {
-	want := ""
-	if utils.GetConfig().UI.Cassette == utils.CassetteArt {
-		want = a.url
+	want, own := "", ""
+	if ui := utils.GetConfig().UI; ui.Cassette == utils.CassetteArt {
+		if own = ui.ArtFile; own == "" {
+			want = a.url
+		}
 	}
-	if want == a.want {
+	if want == a.want && own == a.own.value {
 		return nil
 	}
 	if a.cancel != nil {
@@ -87,7 +93,11 @@ func (a *artFeature) sync(m *Model) tea.Cmd {
 	}
 	a.gen++
 	a.want, a.cover, a.failed = want, nil, false
+	load := a.own.set(own, a.gen)
 	m.mediaCenter.SetArt(a.picture())
+	if load != nil {
+		return load
+	}
 	if want == "" {
 		return nil
 	}
@@ -113,6 +123,17 @@ func (a *artFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		// Unknown keeps the blocks.
 		p := msg.Profile
 		m.mediaCenter.SetArtRamp(p == colorprofile.NoTTY || p == colorprofile.Ascii || p == colorprofile.ANSI)
+	case ownArtMsg:
+		if msg.gen != a.gen {
+			return nil, true
+		}
+		if msg.err != nil {
+			a.own.warn(m, msg.err)
+			return nil, true
+		}
+		a.own.picture = msg.picture
+		m.mediaCenter.SetArt(a.picture())
+		return nil, true
 	case artMsg:
 		if msg.gen != a.gen {
 			return nil, true
@@ -130,6 +151,8 @@ func (a *artFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 	}
 	return nil, false
 }
+
+func (a *artFeature) ready(m *Model) tea.Cmd { return a.sync(m) }
 
 func coverURL(u *string) string {
 	if u == nil {
