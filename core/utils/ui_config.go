@@ -53,6 +53,9 @@ func normalizeLyricsConfig(layout string, maxLines int) (string, int) {
 type UIConfig struct {
 	Cassette   string `mapstructure:"cassette"`
 	PanelWidth string `mapstructure:"panel_width"`
+	// ArtFile is shown by the art style in place of the cover: a path, or a
+	// built-in piece ("vinyl" or "cd"). The file is checked when it is read.
+	ArtFile string `mapstructure:"art_file"`
 }
 
 // normalizeUIConfig lowercases both values and falls back to the default,
@@ -69,6 +72,7 @@ func normalizeUIConfig(c UIConfig) UIConfig {
 	return UIConfig{
 		Cassette:   pick("ui.cassette", c.Cassette, CassetteStyles, CassetteClassic),
 		PanelWidth: pick("ui.panel_width", c.PanelWidth, PanelWidths, PanelMedium),
+		ArtFile:    strings.TrimSpace(c.ArtFile),
 	}
 }
 

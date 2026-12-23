@@ -1,0 +1,215 @@
+package app
+
+import (
+	"image"
+	"image/png"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"syscall"
+	"testing"
+
+	"github.com/sushantpadha/crazyspotify/core/utils"
+)
+
+const artDrawing = "\x1b[38;2;250;0;250m/\\_/\\\x1b[0m\n( o.o )\n \x1b[33m> ^ <\x1b[0m\n\x1b]52;c;aGVsbG8=\x07\x1b[2J漢字"
+
+const colourDrawing = "38;2;250;0;250"
+
+func withArtFile(t *testing.T, value string) {
+	t.Helper()
+	cfg := utils.GetConfig()
+	cfg.UI = utils.UIConfig{Cassette: utils.CassetteArt, PanelWidth: utils.PanelMedium, ArtFile: value}
+	t.Cleanup(utils.SetConfig(cfg))
+}
+
+func artPath(t *testing.T, name, body string) string {
+	t.Helper()
+	p := filepath.Join(t.TempDir(), name)
+	if err := os.WriteFile(p, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+func pngPath(t *testing.T) string {
+	t.Helper()
+	p := filepath.Join(t.TempDir(), "own.png")
+	f, err := os.Create(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	if err := png.Encode(f, image.Image(testCover(coverB))); err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+// The pictures ui.art_file can name, and a mark each one leaves on the view.
+func artChoices(t *testing.T) map[string]struct{ value, mark string } {
+	return map[string]struct{ value, mark string }{
+		"cd":    {"cd", "▀"},
+		"text":  {artPath(t, "cat.ans", artDrawing), colourDrawing},
+		"image": {pngPath(t), colourB},
+	}
+}
+
+func TestArtFileReplacesTheCover(t *testing.T) {
+	for name, tc := range artChoices(t) {
+		for _, theme := range []string{utils.ThemeDefault, utils.ThemeCatppuccinLatte} {
+			t.Run(name+"/"+theme, func(t *testing.T) {
+				withArtFile(t, tc.value)
+				cfg := utils.GetConfig()
+				cfg.Theme = utils.ThemeConfig{Name: theme}
+				t.Cleanup(utils.SetConfig(cfg))
+				h := newHarness(t, 80, 24)
+				before := h.rawView() // shown before any track
+				h.Emit(coverSong("spotify:track:a", coverA))
+				if got := h.art.asked(); len(got) != 0 {
+					t.Fatalf("fetched %v", got)
+				}
+				if !strings.Contains(before, tc.mark) || !strings.Contains(h.rawView(), tc.mark) || h.shows(colourA) {
+					t.Fatalf("no picture:\n%s", h.View())
+				}
+				if h.m.mediaCenter.Notice() != "" {
+					t.Fatalf("notice %q", h.m.mediaCenter.Notice())
+				}
+				assertGolden(t, "artfile_"+name+"_"+theme+"_80x24.ansi", h.rawView())
+			})
+		}
+	}
+}
+
+func TestArtFileTextIsCleaned(t *testing.T) {
+	withArtFile(t, artPath(t, "cat.txt", artDrawing))
+	h := newHarness(t, 80, 24)
+	v := h.rawView()
+	for _, bad := range []string{"\x1b]52", "aGVsbG8", "\x1b[2J"} {
+		if strings.Contains(v, bad) {
+			t.Fatalf("%q reached the view", bad)
+		}
+	}
+	if !strings.Contains(h.View(), "( o.o )") || !strings.Contains(h.View(), "漢字") {
+		t.Fatalf("drawing missing:\n%s", h.View())
+	}
+}
+
+func TestArtBuiltinVinylFetchesNothing(t *testing.T) {
+	withArtFile(t, "Vinyl")
+	h := newHarness(t, 80, 24)
+	h.Emit(coverSong("spotify:track:a", coverA))
+	h.assertVinyl()
+	if got := h.art.asked(); len(got) != 0 {
+		t.Fatalf("fetched %v", got)
+	}
+}
+
+func TestArtFileNeedsTheArtStyle(t *testing.T) {
+	path := artPath(t, "cat.ans", artDrawing)
+	withArtFile(t, path)
+	cfg := utils.GetConfig()
+	cfg.UI.Cassette = utils.CassetteClassic
+	t.Cleanup(utils.SetConfig(cfg))
+	h := newHarness(t, 80, 24)
+	if strings.Contains(h.View(), "o.o") || h.m.artFeature().own.picture != nil {
+		t.Fatalf("read with the classic cassette:\n%s", h.View())
+	}
+	h.run(h.m.stepSetting("ui.cassette", -1)) // classic wraps to art
+	if !strings.Contains(h.View(), "o.o") {
+		t.Fatalf("not read when the style turned on:\n%s", h.View())
+	}
+}
+
+func TestArtFileReadOnce(t *testing.T) {
+	path := artPath(t, "cat.txt", "first")
+	withArtFile(t, path)
+	h := newHarness(t, 80, 24)
+	if err := os.WriteFile(path, []byte("second"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	h.Emit(coverSong("spotify:track:a", coverA))
+	h.run(h.m.stepSetting("theme.name", 1))
+	if !strings.Contains(h.View(), "first") {
+		t.Fatalf("read again:\n%s", h.View())
+	}
+	cfg := utils.GetConfig()
+	cfg.UI.ArtFile = artPath(t, "other.txt", "third")
+	t.Cleanup(utils.SetConfig(cfg))
+	h.run(h.m.settingsApplied())
+	if !strings.Contains(h.View(), "third") {
+		t.Fatalf("a new path was not read:\n%s", h.View())
+	}
+}
+
+func TestArtFileRemovedFromConfigBringsBackTheCover(t *testing.T) {
+	withArtFile(t, "cd")
+	h := newHarness(t, 80, 24)
+	h.Emit(coverSong("spotify:track:a", coverA))
+	cfg := utils.GetConfig()
+	cfg.UI.ArtFile = ""
+	t.Cleanup(utils.SetConfig(cfg))
+	h.run(h.m.settingsApplied())
+	if got := h.art.asked(); !slices.Equal(got, []string{coverA}) || !h.shows(colourA) {
+		t.Fatalf("fetched %v:\n%s", got, h.View())
+	}
+}
+
+func TestArtFileBadFileWarnsOnceAndShowsVinyl(t *testing.T) {
+	dir := t.TempDir()
+	fifo := filepath.Join(dir, "pipe.txt")
+	if err := syscall.Mkfifo(fifo, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	big := artPath(t, "big.ans", "")
+	if err := os.Truncate(big, 1<<30); err != nil {
+		t.Fatal(err)
+	}
+	for name, path := range map[string]string{
+		"missing":   filepath.Join(dir, "none.png"),
+		"directory": dir,
+		"FIFO":      fifo,
+		"oversized": big,
+		"type":      artPath(t, "a.gif", "GIF89a"),
+		"not image": artPath(t, "a.png", "hello"),
+	} {
+		t.Run(name, func(t *testing.T) {
+			withArtFile(t, path)
+			h := newHarness(t, 80, 24)
+			h.assertVinyl()
+			if got := h.m.mediaCenter.Notice(); got != artFileNotice {
+				t.Fatalf("notice %q", got)
+			}
+			h.Emit(coverSong("spotify:track:a", coverA))
+			h.run(h.m.stepSetting("ui.cassette", 1))  // off
+			h.run(h.m.stepSetting("ui.cassette", -1)) // and on
+			h.assertVinyl()
+			if got := h.m.mediaCenter.Notice(); got == artFileNotice {
+				t.Fatal("warned twice")
+			}
+			if got := h.art.asked(); len(got) != 0 {
+				t.Fatalf("fetched %v", got)
+			}
+		})
+	}
+}
+
+// A result for a file no longer wanted is dropped.
+func TestArtFileLateResultIsDropped(t *testing.T) {
+	withArtFile(t, artPath(t, "cat.txt", "drawing"))
+	cfg := utils.GetConfig()
+	cfg.UI.Cassette = utils.CassetteClassic
+	t.Cleanup(utils.SetConfig(cfg))
+	h := newHarness(t, 80, 24)
+	cfg.UI.Cassette = utils.CassetteArt
+	t.Cleanup(utils.SetConfig(cfg))
+	load := h.m.artFeature().sync(h.m)
+	cfg.UI.ArtFile = "cd"
+	t.Cleanup(utils.SetConfig(cfg))
+	h.run(h.m.artFeature().sync(h.m))
+	h.Send(load())
+	if strings.Contains(h.View(), "drawing") {
+		t.Fatalf("late file applied:\n%s", h.View())
+	}
+}

@@ -3,19 +3,20 @@ package player
 import (
 	"image/color"
 	"math"
-	"strings"
 
-	"charm.land/lipgloss/v2"
 	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 )
 
 // Vinyl is a record in the theme's colours, shown when there is no picture.
 type Vinyl struct{}
 
-type vinylPart int
+// discPart is a part of a round piece; each piece numbers its own from 1.
+type discPart int
+
+const discNone discPart = 0 // outside it, and the spindle hole
 
 const (
-	vinylNone vinylPart = iota // outside the record, and the spindle hole
+	vinylNone discPart = iota
 	vinylDisc
 	vinylGroove
 	vinylSheen
@@ -23,7 +24,7 @@ const (
 )
 
 // vinylAt is the part under (x, y), measured from the centre in radii.
-func vinylAt(x, y float64) vinylPart {
+func vinylAt(x, y float64) discPart {
 	r := math.Hypot(x, y)
 	switch {
 	case r > 1 || r < 0.09:
@@ -42,41 +43,9 @@ func vinylAt(x, y float64) vinylPart {
 	return vinylDisc
 }
 
-// Draw samples the record on square pixels, two to a cell. With few colours it
-// uses one character per cell instead.
 func (Vinyl) Draw(cols, rows int, ramp bool) string {
-	radius := float64(min(cols, 2*rows)) / 2
-	at := func(px, py float64) vinylPart {
-		return vinylAt((px-float64(cols)/2)/radius, (py-float64(2*rows)/2)/radius)
-	}
 	t := theme.Current()
-	colors := map[vinylPart]color.Color{vinylDisc: t.Muted, vinylGroove: t.LabelBg, vinylSheen: t.Text, vinylLabel: t.Title}
-	chars := map[vinylPart]string{vinylNone: " ", vinylDisc: "#", vinylGroove: "=", vinylSheen: "/", vinylLabel: "o"}
-
-	var b strings.Builder
-	for row := range rows {
-		if row > 0 {
-			b.WriteByte('\n')
-		}
-		for col := range cols {
-			x := float64(col) + 0.5
-			if ramp {
-				b.WriteString(chars[at(x, float64(2*row)+1)])
-				continue
-			}
-			top, bottom := at(x, float64(2*row)+0.5), at(x, float64(2*row)+1.5)
-			s := lipgloss.NewStyle()
-			switch {
-			case top != vinylNone && bottom != vinylNone:
-				b.WriteString(s.Foreground(colors[top]).Background(colors[bottom]).Render("▀"))
-			case top != vinylNone:
-				b.WriteString(s.Foreground(colors[top]).Render("▀"))
-			case bottom != vinylNone:
-				b.WriteString(s.Foreground(colors[bottom]).Render("▄"))
-			default:
-				b.WriteByte(' ')
-			}
-		}
-	}
-	return b.String()
+	return drawDisc(cols, rows, ramp, vinylAt,
+		map[discPart]color.Color{vinylDisc: t.Muted, vinylGroove: t.LabelBg, vinylSheen: t.Text, vinylLabel: t.Title},
+		map[discPart]string{vinylDisc: "#", vinylGroove: "=", vinylSheen: "/", vinylLabel: "o"})
 }
