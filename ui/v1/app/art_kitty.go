@@ -173,15 +173,10 @@ func (a *artFeature) askTerminal() tea.Cmd {
 }
 
 // releaseImage frees the terminal's image. It runs once the program has stopped,
-// so it covers every way out: a key, a signal, an error. kitty keeps images per
-// screen and Bubble Tea has left the alternate one by now, so this goes back to
-// it (mode 47 does not clear it). The first delete is for a transmission that
-// was still queued and landed on this screen.
+// so it covers every way out: a key, SIGTERM or an error. A delete sent through
+// the program would miss the signals, and could be overtaken by the quit.
 func (m *Model) releaseImage(w io.Writer) {
-	a := m.artFeature()
-	if a == nil || !a.kitty.sent {
-		return
+	if a := m.artFeature(); a != nil && a.kitty.sent {
+		_, _ = io.WriteString(w, art.Delete(artImageID))
 	}
-	del := art.Delete(artImageID)
-	_, _ = io.WriteString(w, del+"\x1b[?47h"+del+"\x1b[?47l")
 }

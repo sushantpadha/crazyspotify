@@ -297,9 +297,7 @@ func TestKittyFreesTheImageOnExit(t *testing.T) {
 		t.Fatalf("nothing was sent, wrote %q", got)
 	}
 	h.Emit(coverSong("spotify:track:a", coverA))
-	// on this screen, then on the alternate one, which holds the image
-	del := art.Delete(artImageID)
-	want := del + "\x1b[?47h" + del + "\x1b[?47l"
+	want := art.Delete(artImageID)
 	if got := freed(); got != want {
 		t.Fatalf("got %q, want %q", got, want)
 	}
