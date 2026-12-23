@@ -41,7 +41,7 @@ const childEnv = "CRAZYSPOTIFY_DEMO_CHILD"
 type tb struct{ testingTB }
 
 func main() {
-	theme := flag.String("theme", "default", "theme: default, gruvbox, mono")
+	theme := flag.String("theme", "default", "theme: "+strings.Join(utils.ThemeNames(), ", "))
 	smoke := flag.Bool("smoke", false, "render one frame without a terminal, print it and exit (release check)")
 	flag.Parse()
 	if os.Getenv(childEnv) == "" {

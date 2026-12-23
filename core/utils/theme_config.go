@@ -10,9 +10,15 @@ import (
 
 // Built-in theme names accepted by theme.name. ui/v1/theme defines their colours.
 const (
-	ThemeDefault = "default"
-	ThemeGruvbox = "gruvbox"
-	ThemeMono    = "mono"
+	ThemeDefault       = "default"
+	ThemeGruvbox       = "gruvbox"
+	ThemeMono          = "mono"
+	ThemeCatppuccin    = "catppuccin"
+	ThemeNord          = "nord"
+	ThemeDracula       = "dracula"
+	ThemeTokyoNight    = "tokyo-night"
+	ThemeRosePine      = "rose-pine"
+	ThemeSolarizedDark = "solarized-dark"
 )
 
 // ThemeColorKeys lists the keys accepted under theme.colors. ui/v1/theme maps
@@ -22,7 +28,11 @@ var ThemeColorKeys = []string{
 	"ok", "error", "link", "reel", "label_bg", "visualizer",
 }
 
-var themeNames = []string{ThemeDefault, ThemeGruvbox, ThemeMono}
+// The order is the one the settings menu cycles through.
+var themeNames = []string{
+	ThemeDefault, ThemeGruvbox, ThemeMono,
+	ThemeCatppuccin, ThemeNord, ThemeDracula, ThemeTokyoNight, ThemeRosePine, ThemeSolarizedDark,
+}
 
 // ThemeNames lists the built-in theme names. The copy keeps callers from
 // changing validation.
