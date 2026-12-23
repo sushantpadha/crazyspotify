@@ -34,7 +34,13 @@ func NewModel(keys common.AppKeyMap) Model {
 
 func (m *Model) SetDisplay(text string) {
 	m.displayScreen.SetDisplay(text)
-	m.np.Notice = text
+	m.np.Notice, m.np.Failed = text, false
+}
+
+// SetError is SetDisplay for a failed action.
+func (m *Model) SetError(text string) {
+	m.displayScreen.SetError(text)
+	m.np.Notice, m.np.Failed = text, true
 }
 
 // Notice is the notice on screen, "" when the song is shown.
@@ -49,7 +55,7 @@ func (m *Model) ResetDisplay() {
 func (m *Model) SetDisplayFromSong(song common.SongInfo) {
 	m.displayScreen.SetDisplayFromSong(song)
 	m.player.SetTitle(song.Title)
-	m.np.Title, m.np.Artist, m.np.Notice = song.Title, song.Artist, ""
+	m.np.Title, m.np.Artist, m.np.Notice, m.np.Failed = song.Title, song.Artist, "", false
 }
 
 func (m *Model) UpdatePlayerStatus(status player.Status) {

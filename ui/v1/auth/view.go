@@ -34,7 +34,7 @@ func (m *Model) View() tea.View {
 			lines = append(lines, input, inputHint)
 		}
 		if m.pasteErr != nil {
-			lines = append(lines, lipgloss.NewStyle().Foreground(theme.Current().Error).Render(m.pasteErr.Error()))
+			lines = append(lines, theme.Current().ErrorStyle().Render(m.pasteErr.Error()))
 		}
 		return tea.NewView(lipgloss.JoinVertical(lipgloss.Left, lines...))
 	}

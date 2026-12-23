@@ -25,6 +25,7 @@ type NowPlaying struct {
 	Position, Length int // ms
 	Playing          bool
 	Notice           string
+	Failed           bool // Notice reports a failed action
 }
 
 // Bar is the one-line now-playing bar, exactly w columns wide.
@@ -42,7 +43,12 @@ func Bar(w int, np NowPlaying) string {
 		line = fmt.Sprintf("%s %s · %s · %s / %s", state, np.Title, np.Artist, clock(np.Position), clock(np.Length))
 		line += " " + progress(w-lipgloss.Width(line)-1, np.Position, np.Length)
 	}
-	return lipgloss.NewStyle().Foreground(theme.Current().Text).Width(w).Render(ansi.Truncate(line, w, "…"))
+	line = ansi.Truncate(line, w, "…")
+	if np.Notice != "" && np.Failed {
+		// the padding to w stays outside the error style
+		return lipgloss.NewStyle().Width(w).Render(theme.Current().ErrorStyle().Render(line))
+	}
+	return lipgloss.NewStyle().Foreground(theme.Current().Text).Width(w).Render(line)
 }
 
 func clock(ms int) string {

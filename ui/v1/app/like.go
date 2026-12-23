@@ -127,7 +127,7 @@ func (f *likeFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 			if msg.optimistic {
 				f.set(m, msg.uri, msg.prev)
 			}
-			m.showNotice("Couldn't update Liked Songs")
+			m.showError("Couldn't update Liked Songs")
 		default:
 			_ = cache.Invalidate(cache.SavedTracks)
 			f.set(m, msg.uri, msg.want)

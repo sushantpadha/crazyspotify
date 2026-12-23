@@ -144,11 +144,11 @@ func (s Setting) Format(v any) string {
 }
 
 // Action is a menu row that does something instead of holding a value, e.g.
-// "Clear cache". Run returns the notice to show.
+// "Clear cache". Run returns the notice to show and whether it reports a failure.
 type Action struct {
 	ID    string
 	Label string
-	Run   func() string
+	Run   func() (notice string, failed bool)
 }
 
 var (

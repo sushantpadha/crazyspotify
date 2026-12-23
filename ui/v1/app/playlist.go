@@ -161,7 +161,7 @@ func (f *playlistFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 	case playlistAddedMsg:
 		if msg.err != nil && msg.created {
 			logger.Log.Error().Err(msg.err).Msg("adding to the new playlist failed")
-			m.showNotice(fmt.Sprintf("Created %s, but couldn't add the song", msg.name))
+			m.showError(fmt.Sprintf("Created %s, but couldn't add the song", msg.name))
 		} else if msg.err != nil {
 			m.showActionError("Add to playlist", msg.err)
 		} else {

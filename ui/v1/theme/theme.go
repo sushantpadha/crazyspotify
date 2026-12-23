@@ -175,6 +175,16 @@ func Current() Theme {
 	return *cached
 }
 
+// ErrorStyle is how errors and failed actions look. Mono has no hue to set
+// them apart, so there they are also in reverse video.
+func (t Theme) ErrorStyle() lipgloss.Style {
+	s := lipgloss.NewStyle().Foreground(t.Error)
+	if t.Name == utils.ThemeMono {
+		s = s.Reverse(true)
+	}
+	return s
+}
+
 // StyleInput themes a text input's prompt, text, placeholder and cursor.
 // It does nothing for the untouched default theme.
 func (t Theme) StyleInput(in *textinput.Model) {
