@@ -8,6 +8,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/sushantpadha/crazyspotify/core/library"
 	"github.com/sushantpadha/crazyspotify/core/logger"
 	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 	"github.com/sushantpadha/crazyspotify/ui/v1/overlay"
@@ -17,10 +18,7 @@ import (
 // F03 full screen: P cycles the panel, t pins a playlist, + adds to the pin.
 // The panel state and the pin are saved through core/state (ui/v1/workspace).
 
-const (
-	pinAddOverlayID = "pinadd"
-	pinnedLimit     = 100 // ponytail: first 100 tracks of the pin; page through if anyone wants more
-)
+const pinAddOverlayID = "pinadd"
 
 func (m *Model) restoreWorkspace() {
 	s := workspace.Load()
@@ -66,18 +64,15 @@ func (m *Model) handlePanelTransport(msg tea.Msg, centerCmd tea.Cmd, typing bool
 	return m.handleTransportInput(msg, centerCmd)
 }
 
-type pinFeature struct{ noFeature }
+type pinFeature struct {
+	noFeature
+	edit *editFeature // for the moves still being sent
+}
 
 type pinCheckedMsg struct {
 	uri, name string
 	canEdit   bool
 	err       error
-}
-
-type pinnedLoadedMsg struct {
-	uri      string
-	entities []common.Entity
-	err      error
 }
 
 // pinAddCheckedMsg is the answer of the duplicate check before an add.
@@ -117,31 +112,16 @@ func (f *pinFeature) key(m *Model, msg tea.KeyPressMsg) (tea.Cmd, bool) {
 func (f *pinFeature) lookup(m *Model, uri, name string) tea.Cmd {
 	p := m.player
 	return func() tea.Msg {
-		ctx, cancel := context.WithTimeout(context.Background(), playlistTimeout)
-		defer cancel()
-		res, err := p.Playlists(ctx, 0, playlistLimit)
+		items, err := library.AllPlaylists(playlistTimeout, p.Playlists)
 		if err != nil {
 			return pinCheckedMsg{err: err}
 		}
-		for _, pl := range res.Items {
+		for _, pl := range items {
 			if pl.URI == uri {
 				return pinCheckedMsg{uri: uri, name: name, canEdit: pl.CanEdit}
 			}
 		}
 		return pinCheckedMsg{uri: uri, name: name}
-	}
-}
-
-func loadPinnedCmd(m *Model, uri string) tea.Cmd {
-	p := m.player
-	return func() tea.Msg {
-		ctx, cancel := context.WithTimeout(context.Background(), playlistTimeout)
-		defer cancel()
-		res, err := p.GetPlaylistTracks(ctx, uri, 0, pinnedLimit)
-		if err != nil {
-			return pinnedLoadedMsg{uri: uri, err: err}
-		}
-		return pinnedLoadedMsg{uri: uri, entities: adaptResolvedPlaylistTracks(res.Tracks, 0)}
 	}
 }
 
@@ -205,14 +185,7 @@ func (f *pinFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 			return tea.Batch(m.mediaCenter.Pin(msg.uri, msg.name), loadPinnedCmd(m, msg.uri)), true
 		}
 	case pinnedLoadedMsg:
-		if uri, _ := m.mediaCenter.Pinned(); msg.uri != uri {
-			return nil, true // an old pin's answer
-		}
-		if msg.err != nil {
-			m.showActionError("Load pinned playlist", msg.err)
-			return nil, true
-		}
-		return m.mediaCenter.SetPinnedContent(msg.entities), true
+		return f.loaded(m, msg), true
 	case pinAddCheckedMsg:
 		_, name := m.mediaCenter.Pinned()
 		row := overlay.Row{ID: pinAddOverlayID, Label: name, Data: msg.uris}

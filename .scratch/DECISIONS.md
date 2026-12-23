@@ -91,12 +91,20 @@ they are heard.
 - `t` pins a playlist. With a pin, `tab` switches column and `shift+tab` cycles library tabs; without
   a pin, `tab` is unchanged. `+` adds straight to the pinned playlist. *(orchestrator)*
 - Panel state and pin are restored on restart. Zen inside full screen falls back to the side
-  layout. The pinned list shows the first 100 tracks, with no paging. *(orchestrator)*
+  layout. *(orchestrator)*
+- The pinned list loads 100 tracks at a time, the next 100 when the cursor is within 20 rows of the
+  end. Until all are loaded, down on the last row does not wrap. A song added to a partly loaded
+  playlist shows once you scroll there. *(orchestrator)*
 
 ## Playlist editing
 
 - `c` create (private), `e` rename, `x` remove a song (instant, no undo), `J`/`K` move a song,
   `D` delete or unfollow (asks y/n). The keys work wherever a playlist's songs are listed.
+- In the browser, `J` on the last row of a page moves the song to the next page and the cursor
+  follows. `K` on the first row does the reverse. If that page doesn't load, nothing moves and the
+  app says "Can't move there". A filter blocks moves. The pinned column stops at its last loaded row.
+- While moves are being saved, reloads of that playlist wait, so the list never jumps back.
+  *(orchestrator)*
 - Non-editable playlists say "Can't edit <name>". Collaborative playlists count as editable, and
   `D` on them says "Unfollow". *(orchestrator)*
 - Edits go through the daemon, not the Web API, to save the shared dev-mode quota.
@@ -125,12 +133,12 @@ they are heard.
 
 ## Known limits, accepted
 
-- `J`/`K` stop at the edge of the loaded page with "Can't move there". Moving across pages needs
-  its own design. **Open question for the user:** keep as is, or build it?
 - If the resume load fails, the pending seek stays until the next metadata event.
 - Mono theme shows errors in the same white as titles. Theme colours can't be set from env vars.
-- A cache refresh already in flight can rewrite a page that was just invalidated.
-- A failed `J`/`K` move leaves the local list out of order until the next refetch.
+- `crazyspotify cache clear` run beside the app can't stop a refresh the app has in flight.
+- With more than 500 playlists the `+` picker still checks each editable one for the song, eight at a
+  time, so its ✓ marks take a while.
+- Quitting within about 9 s of a reconnect whose status reads fail saves the position at the drop.
 - Saving settings replaces `config.yml` atomically, which turns a symlinked config into a file.
 - Each launch makes one uncached `/me` call. `doctor --no-network` is accepted but changes nothing.
 - The lyrics cache is keyed by track only, so a provider switch keeps old results.

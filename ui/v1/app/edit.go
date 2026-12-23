@@ -8,6 +8,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"github.com/sushantpadha/crazyspotify/core/cache"
+	"github.com/sushantpadha/crazyspotify/core/library"
 	"github.com/sushantpadha/crazyspotify/core/player"
 	"github.com/sushantpadha/crazyspotify/core/playlistedit"
 	"github.com/sushantpadha/crazyspotify/ui/v1/common"
@@ -25,9 +26,10 @@ const (
 
 type editFeature struct {
 	noFeature
-	lib    playlistedit.Library // the daemon's playlist listing, fetched at startup and after each change
-	moves  playlistedit.MoveQueue
-	rename string // URI the open name prompt renames; "" while it creates
+	lib     playlistedit.Library // the daemon's playlist listing, fetched at startup and after each change
+	moves   playlistedit.MoveQueue
+	reloads songReloads // see reloads.go
+	rename  string      // URI the open name prompt renames; "" while it creates
 }
 
 // editLibMsg is the library listing, loaded for the key pressed meanwhile.
@@ -153,17 +155,16 @@ func (f *editFeature) loadLib(m *Model, retry *tea.KeyPressMsg) tea.Cmd {
 		return nil
 	}
 	return func() tea.Msg {
-		ctx, cancel := context.WithTimeout(context.Background(), playlistTimeout)
-		defer cancel()
-		res, err := p.Playlists(ctx, 0, playlistLimit)
+		items, err := library.AllPlaylists(playlistTimeout, p.Playlists)
 		if err != nil {
-			return editLibMsg{err: err}
+			return editLibMsg{err: err, retry: retry}
 		}
-		return editLibMsg{lib: playlistedit.NewLibrary(res.Items), retry: retry}
+		return editLibMsg{lib: playlistedit.NewLibrary(items), retry: retry}
 	}
 }
 
 func (f *editFeature) removeSong(m *Model, pl playlistedit.Playlist) tea.Cmd {
+	m.edge = nil
 	if f.moves.Busy() { // the row's position counts moves the daemon has not seen yet
 		m.showNotice("Still saving moves, try again")
 		return nil
@@ -177,16 +178,19 @@ func (f *editFeature) removeSong(m *Model, pl playlistedit.Playlist) tea.Cmd {
 	}
 }
 
-// moveSong moves the row on screen at once and queues the request.
+// moveSong moves the row on screen at once and queues the request. See
+// edgemove.go for a move off the page.
 func (f *editFeature) moveSong(m *Model, pl playlistedit.Playlist, down bool) tea.Cmd {
+	if m.edge != nil {
+		return nil // one held move at a time
+	}
 	e, _, _ := m.mediaCenter.Selection()
 	delta := -1
 	if down {
 		delta = 1
 	}
 	if !m.mediaCenter.MoveSelected(delta) {
-		m.showNotice("Can't move there")
-		return nil
+		return f.startEdgeMove(m, pl, down)
 	}
 	if f.moves.Add(playlistedit.Move{Playlist: pl.URI, URI: e.ID, From: e.Pos, To: e.Pos + delta}) {
 		return f.sendMove(m)
@@ -260,14 +264,28 @@ func (f *editFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		m.showNotice("Removed " + msg.name)
 		return f.refetchSongs(m, msg.playlist), true
 	case editMovedMsg:
+		over := []string{msg.playlist}
+		if msg.err != nil { // the whole queue is dropped
+			over = append(over, f.moves.Playlists()...)
+		}
 		_, more := f.moves.Done(msg.err == nil)
+		for _, uri := range over {
+			f.finish(uri) // settle reloads it
+		}
 		switch {
 		case msg.err != nil:
-			return f.failed(m, "Move song", msg.playlist, msg.err), true
+			m.edge = nil
+			f.report(m, "Move song", msg.err)
 		case more:
 			return f.sendMove(m), true
+		case m.edge != nil && !m.edge.loading:
+			return m.fetchEdgePage(), true
 		}
-		return f.refetchSongs(m, msg.playlist), true
+		return nil, true
+	case mediaLoadedMsg:
+		return nil, f.skip(m, msg.request) // else update.go shows it
+	case edgePageMsg:
+		return f.edgeLoaded(m, msg), true
 	case overlay.ConfirmMsg:
 		if msg.Overlay != editConfirmOverlayID {
 			return nil, false
@@ -336,27 +354,30 @@ func (f *editFeature) libraryChanged(m *Model) tea.Cmd {
 	return tea.Batch(f.loadLib(m, nil), m.mediaCenter.ReloadPlaylists())
 }
 
-// failed reports a failed edit and leaves the lists as Spotify has them. A 409
-// means the playlist changed under us.
+// failed reports a failed edit and leaves the lists as Spotify has them.
 func (f *editFeature) failed(m *Model, action, playlist string, err error) tea.Cmd {
+	f.report(m, action, err)
+	return f.refetchSongs(m, playlist)
+}
+
+// report says why an edit failed. A 409 means the playlist changed under us.
+func (f *editFeature) report(m *Model, action string, err error) {
 	var se *player.StatusError
 	if errors.As(err, &se) && se.Code == http.StatusConflict {
 		m.showNotice("Playlist changed, refreshed")
 	} else {
 		m.showActionError(action, err)
 	}
-	return f.refetchSongs(m, playlist)
 }
 
 // refetchSongs reloads the song lists that show playlist: the pinned column
-// and the browser's list, each keeping its cursor.
+// and the browser's list, each keeping its cursor. A hidden browser list is
+// reloaded when it is shown again.
 func (f *editFeature) refetchSongs(m *Model, playlist string) tea.Cmd {
 	var cmds []tea.Cmd
 	if uri, _ := m.mediaCenter.Pinned(); uri == playlist {
 		cmds = append(cmds, loadPinnedCmd(m, uri))
 	}
-	if req, ok := m.mediaCenter.EditRequest(); ok && req.Kind == common.GetPlaylistTracks && req.EntityURI == playlist {
-		cmds = append(cmds, m.handleMediaRequest(req))
-	}
+	cmds = append(cmds, m.mediaCenter.SongsChanged(playlist))
 	return tea.Batch(cmds...)
 }

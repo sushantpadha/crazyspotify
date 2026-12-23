@@ -89,12 +89,14 @@ func (m *Model) SetContent(entities []common.Entity, kind common.ListKind, pagin
 	return m.mediaPanel.SetContent(entities, kind, pagination, request)
 }
 
-// EditRequest is RefreshRequest after an edit; see mediapanel.
-func (m *Model) EditRequest() (common.MediaRequest, bool) {
+// SongsChanged reloads the browser's list of playlist's songs: now if it is on
+// screen, else when it next is.
+func (m *Model) SongsChanged(playlist string) tea.Cmd {
+	m.mediaPanel.MarkStale(playlist)
 	if !m.IsOpen() {
-		return common.MediaRequest{}, false
+		return nil
 	}
-	return m.mediaPanel.EditRequest()
+	return m.mediaPanel.ReloadStale()
 }
 
 // RefreshRequest is the page on screen as a reload request; see mediapanel.

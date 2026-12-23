@@ -11,8 +11,17 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 - The `+` picker has a "+ New playlist" row that creates a playlist and adds to it. (#24)
 - `A` turns auto-add on or off. While it is on, each autoplayed song goes to the pinned playlist once half of it has been heard. (#25)
 
+### Changed
+
+- `J` and `K` move a song across page edges in the side panel. (#9)
+- The pinned column loads more songs as you scroll, past the first 100. (#28)
+
 ### Fixed
 
+- Playlists past the first 500 can be picked, pinned, renamed and edited. (#27)
+- Moving songs quickly with `J`/`K` no longer makes the list jump back while it reloads. (#9)
+- A song removed just before switching tabs is gone from the list when you return. (#29)
+- Opening the filter again shows every page of the list at once. (#29)
 - Adding songs to a playlist is no longer retried after a dropped connection, which could add them twice. (#23)
 - Adding a song to the pinned playlist through the `+` picker refreshes the pinned column. (#24)
 - After a lost connection to the daemon, history and resume pick up the song that is playing now, and the gap does not count as listening. (#29)

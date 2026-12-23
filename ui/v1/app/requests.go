@@ -146,6 +146,7 @@ func (m *Model) handleGetPlaylistTracks(request common.MediaRequest) tea.Cmd {
 	if m.player == nil {
 		return nil
 	}
+	request.Moved = m.editing().reloads.finished[request.EntityURI]
 	return func() tea.Msg {
 		const pageSize = 10
 		offset := decodeOffsetCursor(request.Cursor)

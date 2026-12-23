@@ -7,6 +7,7 @@ import (
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
+	"github.com/sushantpadha/crazyspotify/core/library"
 	"github.com/sushantpadha/crazyspotify/core/logger"
 	"github.com/sushantpadha/crazyspotify/core/playlistedit"
 	"github.com/sushantpadha/crazyspotify/ui/v1/overlay"
@@ -21,9 +22,6 @@ const (
 	// each contains lookup has its own timeout; a slow one must not hold up the rest.
 	playlistContainsTimeout = 5 * time.Second
 	playlistConcurrency     = 8
-	// ponytail: one page of 500 playlists; page through if anyone has more.
-	playlistLimit = 500
-
 	// its own id, so that editFeature does not take the typed name
 	newPlaylistOverlayID = "plpickname"
 	newPlaylistRowID     = "new"
@@ -95,14 +93,12 @@ func (f *playlistFeature) open(m *Model, title string, pick func(uri, name strin
 func loadPlaylistsCmd(m *Model, seq int) tea.Cmd {
 	p := m.player
 	return func() tea.Msg {
-		ctx, cancel := context.WithTimeout(context.Background(), playlistTimeout)
-		defer cancel()
-		res, err := p.Playlists(ctx, 0, playlistLimit)
+		items, err := library.AllPlaylists(playlistTimeout, p.Playlists)
 		if err != nil {
 			return playlistsLoadedMsg{seq: seq, err: err}
 		}
-		rows := make([]overlay.Row, 0, len(res.Items))
-		for _, pl := range res.Items {
+		rows := make([]overlay.Row, 0, len(items))
+		for _, pl := range items {
 			if pl.CanEdit { // owned or collaborative, as the daemon judges it
 				rows = append(rows, overlay.Row{ID: pl.URI, Label: pl.Name, Data: playlistRow{}})
 			}

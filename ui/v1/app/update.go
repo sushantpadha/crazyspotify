@@ -15,7 +15,10 @@ import (
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	m.syncPosition(msg)
 	_, cmd := m.update(msg)
-	m.checkAutoAddPin() // after the message, so its notice is the one that stays
+	cmd = tea.Batch(cmd, m.morePinned(msg)) // after the key has moved the cursor
+	m.checkAutoAddPin()                     // after the message, so its notice is the one that stays
+	m.checkEdgeMove()
+	cmd = tea.Batch(cmd, m.editing().settle(m)) // after what may end a pending move
 	m.saveWorkspace()
 	return m, tea.Batch(cmd, m.visualizer.SetPlaying(m.playing))
 }

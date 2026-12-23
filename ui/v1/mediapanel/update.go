@@ -112,7 +112,7 @@ func (m *Model) activateNextPanel() tea.Cmd {
 	m.ClearRun()
 	m.active = (m.active + 1) % len(m.panels)
 	m.syncInfoContent(true)
-	return m.activePanel().Prepare(m.searchQuery)
+	return tea.Batch(m.activePanel().Prepare(m.searchQuery), m.ReloadStale())
 }
 
 func (m *Model) updateSearchInput(msg tea.KeyPressMsg) tea.Cmd {
@@ -143,11 +143,6 @@ func (m *Model) FilterLoadFailed(req common.MediaRequest) {
 	if l := m.panelForKind(req.PanelKind).filterOwner(req); l != nil {
 		l.FilterLoadFailed(req)
 	}
-}
-
-// EditRequest is RefreshRequest after an edit: a filter does not stop it.
-func (m *Model) EditRequest() (common.MediaRequest, bool) {
-	return m.activePanel().activeList().EditRequest()
 }
 
 // RefreshRequest is the page the visible list shows, as a request that reloads
@@ -242,6 +237,10 @@ func (p *panel) SetContent(entities []common.Entity, kind common.ListKind, pagin
 		}
 		return nil
 	}
+	// A reload that answers after the user moved on is dropped.
+	if request.Refresh && !p.activeList().Shows(request) {
+		return nil
+	}
 	// A Recent refresh of the view on screen keeps the user's place in it.
 	prev, hadPrev := p.activeList().SelectedEntity()
 	// Under a filter, Refresh below places the cursor itself.
@@ -249,12 +248,16 @@ func (p *panel) SetContent(entities []common.Entity, kind common.ListKind, pagin
 	prevIndex := p.activeList().Index()
 	cmd := p.activeList().SetContent(entities, kind)
 	if keepPlace {
-		p.activeList().Reselect(func(e common.Entity) bool {
+		same := func(e common.Entity) bool {
 			if request.Kind == common.GetRecentContexts {
 				return e.ContextURI == prev.ContextURI // ID is the context's last track, which moves
 			}
 			return e.ID == prev.ID && e.Key == prev.Key
-		}, prevIndex)
+		}
+		// A playlist can hold a song twice: the copy at the same position wins.
+		if !p.activeList().Reselect(func(e common.Entity) bool { return same(e) && e.Pos == prev.Pos }, prevIndex) {
+			p.activeList().Reselect(same, prevIndex)
+		}
 	}
 	p.activeList().ApplyPagination(pagination, request)
 	if request.Refresh {
