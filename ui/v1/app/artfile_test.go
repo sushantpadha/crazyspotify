@@ -9,7 +9,9 @@ import (
 	"strings"
 	"syscall"
 	"testing"
+	"time"
 
+	"github.com/sushantpadha/crazyspotify/core/ticker"
 	"github.com/sushantpadha/crazyspotify/core/utils"
 )
 
@@ -50,6 +52,14 @@ func pngPath(t *testing.T) string {
 		t.Fatal(err)
 	}
 	return p
+}
+
+// outlastNotice ticks past the end of the notice on screen.
+func outlastNotice(h *harness) {
+	h.t.Helper()
+	h.m.now = func() time.Time { return time.Now().Add(noticeDuration) }
+	h.Send(ticker.TickMsg{})
+	h.m.now = nil
 }
 
 // The pictures ui.art_file can name, and a mark each one leaves on the view.
@@ -187,6 +197,7 @@ func TestArtFileBadFileWarnsOnceAndShowsVinyl(t *testing.T) {
 				t.Fatalf("notice %q", got)
 			}
 			h.Emit(coverSong("spotify:track:a", coverA))
+			outlastNotice(h)
 			h.run(h.m.stepSetting("ui.cassette", 1))  // off
 			h.run(h.m.stepSetting("ui.cassette", -1)) // and on
 			h.assertVinyl()
@@ -232,5 +243,30 @@ func TestArtFileReadAgainWhenTheStyleTurnsOn(t *testing.T) {
 	h.run(h.m.stepSetting("ui.cassette", -1)) // and on
 	if !strings.Contains(h.View(), "second") {
 		t.Fatalf("not read again:\n%s", h.View())
+	}
+}
+
+// The resumed track loads just after the file fails. Its metadata must not
+// cover the notice, which is shown only once.
+func TestArtFileWarningSurvivesResume(t *testing.T) {
+	withArtFile(t, filepath.Join(t.TempDir(), "none.png"))
+	dir := t.TempDir()
+	playAndQuit(t, dir)
+
+	h := newHarnessIn(t, dir, 120, 40)
+	h.Emit(trackMeta("spotify:track:one", "First Song", resumePlaylist))
+	if got := h.m.mediaCenter.Notice(); got != artFileNotice {
+		t.Fatalf("notice %q:\n%s", got, h.View())
+	}
+	outlastNotice(h)
+	if got := h.m.mediaCenter.Notice(); got != "" || !strings.Contains(h.View(), "First Song") {
+		t.Fatalf("song did not come back, notice %q:\n%s", got, h.View())
+	}
+
+	// Any other notice still gives way to a new track.
+	h.m.showNotice("Repeat: off")
+	h.Emit(trackMeta("spotify:track:two", "Second Song", resumePlaylist))
+	if got := h.m.mediaCenter.Notice(); got != "" {
+		t.Fatalf("notice %q kept over a new track", got)
 	}
 }

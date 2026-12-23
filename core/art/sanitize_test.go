@@ -165,3 +165,22 @@ func FuzzParseText(f *testing.F) {
 	}
 	f.Fuzz(func(t *testing.T, b []byte) { drawn(t, string(b), 9, 4) })
 }
+
+// Underline colour is not drawn, but its arguments must not be read as
+// attributes of their own.
+func TestTextSkipsUnderlineColour(t *testing.T) {
+	for in, want := range map[string]string{
+		"\x1b[4;58;5;196mx":         "\x1b[0;4mx",
+		"\x1b[31;58;2;0;0;0mx":      "\x1b[0;31mx",
+		"\x1b[58;2;1;2;3;1mx":       "\x1b[0;1mx",
+		"\x1b[31;58:2::1:2:3;59mx":  "\x1b[0;31mx",
+		"\x1b[31;58:5:5mx":          "\x1b[0;31mx",
+		"\x1b[31m\x1b[0;58;5mx":     "\x1b[0;31mx",
+		"\x1b[31m\x1b[0;58;2;1;2mx": "\x1b[0;31mx",
+		"\x1b[31m\x1b[0;58mx":       "\x1b[0;31mx",
+	} {
+		if out := ParseText([]byte(in)).Draw(1, 1, false); out != want+"\x1b[0m" {
+			t.Errorf("%q: %q, want %q", in, out, want)
+		}
+	}
+}

@@ -65,6 +65,7 @@ type Model struct {
 	edge               *edgeMove      // a song move waiting for the next page; see edgemove.go
 	now                func() time.Time
 	noticeUntil        time.Time       // when the current notice ends; see notice.go
+	noticeHeld         bool            // a new track leaves the notice up
 	wsSaved            workspace.Saved // last panel state written; see workspace.go
 	startup            startup.Status  // daemon wait and crash screen; see crash.go
 	positionAt         time.Time       // when the position was last synced; see playclock.go
@@ -352,7 +353,9 @@ func (m *Model) applyPlayerEvent(ev models.PlayerEvent) {
 			Position: ev.Metadata.Position,
 			Duration: ev.Metadata.Duration,
 		}
-		m.mediaCenter.SetDisplayFromSong(m.songInfo)
+		if !m.noticeHeld { // expireNotice draws it
+			m.mediaCenter.SetDisplayFromSong(m.songInfo)
+		}
 	case models.EventTypePlaying:
 		m.playing = true
 	case models.EventTypePaused, models.EventTypeStopped:
