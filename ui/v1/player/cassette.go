@@ -218,7 +218,7 @@ func cassetteLabel() string {
 func cassetteSubtitle() string {
 	return lipgloss.NewStyle().
 		Foreground(theme.Current().Text).
-		Faint(true).
+		Faint(!theme.Current().Light()). // faint text washes out on a light background
 		Render("TYPE I  │  STEREO  │  SIDE A")
 }
 

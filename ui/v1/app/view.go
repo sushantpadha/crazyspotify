@@ -8,7 +8,10 @@ import (
 	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 )
 
-func (m *Model) View() tea.View {
+// View is the screen, painted with the theme's background when it has one.
+func (m *Model) View() tea.View { return theme.Current().Paint(m.screen()) }
+
+func (m *Model) screen() tea.View {
 	helpStyle := lipgloss.NewStyle().Foreground(theme.Current().Muted)
 	if m.fatalErr != nil {
 		title := theme.Current().ErrorStyle().Bold(true).Render("Error")

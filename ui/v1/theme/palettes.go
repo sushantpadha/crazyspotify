@@ -40,6 +40,10 @@ var palettes = []palette{
 		"#7f849c", "#cdd6f4", "#ffffff", "#94e2d5", "#89b4fa", "#f9e2af", "#fab387",
 		"#a6e3a1", "#f38ba8", "#89b4fa", "#cba6f7", "#313244", "#a6e3a1",
 	}},
+	{utils.ThemeCatppuccinLatte, "#eff1f5", [13]string{
+		"#6c6f85", "#4c4f69", "#232634", "#117a80", "#1e66f5", "#8839ef", "#9a5a00",
+		"#2f7a1f", "#d20f39", "#1e66f5", "#8839ef", "#e6e9ef", "#117a80",
+	}},
 	{utils.ThemeNord, "#2e3440", [13]string{
 		"#7b88a1", "#d8dee9", "#eceff4", "#88c0d0", "#81a1c1", "#ebcb8b", "#d08770",
 		"#a3be8c", "#d57780", "#81a1c1", "#b48ead", "#3b4252", "#8fbcbb",
@@ -56,8 +60,16 @@ var palettes = []palette{
 		"#908caa", "#e0def4", "#ffffff", "#9ccfd8", "#3e8fb0", "#f6c177", "#ebbcba",
 		"#9ccfd8", "#eb6f92", "#c4a7e7", "#c4a7e7", "#26233a", "#3e8fb0",
 	}},
+	{utils.ThemeRosePineDawn, "#faf4ed", [13]string{
+		"#797593", "#464261", "#26233a", "#286983", "#286983", "#8a5a10", "#a05a55",
+		"#286983", "#a4516a", "#6e5a8c", "#6e5a8c", "#f2e9e1", "#56949f",
+	}},
 	{utils.ThemeSolarizedDark, "#002b36", [13]string{
 		"#839496", "#93a1a1", "#fdf6e3", "#2aa198", "#268bd2", "#b58900", "#cb4b16",
 		"#859900", "#e8514e", "#268bd2", "#d33682", "#002b36", "#859900",
+	}},
+	{utils.ThemeSolarizedLight, "#fdf6e3", [13]string{
+		"#657b83", "#576d74", "#002b36", "#1f7a73", "#1a6ea8", "#8a6800", "#b84312",
+		"#637200", "#c62a27", "#1a6ea8", "#b12c6c", "#eee8d5", "#637200",
 	}},
 }

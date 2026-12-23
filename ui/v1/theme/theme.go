@@ -33,8 +33,8 @@ type Theme struct {
 	Viz       color.Color // visualizer: visualizer bars
 
 	// Background is the colour the palette is drawn for, nil for a theme that
-	// keeps the terminal's own. Text is the matching foreground. It is not a
-	// theme.colors key.
+	// keeps the terminal's own. Paint sets it, with Text as the foreground. It
+	// is not a theme.colors key.
 	Background color.Color
 }
 
