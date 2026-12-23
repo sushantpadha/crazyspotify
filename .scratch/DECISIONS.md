@@ -89,8 +89,30 @@ they are heard.
   gradients are adjusted to 3:1. *(orchestrator)*
 - Failed actions show in the error colour in every theme. `mono` shows errors in reverse video.
   Refusals such as "Can't move there" stay plain. *(orchestrator)*
-- Cassette style `classic` or `minimal`. Panel width narrow 22 columns, medium 30, wide
+- Cassette style `classic`, `minimal` or `art`. Panel width narrow 22 columns, medium 30, wide
   max(37, 50 %), capped so the cassette still fits at 80x24.
+
+## Album art
+
+- `ui.cassette: art` puts the album cover where the cassette is, at the same size, so no layout moves.
+  Covers come from Spotify's image servers and only while this style is on.
+- The cover is drawn in half blocks, or in ASCII with 16 colours or fewer. A record in theme colours
+  shows while a cover loads and when there is none. A failed cover is not announced; it is tried
+  again on the next track. *(orchestrator)*
+- kitty 0.28 or newer and Ghostty show the real picture. Everything else gets blocks, tmux and screen
+  included. No sixel or iTerm2. `ui.art_mode: blocks` turns the picture off, also in the settings menu.
+- Terminals are allowed by name, because some accept the picture but can't place it. One that is not
+  on the list gets blocks, which is safe.
+- The picture is deleted from the terminal on every exit except a forced kill.
+- `ui.art_file` shows your own `.png`, `.jpg`, `.txt` or `.ans` file, or the built-in `vinyl` or `cd`.
+  It takes the cover's place on every track, and then no covers are fetched. It is set only in the
+  config file. *(orchestrator)*
+- A text drawing is cut from its top left to 24 by 12 cells and centred when smaller. It keeps its
+  own colours in every theme. *(orchestrator)*
+- A bad file shows one notice for 3 s, which a new song does not cover, and the record in place of the
+  cover. *(orchestrator)*
+- An edited art file is read again when the style is switched off and on. *(orchestrator)*
+- Not done: the large now-playing view and colours from the cover (#36).
 
 ## Full screen
 

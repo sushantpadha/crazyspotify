@@ -59,7 +59,7 @@ ui:
   art_file: ~/pictures/cat.ans
 ```
 
-The value is a path, or `vinyl` or `cd`. A leading `~` is your home directory; give other paths in
+The value is `vinyl`, `cd` or a path. A leading `~` is your home directory; give other paths in
 full. The file is read at startup and when the `art` style is switched on, so switch the style off
 and on to pick up an edit. While `ui.art_file` is set, no covers are fetched.
 
@@ -69,8 +69,8 @@ and on to pick up an edit. While `ui.art_file` is set, no covers are fetched.
 | `.txt`, `.ans` | 256 KB, UTF-8 | Cut to 24 columns by 12 rows from the top left; smaller drawings are centred. |
 
 From a text file only printable characters, line breaks, tabs and colour codes (SGR) are used.
-Everything else is dropped, including cursor movement, so a drawing that positions text with cursor
-moves loses its layout. Save it with spaces instead. CP437 `.ans` files must be converted to UTF-8
+Everything else is dropped. A drawing that positions text with cursor moves loses its layout, so save
+it with spaces instead. CP437 `.ans` files must be converted to UTF-8
 first. Combining marks and joined emoji are not kept. A file's own colours are used as they are and
 do not follow the theme.
 

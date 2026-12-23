@@ -10,8 +10,10 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 - `m` in Played selects a run of plays and `x` drops or restores one. `+` adds the run to a playlist, oldest first, and skips songs already there. (#22, #23)
 - The `+` picker has a "+ New playlist" row that creates a playlist and adds to it. (#24)
 - `A` turns auto-add on or off. While it is on, each autoplayed song goes to the pinned playlist once half of it has been heard. (#25)
-
 - Nine themes: `catppuccin`, `catppuccin-latte`, `nord`, `dracula`, `tokyo-night`, `rose-pine`, `rose-pine-dawn`, `solarized-dark` and `solarized-light`. They set the terminal's background while the app runs. (#30, #31)
+- `ui.cassette: art` shows the album cover in place of the cassette, in coloured blocks, or in ASCII on terminals with 16 colours or fewer. (#32, #33)
+- kitty (0.28 or newer) and Ghostty show the real cover picture. `ui.art_mode: blocks` turns it off. (#35)
+- `ui.art_file` shows a `.png`, `.jpg`, `.txt` or `.ans` file, or the built-in `vinyl` or `cd`, in place of the cover. (#34)
 
 ### Changed
 
