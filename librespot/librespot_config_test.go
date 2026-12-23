@@ -152,3 +152,10 @@ func TestMakeLibrespotConfigUsesDeviceAuthCredentials(t *testing.T) {
 		t.Fatal("config contains legacy OAuth credentials")
 	}
 }
+
+// Art needs more than the 64 px "small" cover.
+func TestMakeLibrespotConfigAsksForDefaultCovers(t *testing.T) {
+	if got := makeLibrespotConfig(utils.AppConfig{}).Server.ImageSize; got != "default" {
+		t.Fatalf("makeLibrespotConfig(...).Server.ImageSize = %q, want %q", got, "default")
+	}
+}
