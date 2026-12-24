@@ -21,11 +21,14 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 ## Next steps
 
 v0.3.1, tracked in #52. Headline features: Skins (#43) and the Minecraft-inspired themes with the new website
-look (#53). The themes are merged into `next`; their screenshots are pending.
+look (#53). The themes are merged into `next`; their screenshots are pending. #54 asks for a new icon.
 
-## The user's rules for v0.3.0
+Two orchestrator sessions will split the work, as marked in #52. The plan is in
+`.agents/memory/local/handoffs/2026-12-24-v0.3.1-two-orchestrators.md`.
 
-The user gave these for the build. Where "What the user decided" above differs, it wins.
+## Orchestrator rules
+
+The user gave these for v0.3.0. They still apply.
 
 - Each ticket goes to its own Sonnet 5.6 subagent (`model: sonnet`) in its own worktree on
   `t/<lane><NN>-<slug>`. It gets the issue text, the spec path and the worktree path. It works test-first and
@@ -34,7 +37,7 @@ The user gave these for the build. Where "What the user decided" above differs, 
 - When the lane's tickets are in: try the features in the demo build through tmux, run the `code-review`
   skill at medium on the lane, and do one fix round with Sonnet subagents.
 - Merge the lane into `next` and push. Close its tickets with a comment naming the merge commit. Update
-  #17, ROADMAP, DECISIONS, CHANGELOG and this file, and add to "Try this".
+  #52, ROADMAP, DECISIONS, CHANGELOG and this file, and add to "Try this".
 - Pushing `next`, `lane/*`, `t/*` and the session's own branch is allowed. So is commenting on, closing and
   updating issues in this repo.
 - Never without asking first: merge or push to `main`, open a pull request, push to `upstream`, tag,
@@ -42,7 +45,7 @@ The user gave these for the build. Where "What the user decided" above differs, 
 - Decide technical questions yourself. If a choice changes what the user sees and the spec does not cover it,
   take the simplest option and mark it "(orchestrator)" in DECISIONS. If a ticket fails twice, leave it out,
   say why on its issue, and go on with what does not depend on it.
-- Skip #4. Leave #16, #18 and #19 open until the user has tried the fixes.
+- Skip #4.
 - At the end: a short summary of what is done, what is not and why, what was decided for the user, and what
   to try. Then stop.
 
