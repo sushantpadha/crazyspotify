@@ -142,6 +142,14 @@ func TestSkinSkippedAndErrorNotices(t *testing.T) {
 	if got := utils.GetConfig().Theme.Name; got != utils.ThemeGruvbox {
 		t.Fatalf("the rest of the skin should apply, theme = %q", got)
 	}
+	if v := h.View(); !strings.Contains(v, "Skipped unknown key") {
+		t.Fatalf("the open menu hides the notice:\n%s", v)
+	}
+	h.Key("j")
+	if v := h.View(); strings.Contains(v, "Skipped unknown key") {
+		t.Fatalf("the notice stays after a key:\n%s", v)
+	}
+	h.Key("k")
 
 	// a failed write is an error notice
 	useTheme(t, utils.ThemeMono)

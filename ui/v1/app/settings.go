@@ -75,6 +75,7 @@ func (m *Model) settingsOverlayKey(k tea.KeyPressMsg) (tea.Cmd, bool) {
 	default:
 		return nil, false
 	}
+	m.overlay.SetStatus("")
 	row, ok := m.overlay.Selected()
 	if !ok {
 		return nil, true

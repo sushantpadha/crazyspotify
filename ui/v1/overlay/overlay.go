@@ -81,6 +81,7 @@ type Model struct {
 	filter   string
 	cursor   int // index into the visible (filtered) rows
 	asking   *ask
+	status   string // takes the note's place until the next key
 }
 
 type ask struct {
@@ -91,6 +92,10 @@ type ask struct {
 func New(cfg Config, sections ...Section) *Model {
 	return &Model{cfg: cfg, sections: sections}
 }
+
+// SetStatus shows a message, already styled, in place of the note until the
+// next key; "" clears it. A tall box hides the player display behind it.
+func (m *Model) SetStatus(s string) { m.status = s }
 
 func (m *Model) ID() string { return m.cfg.ID }
 
@@ -181,6 +186,7 @@ func (m *Model) matching(s Section) []Row {
 
 // Update handles one key press and returns a cmd that delivers the resulting msg, if any.
 func (m *Model) Update(msg tea.KeyPressMsg) tea.Cmd {
+	m.status = ""
 	k := msg.String()
 	if m.asking != nil {
 		return m.answer(k)
