@@ -2,10 +2,12 @@ package daemon
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"github.com/sushantpadha/crazyspotify/core/logger"
 	"github.com/sushantpadha/crazyspotify/core/utils"
@@ -16,7 +18,18 @@ type DaemonProcess struct {
 	cmd    *exec.Cmd
 	cancel context.CancelFunc
 	stderr *daemonErrorOutput
+	// stopping marks an exit the app asked for. Pointer and channel are shared
+	// by the copies of this value, and belong to this process alone.
+	stopping *atomic.Bool
+	// done is closed once cmd.Wait has returned, or the start failed.
+	done chan struct{}
+	// started is set once cmd.Process is written, which other goroutines read.
+	started *atomic.Bool
 }
+
+// errExited is the cause reported when the daemon exits with status 0 on its
+// own, e.g. after a SIGTERM sent from outside.
+var errExited = errors.New("daemon exited unexpectedly (exit status 0)")
 
 // Keep a bounded tail of stderr so a startup error includes the daemon's
 // actual failure reason rather than only an exit status. Read after cmd.Wait,
@@ -80,7 +93,7 @@ func NewDaemonProcess(ctx context.Context, args []string) (DaemonProcess, error)
 	}
 	ctx, cancel := context.WithCancel(ctx)
 	cmd := exec.CommandContext(ctx, args[0], args[1:]...)
-	return DaemonProcess{cmd: cmd, cancel: cancel, stderr: &daemonErrorOutput{}}, nil
+	return DaemonProcess{cmd: cmd, cancel: cancel, stderr: &daemonErrorOutput{}, stopping: &atomic.Bool{}, done: make(chan struct{}), started: &atomic.Bool{}}, nil
 }
 
 func (d *DaemonProcess) StartDaemon() error {
@@ -91,18 +104,43 @@ func (d *DaemonProcess) StartDaemon() error {
 
 	if err := d.cmd.Start(); err != nil {
 		d.cancel()
+		close(d.done)
 		return fmt.Errorf("failed to start daemon: %w", err)
 	}
+	d.started.Store(true)
 	logger.Log.Info().Msgf("daemon process %v", d.cmd.Process)
 	return nil
 }
 
+// MonitorDaemon waits for the process and reports its exit on channel, a clean
+// exit too, unless the app asked for the stop (see markStopping).
 func (d *DaemonProcess) MonitorDaemon(channel chan error) {
 	err := d.cmd.Wait()
-	if err != nil {
-		if reason := d.stderr.lastLine(); reason != "" {
-			err = fmt.Errorf("%w: %s", err, reason)
-		}
-		channel <- err
+	close(d.done)
+	if d.stopping.Load() {
+		return
+	}
+	if err == nil {
+		err = errExited
+	}
+	if reason := d.stderr.lastLine(); reason != "" {
+		err = fmt.Errorf("%w: %s", err, reason)
+	}
+	channel <- err
+}
+
+// markStopping records that the app is stopping this process on purpose.
+func (d *DaemonProcess) markStopping() { d.stopping.Store(true) }
+
+// running reports whether the process was started and has not been reaped.
+func (d *DaemonProcess) running() bool {
+	if d.started == nil || !d.started.Load() {
+		return false
+	}
+	select {
+	case <-d.done:
+		return false
+	default:
+		return true
 	}
 }

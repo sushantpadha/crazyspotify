@@ -231,6 +231,34 @@ func (p *Player) WaitTillReady() error {
 	return <-l.Ready
 }
 
+// WaitPlaybackReady polls the daemon until it can accept playback commands, as
+// the startup readiness wait does, but for a daemon restarted under a running
+// app. It gives up when ctx ends or after readyTimeout.
+func (p *Player) WaitPlaybackReady(ctx context.Context) error {
+	l, err := p.requireLibrespot()
+	if err != nil {
+		return err
+	}
+	const readyTimeout = 3 * time.Minute
+	deadline := time.Now().Add(readyTimeout)
+	for {
+		pollCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+		health, err := l.Client.GetHealthContext(pollCtx)
+		cancel()
+		if err == nil && health.PlaybackReady {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return errors.New("daemon did not become ready")
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(time.Second):
+		}
+	}
+}
+
 func (p *Player) WaitForDaemonFailure() error {
 	l, err := p.requireLibrespot()
 	if err != nil {

@@ -44,6 +44,7 @@ type resyncMsg struct {
 }
 
 func (r *resyncFeature) event(m *Model, ev models.PlayerEvent) tea.Cmd {
+	m.reload.event(ev)
 	switch ev.Type {
 	case models.EventTypeDisconnected:
 		r.gen++
@@ -102,15 +103,23 @@ func (r *resyncFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 	if !ok {
 		return nil, false
 	}
+	cmd := r.answer(m, done)
+	if done.gen == r.gen && done.meta == r.meta { // after the status is applied: it may say playing
+		cmd = tea.Batch(cmd, m.reload.onStatus(m, done.status, done.err))
+	}
+	return cmd, true
+}
+
+func (r *resyncFeature) answer(m *Model, done resyncMsg) tea.Cmd {
 	if done.meta != r.meta { // an event named the track since
 		done.err = errOutdated
 	}
 	switch {
 	case done.gen != r.gen:
-		return nil, true
+		return nil
 	case done.err == nil:
 		r.retry, r.waiting, r.due = false, false, time.Time{}
-		return m.applyStatus(done.status, done.state != r.state), true
+		return m.applyStatus(done.status, done.state != r.state)
 	}
 	logger.Log.Warn().Err(done.err).Int("try", r.tries).Msg("reading status after reconnect failed")
 	switch {
@@ -128,10 +137,10 @@ func (r *resyncFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 			m.playing = false
 			m.updatePlayerStatus()
 		} else if m.playing {
-			return m.restartClocks(), true
+			return m.restartClocks()
 		}
 	}
-	return nil, true
+	return nil
 }
 
 // followResync feeds history and session, which missed the same events as the

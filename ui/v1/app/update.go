@@ -197,6 +197,9 @@ func (m *Model) handleSystemMessages(msg tea.Msg) (tea.Cmd, bool) {
 		m.updatePlayerStatus()
 		return m.mediaCenter.SetStatus(msg.panelKind, "Playing"), true
 	case playPauseOkMsg:
+		if m.reload.blocksPlay(msg.playing) {
+			return nil, true
+		}
 		m.playing = msg.playing
 		m.updatePlayerStatus()
 		return nil, true
@@ -207,6 +210,7 @@ func (m *Model) handleSystemMessages(msg tea.Msg) (tea.Cmd, bool) {
 		return m.mediaCenter.ShowVolume(), true
 	case resumeFailedMsg:
 		m.session.CancelLoading()
+		m.reload.done()
 		return nil, true
 	case shuffleOkMsg:
 		m.updatePlayerStatus()
