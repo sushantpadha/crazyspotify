@@ -287,3 +287,26 @@ func TestRetryStartsAfterTheLimitIsBreached(t *testing.T) {
 	}
 	waitUntil(t, "start after Retry", func() bool { return logCount(t, log, "start") > before })
 }
+
+// The app quits while the crash screen's restart is running: it must not
+// leave a daemon behind.
+func TestStopDaemonDuringManualRestartStartsNothing(t *testing.T) {
+	m, log := logManager(t, `echo start >> "$LOG"; while :; do sleep 0.05; done`)
+	if err := m.StartDaemon(); err != nil {
+		t.Fatal(err)
+	}
+	waitUntil(t, "start", func() bool { return logCount(t, log, "start") == 1 })
+	autoRestartHook = func(s string) {
+		if s == "before start" {
+			m.StopDaemon()
+		}
+	}
+	t.Cleanup(func() { autoRestartHook = nil })
+	if err := m.RestartDaemon(); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(500 * time.Millisecond)
+	if n := logCount(t, log, "start"); n != 1 {
+		t.Fatalf("started %d times, want 1", n)
+	}
+}
