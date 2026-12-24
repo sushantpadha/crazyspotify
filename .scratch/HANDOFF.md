@@ -22,6 +22,9 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 - **Daemon**: `lazyspotify-queue` is at `1f434c8` on the fork. It holds upstream v0.10.8.1 and #47, and is
   not tagged. The app still pins `v0.8.0-crazyspotify.3`. `make qa-live` passed on it (all 7 scenarios).
 
+- **v0.3.1 is prepared** on `lane/release-031`, not on `next`: version, daemon pin, changelogs. It waits for skins
+  (#43), whose changelog and "what's new" texts it lacks. The maintainer merges, tags and releases.
+
 ## Next steps
 
 v0.3.1, tracked in #52. Headline features: Skins (#43) and the Minecraft-inspired themes with the new website
