@@ -14,10 +14,16 @@ You are the orchestrator. The user decides features and UX only. You own everyth
   favicon shows once `main` has it.
 - Merged branches were deleted, here and on `origin`. Local tags now match `origin`, and `upstream` is set
   to fetch no tags.
-- Open issues: #43 Skins (spec in `.scratch/skins/spec.md`), #47 autoplay repeats (daemon, in progress), #48 `make qa-live` (fixed,
-  needs one live run), #4 port back (parked), #51 maintenance and retro, #52 road to v0.3.1,
+- Open issues: #43 Skins (spec in `.scratch/skins/spec.md`), #47 autoplay repeats (needs a daemon tag and
+  the manifest pin), #4 port back (parked), #51 maintenance and retro, #52 road to v0.3.1,
   #53 and #54 are done and on `next`. #44, #45, #46 and #49 (error messages only) are on `next` and closed.
 - The maintainer reports album art works (#50, closed).
+
+- **Daemon**: `lazyspotify-queue` is at `1f434c8` on the fork. It holds upstream v0.10.8.1 and #47, and is
+  not tagged. The app still pins `v0.8.0-crazyspotify.3`. `make qa-live` passed on it (all 7 scenarios).
+
+- **v0.3.1 is prepared** on `lane/release-031`, not on `next`: version, daemon pin, changelogs. It waits for skins
+  (#43), whose changelog and "what's new" texts it lacks. The maintainer merges, tags and releases.
 
 ## Next steps
 
