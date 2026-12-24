@@ -9,35 +9,15 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 
 ## State (2026-12-24)
 
-- **v0.2.0 is released.** Daemon tag `v0.8.0-crazyspotify.2` (`ddd5f02`).
-- **v0.3.0 is built, not released.** Lanes H, K, T and V are on the branch `next` and its tests pass. It is
-  not on `main`. What it does is in `DECISIONS.md` and `CHANGELOG.md`.
-- The next session runs on the user's own computer, for the real daemon and account.
-- Work on `next`. Never use the name `v0.3.0` for a branch: it clashes with the tag. Local tags `v0.2.0` to
-  `v0.6.1` can come from lazyspotify (`docs/distribution.md`), so check `git ls-remote --tags origin`.
-
-## What the user decided (2026-12-24)
-
-- Finish everything below, then release v0.3.0. No v0.4.0 split and no new features.
-- #36 (large now-playing view, colours from the cover) is dropped. #4 stays parked.
-- #13 is closed on its tests.
-- #37 (autoplay stops when a station ends) is fixed only if it is seen to happen. The daemon repo may then be
-  changed, on a branch pushed to `fork`. A daemon tag still needs a yes.
-- `make qa-live` may run for #16. Ask right before each run, since it plays music.
+- **v0.3.0 is released** from `3eef626`, with the daemon tag `v0.8.0-crazyspotify.3` (`1addeee`).
+- `next` and `main` hold the same code. Local tags `v0.2.0` to `v0.6.1` can come from lazyspotify
+  (`docs/distribution.md`), so check `git ls-remote --tags origin`.
+- Open issues: only #4 (port back to lazyspotify), which is parked. #36 was decided against.
 
 ## Next steps
 
-1. Done: #38 and #39 (creating a playlist is sent once; the app reconnects after a normal socket close).
-2. Done: the review of the lanes' fix rounds. What it found is fixed in #40 and #41.
-3. Testing on the real account. Passed: #18, #19, #9, #28, auto-add, reconnect after a crash, covers as blocks.
-   #37 was seen (a station ends after 100 songs) and #42 was found (create, `J`, empty and long playlists).
-   Both are fixed on the daemon branch `t/autoplay-playlists` on `fork` (`1addeee`) and tried live. They ship
-   with a new daemon tag, which needs a yes. #16 passed too. Not tested: Ghostty (11), real pictures in kitty,
-   suspending the laptop (13).
-4. Done: the release is prepared on `next` (website, screenshots, changelogs, manifest 0.3.0). The manifest pins
-   `v0.8.0-crazyspotify.3` at `1addeee`, a tag that doesn't exist yet. Close #37 and #42 after the release.
-5. Stop. Show the user the exact commands from `docs/distribution.md` and wait for a yes to merge into
-   `main` and release v0.3.0.
+None planned. Ask the user what comes next. Not tested in v0.3.0: covers in Ghostty, real pictures in kitty
+with the released build, and suspending the laptop during a song (10, 11 and 13 in "Try this").
 
 ## The user's rules for v0.3.0
 
