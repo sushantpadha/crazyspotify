@@ -142,7 +142,7 @@ func TestListOrderAndBrokenFiles(t *testing.T) {
 		names = append(names, i.Name)
 		bad[i.Name] = i.Err != ""
 	}
-	want := []string{"default", "alpha", "dangling", "dir", "future", "junk", "pipe", "zeta"}
+	want := []string{"default", "grassland", "pastel", "phosphor", "alpha", "dangling", "dir", "future", "junk", "pipe", "zeta"}
 	if !reflect.DeepEqual(names, want) {
 		t.Fatalf("names %v", names)
 	}
@@ -201,7 +201,7 @@ func TestSymlinkedSkin(t *testing.T) {
 	if err != nil || !s.Linked || *s.ThemeName != "dracula" {
 		t.Fatalf("%+v %v", s, err)
 	}
-	if l := List(); !l[1].Linked || l[1].Name != "mine" {
+	if l := List(); !l[len(builtinOrder)].Linked || l[len(builtinOrder)].Name != "mine" {
 		t.Fatalf("%+v", l)
 	}
 	// Saving replaces the link and leaves the target alone.
@@ -343,5 +343,60 @@ func TestHostileSkinFiles(t *testing.T) {
 	}
 	if body := read(t, utils.ConfigPath()); strings.Contains(body, "hooks") || strings.Contains(body, "passwd") {
 		t.Fatalf("config.yml:\n%s", body)
+	}
+}
+
+// The table in the spec's "Built-in skins". Every built-in sets every look
+// key, and none of them is skipped in part.
+func TestBuiltinSkinsMatchTheSpec(t *testing.T) {
+	if want := []string{"default", "grassland", "pastel", "phosphor"}; !reflect.DeepEqual(Builtins(), want) {
+		t.Fatalf("order %v, want %v", Builtins(), want)
+	}
+	for name, want := range map[string]struct {
+		theme, cassette, art, viz, layout string
+	}{
+		"default":   {"default", "classic", "", "solid", "truncate"},
+		"grassland": {"overworld", "art", "block", "height", "wrap"},
+		"pastel":    {"catppuccin", "art", "vinyl", "gradient", "wrap"},
+		"phosphor":  {"green-screen", "minimal", "", "solid", "truncate"},
+	} {
+		s, err := Load(name)
+		if err != nil || !s.Builtin || len(s.Skipped) > 0 {
+			t.Errorf("%s: %v %v", name, err, s.Skipped)
+			continue
+		}
+		l := s.Look
+		if l.ThemeName == nil || l.Cassette == nil || l.VizEnabled == nil || l.VizColor == nil || l.LyricsLayout == nil || l.LyricsMaxLines == nil {
+			t.Errorf("%s leaves a look key out: %+v", name, l)
+			continue
+		}
+		art := ""
+		if l.ArtFile != nil {
+			art = *l.ArtFile
+		}
+		if *l.ThemeName != want.theme || *l.Cassette != want.cassette || art != want.art || *l.VizColor != want.viz ||
+			*l.LyricsLayout != want.layout || !*l.VizEnabled || *l.LyricsMaxLines != 0 || l.ThemeColors != nil || l.Art != nil {
+			t.Errorf("%s: got %+v", name, l)
+		}
+	}
+}
+
+// Applying each built-in leaves the config on that look, and the Current
+// check names it.
+func TestApplyEachBuiltin(t *testing.T) {
+	for _, name := range Builtins() {
+		t.Run(name, func(t *testing.T) {
+			setup(t, "")
+			if skipped, err := Apply(name); err != nil || len(skipped) > 0 {
+				t.Fatalf("%v %v", err, skipped)
+			}
+			cfg := utils.GetConfig()
+			if s, _ := Load(name); *s.ThemeName != cfg.Theme.Name || *s.Cassette != cfg.UI.Cassette {
+				t.Fatalf("config %+v", cfg.UI)
+			}
+			if got := Current(); got.Name != name || got.Yours {
+				t.Fatalf("current %+v", got)
+			}
+		})
 	}
 }

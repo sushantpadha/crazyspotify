@@ -279,7 +279,9 @@ func TestStep(t *testing.T) {
 	if label() != "default" {
 		t.Fatal(label())
 	}
-	Step(1)
+	for range builtinOrder { // past the built-in skins to the first of the user's
+		Step(1)
+	}
 	if label() != "a" {
 		t.Fatal(label())
 	}

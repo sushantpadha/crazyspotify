@@ -27,6 +27,7 @@ const (
 	ThemeTheEnd          = "the-end"
 	ThemeDeepDark        = "deep-dark"
 	ThemeCherryGrove     = "cherry-grove"
+	ThemeGreenScreen     = "green-screen"
 )
 
 // ThemeColorKeys lists the keys accepted under theme.colors. ui/v1/theme maps
@@ -37,12 +38,13 @@ var ThemeColorKeys = []string{
 }
 
 // The order is the one the settings menu cycles through: each light theme
-// follows its dark partner. The Minecraft-inspired ones come last.
+// follows its dark partner. The Minecraft-inspired ones follow, then green-screen.
 var themeNames = []string{
 	ThemeDefault, ThemeGruvbox, ThemeMono,
 	ThemeCatppuccin, ThemeCatppuccinLatte, ThemeNord, ThemeDracula, ThemeTokyoNight,
 	ThemeRosePine, ThemeRosePineDawn, ThemeSolarizedDark, ThemeSolarizedLight,
 	ThemeOverworld, ThemeNether, ThemeTheEnd, ThemeDeepDark, ThemeCherryGrove,
+	ThemeGreenScreen,
 }
 
 // ThemeNames lists the built-in theme names. The copy keeps callers from
