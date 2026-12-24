@@ -256,32 +256,36 @@ func readArt(p string) (*Art, error) {
 	return &Art{Type: strings.Replace(ext[1:], "jpeg", "jpg", 1), Data: body}, nil
 }
 
-// packArt turns the look's own art (a path, a skin: reference or a file in the
-// skins directory) into packed art. Without the art cassette it drops it.
-// Art that can't be read is an error.
+// packArt packs the art the look names, which comes from config.yml. With
+// the art cassette, own art (a path, read as the app reads it, or a skin:
+// reference) is packed, and art that can't be read is an error. With another
+// cassette only a skin: reference is kept, packed, and dropped silently when
+// unreadable: a plain path names a picture the user can't see, and must not
+// be shared unknowingly.
 func packArt(l Look) (Look, error) {
 	if l.Art != nil || l.ArtFile == nil || isBuiltinArt(*l.ArtFile) {
 		return l, nil
 	}
 	v := *l.ArtFile
 	l.ArtFile = nil
-	if l.Cassette == nil || *l.Cassette != utils.CassetteArt {
+	isArt := l.Cassette != nil && *l.Cassette == utils.CassetteArt
+	ref, isRef := strings.CutPrefix(v, refPrefix)
+	if !isArt && !isRef {
 		return l, nil
 	}
 	var a *Art
 	var err error
-	switch {
-	case strings.HasPrefix(v, refPrefix):
-		a, err = skinArt(strings.TrimPrefix(v, refPrefix))
-	case bareArtName(v):
-		a, err = readArt(filepath.Join(Dir(), v))
-	default:
+	if isRef {
+		a, err = skinArt(ref)
+	} else {
 		a, err = readArt(v)
 	}
-	if err != nil {
+	switch {
+	case err == nil:
+		l.Art = a
+	case isArt:
 		return l, fmt.Errorf("ui.art_file %s: %w", v, err)
 	}
-	l.Art = a
 	return l, nil
 }
 

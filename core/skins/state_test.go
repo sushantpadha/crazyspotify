@@ -163,3 +163,68 @@ func TestAdoptWritesOnlyTheArtReference(t *testing.T) {
 	}
 	_ = filepath.Join
 }
+
+func TestPackArtRules(t *testing.T) {
+	setup(t, "")
+	png := pngBytes(t, 4, 4)
+	cwd := t.TempDir()
+	t.Chdir(cwd)
+	os.WriteFile(filepath.Join(cwd, "pic.png"), png, 0o644)
+	other := pngBytes(t, 8, 8)
+	writeSkin(t, "x", "skin: 1\n") // a skin named pic would not matter; the skins dir holds a decoy
+	os.WriteFile(filepath.Join(Dir(), "pic.png"), other, 0o644)
+
+	l := func(cassette, art string) Look { return Look{Cassette: &cassette, ArtFile: &art} }
+	// art cassette: a bare name is the working directory's, as the app reads it
+	if err := Save("a", l("art", "pic.png")); err != nil {
+		t.Fatal(err)
+	}
+	if s, _ := Load("a"); s.Art == nil || !reflect.DeepEqual(s.Art.Data, png) {
+		t.Fatalf("bare name not read from the working directory: %+v", s.Look)
+	}
+	// art cassette, unreadable: an error
+	if err := Save("b", l("art", "gone.png")); err == nil {
+		t.Fatal("unreadable art saved")
+	}
+	// other cassette: a plain path is not packed
+	if err := Save("c", l("minimal", filepath.Join(cwd, "pic.png"))); err != nil {
+		t.Fatal(err)
+	}
+	if s, _ := Load("c"); s.Art != nil || s.ArtFile != nil {
+		t.Fatalf("a hidden picture was packed: %+v", s.Look)
+	}
+	// other cassette: a skin: reference keeps its picture, also over itself
+	if err := Save("d", l("minimal", "skin:a")); err != nil {
+		t.Fatal(err)
+	}
+	if s, _ := Load("d"); s.Art == nil {
+		t.Fatal("packed art dropped")
+	}
+	if err := Save("d", l("minimal", "skin:d")); err != nil {
+		t.Fatal(err)
+	}
+	if s, _ := Load("d"); s.Art == nil {
+		t.Fatal("saving over itself lost the picture")
+	}
+	// ... and an unreadable reference is dropped silently
+	if err := Save("e", l("minimal", "skin:ghost")); err != nil {
+		t.Fatal(err)
+	}
+	if s, _ := Load("e"); s.Art != nil || s.ArtFile != nil {
+		t.Fatalf("%+v", s.Look)
+	}
+}
+
+func TestAdoptPackedArtWritesReference(t *testing.T) {
+	setup(t, "")
+	setConfig(t, func(c *utils.AppConfig) { c.UI.Cassette, c.UI.ArtFile = "art", "/x.png" })
+	if err := Save("mine", Look{Cassette: ptr("art"), Art: &Art{Type: "png", Data: pngBytes(t, 4, 4)}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := Adopt("mine"); err != nil {
+		t.Fatal(err)
+	}
+	if utils.GetConfig().UI.ArtFile != "skin:mine" || Current().Label() != "mine" {
+		t.Fatalf("%q %s", utils.GetConfig().UI.ArtFile, Current().Label())
+	}
+}
