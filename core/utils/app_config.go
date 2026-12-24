@@ -267,6 +267,10 @@ func LoadConfig() (AppConfig, error) {
 	return config, nil
 }
 
+// ConfigLoadError is why config.yml could not be loaded, or nil. The defaults
+// are in use when it is set.
+func ConfigLoadError() error { return configLoadErr }
+
 func ValidateStartupConfig() error {
 	if configLoadErr != nil {
 		return fmt.Errorf("failed to load config: %w", configLoadErr)

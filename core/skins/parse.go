@@ -9,8 +9,8 @@ import (
 	"strings"
 
 	"github.com/sushantpadha/crazyspotify/core/art"
-	"github.com/sushantpadha/crazyspotify/core/utils"
 	"github.com/sushantpadha/crazyspotify/core/textutil"
+	"github.com/sushantpadha/crazyspotify/core/utils"
 	"go.yaml.in/yaml/v3"
 )
 
