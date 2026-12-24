@@ -97,6 +97,7 @@ h2::before { content: "> "; color: var(--orange); }
 .shot p { margin: 0; color: var(--dim); }
 .shot .px { padding: 6px; }
 .pair { display: grid; gap: 10px; }
+.pair.cols2 { grid-template-columns: 1fr 1fr; }
 
 details.card summary { cursor: pointer; color: var(--blue); font-size: 14px; }
 details.card p { margin-top: 10px; }
@@ -125,6 +126,7 @@ footer p { margin: 0 0 8px; }
   h1 { font-size: clamp(27px, 11vw, 63px); }
   .shot { grid-template-columns: 1fr; gap: 14px; }
   .shot:nth-child(even) .text { order: 0; }
+  .pair.cols2 { grid-template-columns: 1fr; }
   .copy { padding: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
@@ -228,11 +230,13 @@ footer p { margin: 0 0 8px; }
     </div>
     <div class="shot">
       <div class="text"><h3>Settings and themes</h3><p><kbd>,</kbd> opens settings. Pick a theme (default, gruvbox, mono, catppuccin, catppuccin-latte, nord, dracula, tokyo-night, rose-pine, rose-pine-dawn, solarized-dark, solarized-light, overworld, nether, the-end, deep-dark or cherry-grove), a cassette style or a panel width. Changes apply at once and are saved to your config.</p></div>
-      <div class="pair">
-        <div class="px"><img loading="lazy" src="assets/screens/settings.png" alt="Settings menu"></div>
-        <div class="px"><img loading="lazy" src="assets/screens/theme-gruvbox.png" alt="Gruvbox theme"></div>
-        <div class="px"><img loading="lazy" src="assets/screens/theme-catppuccin-latte.png" alt="Catppuccin latte theme"></div>
-      </div>
+      <div class="px"><img loading="lazy" src="assets/screens/settings.png" alt="Settings menu"></div>
+    </div>
+    <div class="pair cols2">
+      <div class="px"><img loading="lazy" src="assets/screens/theme-gruvbox.png" alt="Gruvbox theme"></div>
+      <div class="px"><img loading="lazy" src="assets/screens/theme-catppuccin-latte.png" alt="Catppuccin latte theme"></div>
+      <div class="px"><img loading="lazy" src="assets/screens/theme-overworld.png" alt="Overworld theme"></div>
+      <div class="px"><img loading="lazy" src="assets/screens/theme-cherry-grove.png" alt="Cherry grove theme"></div>
     </div>
   </div>
 </section>
