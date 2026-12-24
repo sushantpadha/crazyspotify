@@ -226,6 +226,9 @@ func (f *editFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		if msg.Overlay != editNameOverlayID {
 			return nil, false
 		}
+		if !m.overlayOpen(editNameOverlayID) { // a second enter
+			return nil, true
+		}
 		name, ok := playlistedit.CleanName(msg.Text)
 		if !ok {
 			m.showNotice("Name can't be empty")
@@ -236,10 +239,12 @@ func (f *editFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 	case editCreatedMsg:
 		if msg.err != nil {
 			m.showActionError("Create playlist", msg.err)
+			// the answer may be lost although the playlist was made
+			cmds := []tea.Cmd{f.libraryChanged(m)}
 			if msg.then != nil {
-				return msg.then("", msg.name, msg.err), true
+				cmds = append(cmds, msg.then("", msg.name, msg.err))
 			}
-			return nil, true
+			return tea.Batch(cmds...), true
 		}
 		cmds := []tea.Cmd{f.libraryChanged(m)}
 		if msg.then != nil {
@@ -289,6 +294,9 @@ func (f *editFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 	case overlay.ConfirmMsg:
 		if msg.Overlay != editConfirmOverlayID {
 			return nil, false
+		}
+		if !m.overlayOpen(editConfirmOverlayID) { // a second y
+			return nil, true
 		}
 		m.closeOverlay()
 		if !msg.Yes {

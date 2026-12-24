@@ -27,9 +27,8 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 
 ## Next steps
 
-1. Fix two leftovers that can harm data, as tickets: creating a playlist is retried on transport errors, so
-   it could create two; a normal socket close leaves history's clock running.
-2. Review the lanes' fix rounds (H07, H08, K05, K06, T04, V06), which no review covered.
+1. Done: #38 and #39 (creating a playlist is sent once; the app reconnects after a normal socket close).
+2. Done: the review of the lanes' fix rounds. What it found is fixed in #40 and #41.
 3. With the user, on the real account: #18, #19, #16 (`make qa-live S=02`), #37 (9 in "Try this"),
    auto-add (4), and Ghostty (11). Fix what fails and close what passes.
 4. Prepare the release: themes in `docs/index.html`, new screenshots and an album art one
@@ -63,8 +62,6 @@ The user gave these for the build. Where "What the user decided" above differs, 
 
 ## Known leftovers
 
-- Creating a playlist is still retried on transport errors, so a dropped answer could create two.
-- A normal socket close leaves history's clock running.
 - The "Auto-add on" notice scrolls in the closed and side layouts. "Clear the filter to select" is cut off in
   the 30-column panel.
 - An album added to the pinned playlist goes in one unbatched call.
@@ -74,7 +71,6 @@ The user gave these for the build. Where "What the user decided" above differs, 
   is not themed.
 - `docs/index.html` lists three themes: update it at release. `docs/assets/screens/recent.png` is out of date
   (`vhs` was not available).
-- The code review did not cover the lanes' own fix rounds (H07, H08, K05, K06, T04, V06).
 - Nothing in v0.3.0 has run against the real daemon.
 - Real images were checked in kitty 0.32.2 only. Ghostty, kitty 0.45 (Ubuntu 26.04) and the crash screen
   over an image were not.

@@ -10,6 +10,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/sushantpadha/crazyspotify/core/library"
 	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/playedrun"
 	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 	"github.com/sushantpadha/crazyspotify/ui/v1/overlay"
 	"github.com/sushantpadha/crazyspotify/ui/v1/workspace"
@@ -84,8 +85,9 @@ type pinAddCheckedMsg struct {
 }
 
 type pinAddedMsg struct {
-	name string
-	err  error
+	name    string
+	err     error
+	already bool // the re-check found the songs there
 }
 
 func (f *pinFeature) key(m *Model, msg tea.KeyPressMsg) (tea.Cmd, bool) {
@@ -162,13 +164,14 @@ func (f *pinFeature) check(m *Model, t target, uri string) tea.Cmd {
 	}
 }
 
-func (f *pinFeature) add(m *Model, uris []string) tea.Cmd {
+// add sends uris. Unless the user said yes to a duplicate it re-checks under
+// the playedrun lock, so auto-add cannot slip the same song in between.
+func (f *pinFeature) add(m *Model, uris []string, check bool) tea.Cmd {
 	p := m.player
 	uri, name := m.mediaCenter.Pinned()
 	return func() tea.Msg {
-		ctx, cancel := context.WithTimeout(context.Background(), playlistTimeout)
-		defer cancel()
-		return pinAddedMsg{name: name, err: p.PlaylistAddTracks(ctx, uri, uris)}
+		res := playedrun.Add(p, playlistTimeout, uri, uris, check)
+		return pinAddedMsg{name: name, err: res.Err, already: res.Err == nil && res.ToAdd == 0}
 	}
 }
 
@@ -187,6 +190,12 @@ func (f *pinFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 	case pinnedLoadedMsg:
 		return f.loaded(m, msg), true
 	case pinAddCheckedMsg:
+		// the answer can be late: a question must not take over what the
+		// user is doing, or its y would confirm it
+		if msg.loadErr == nil && (msg.has || msg.checkErr != nil) && (m.overlay != nil || m.textInputFocused()) {
+			m.showError("Not added, try again")
+			return nil, true
+		}
 		_, name := m.mediaCenter.Pinned()
 		row := overlay.Row{ID: pinAddOverlayID, Label: name, Data: msg.uris}
 		switch {
@@ -197,11 +206,15 @@ func (f *pinFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		case msg.checkErr != nil:
 			f.ask(m, fmt.Sprintf("Couldn't check %s, add anyway?", name), row)
 		default:
-			return f.add(m, msg.uris), true
+			return f.add(m, msg.uris, true), true
 		}
 	case pinAddedMsg:
 		if msg.err != nil {
 			m.showActionError("Add to playlist", msg.err)
+			return nil, true
+		}
+		if msg.already {
+			m.showNotice("Already in " + msg.name)
 			return nil, true
 		}
 		m.showNotice("Added to " + msg.name)
@@ -216,7 +229,7 @@ func (f *pinFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		}
 		m.closeOverlay()
 		if uris, _ := msg.Row.Data.([]string); msg.Yes {
-			return f.add(m, uris), true
+			return f.add(m, uris, false), true
 		}
 	default:
 		return nil, false
