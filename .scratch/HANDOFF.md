@@ -10,14 +10,16 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 ## State (2026-12-24)
 
 - **v0.3.0 is released** from `3eef626`, with the daemon tag `v0.8.0-crazyspotify.3` (`1addeee`).
-- `next` and `main` hold the same code. Local tags `v0.2.0` to `v0.6.1` can come from lazyspotify
-  (`docs/distribution.md`), so check `git ls-remote --tags origin`.
-- Open issues: only #4 (port back to lazyspotify), which is parked. #36 was decided against.
+- `next` is ahead of `main` by post-release fixes (CHANGELOG "Unreleased") and docs. The website's new
+  favicon shows once `main` has it.
+- Merged branches were deleted, here and on `origin`. Local tags now match `origin`, and `upstream` is set
+  to fetch no tags.
+- Open issues: #43 Skins (needs a grill), #44 to #47 bugs, #48 `make qa-live`, #49 upstream v0.7.0 (before
+  #4), #50 real-terminal checks (user), #4 port back (parked).
 
 ## Next steps
 
-None planned. Ask the user what comes next. Not tested in v0.3.0: covers in Ghostty, real pictures in kitty
-with the released build, and suspending the laptop during a song (10, 11 and 13 in "Try this").
+None planned. Ask the user what comes next.
 
 ## The user's rules for v0.3.0
 
@@ -44,21 +46,10 @@ The user gave these for the build. Where "What the user decided" above differs, 
 
 ## Known leftovers
 
-- The "Auto-add on" notice scrolls in the closed and side layouts. "Clear the filter to select" is cut off in
-  the 30-column panel.
-- An album added to the pinned playlist goes in one unbatched call.
+Not worth a ticket yet.
+
+- The "Auto-add on" notice scrolls in the closed and side layouts.
 - With more than 500 playlists the `+` picker still checks each one, 8 at a time.
-- The queue view's context is not refreshed when only the context changes during a connection gap.
-- List status text such as "Failed to load library" is not in the error colour, and the list loading spinner
-  is not themed.
-- `make qa-live` is blocked: its runner agent is not allowed to run `qa/drive.sh`. Run the steps with
-  `QA_LIVE=1 QA_RES=<dir> qa/drive.sh` until that is fixed.
-- A daemon stopped from outside with SIGTERM is not restarted, and the app's timer runs on. A crash is handled.
-- After a daemon crash nothing is loaded, but `p` still starts the timer.
-- A new autoplay station can repeat songs of the last one.
-- Real images were checked in kitty 0.32.2 only. Ghostty, kitty 0.45 (Ubuntu 26.04) and the crash screen
-  over an image were not.
-- `ui.art_file` has no settings row.
 
 ## Try this (user)
 
