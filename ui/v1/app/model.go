@@ -383,14 +383,6 @@ func (m *Model) markVolumeOverlay() {
 	m.volumeOverlayUntil = time.Now().Add(1500 * time.Millisecond)
 }
 
-func (m *Model) previewVolume(delta int) {
-	maxVolume := m.volumeInfo.Max
-	if maxVolume <= 0 {
-		maxVolume = 100
-	}
-	m.volumeInfo.Volume = max(0, min(maxVolume, m.volumeInfo.Volume+delta))
-}
-
 func (m *Model) advancePlayback(elapsedMs int) {
 	if !m.playing || elapsedMs <= 0 || m.songInfo.Duration <= 0 {
 		return
@@ -603,15 +595,4 @@ func paginationFromCursor(page, count, total, pageSize int, nextCursor string) c
 
 func calcVolumeDelta(maxVolume, stepPercent int) int {
 	return maxVolume * stepPercent / 100
-}
-
-func ExitIfRunFails(err error) {
-	if err != nil {
-		logger.Log.Error().Err(err).Msg("failed to run program")
-		os.Exit(1)
-	}
-}
-
-func IsZenMode() bool {
-	return os.Getenv("ZEN_MODE") != ""
 }

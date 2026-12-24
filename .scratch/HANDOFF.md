@@ -22,14 +22,14 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 - **Daemon**: `lazyspotify-queue` is at `1f434c8` on the fork. It holds upstream v0.10.8.1 and #47, and is
   not tagged. The app still pins `v0.8.0-crazyspotify.3`. `make qa-live` passed on it (all 7 scenarios).
 
-- **v0.3.1 is ready** on `lane/release-031` (version, daemon pin, changelogs, skins included). A review of
-  all of v0.3.1 found five bugs, fixed in `1b41e9f`. Not released: waiting on the maintainer's playtest.
+- **v0.3.1 is ready to merge** from `lane/release-031`. The maintainer passed all release playtests.
+  The release review fixes are in `1b41e9f`.
 
 ## Next steps
 
-After the playtest passes (tracked in #52): `.agents/memory/local/tag-daemon-v0.3.1.sh`, merge
-`lane/release-031` into `next` and `main`, then `scripts/ship.sh --release-dry` and `--release`.
-Releasing needs the maintainer's explicit yes.
+Obtain the maintainer's explicit yes for v0.3.1. Tag the pinned daemon with
+`.agents/memory/local/tag-daemon-v0.3.1.sh`, then merge `lane/release-031` into `next` and `main`
+and push both. Run `scripts/ship.sh --release-dry`, then `scripts/ship.sh --release`.
 
 ## Orchestrator rules
 
