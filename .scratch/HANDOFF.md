@@ -29,11 +29,13 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 
 1. Done: #38 and #39 (creating a playlist is sent once; the app reconnects after a normal socket close).
 2. Done: the review of the lanes' fix rounds. What it found is fixed in #40 and #41.
-3. With the user, on the real account: #18, #19, #16 (`make qa-live S=02`), #37 (9 in "Try this"),
-   auto-add (4), and Ghostty (11). Fix what fails and close what passes.
+3. Testing on the real account. Passed: #18, #19, #9, #28, auto-add, reconnect after a crash, covers as blocks.
+   #37 was seen (a station ends after 100 songs) and #42 was found (create, `J`, empty and long playlists).
+   Both are fixed on the daemon branch `t/autoplay-playlists` on `fork` (`1addeee`) and tried live. They ship
+   with a new daemon tag, which needs a yes. Left: #16 (`make qa-live S=02`, ask first) and Ghostty (11).
 4. Prepare the release: themes in `docs/index.html`, new screenshots and an album art one
    (`make demo-assets`, needs `vhs`), manifest version 0.3.0, `debian/changelog`, the date in
-   `CHANGELOG.md`. Run `/unslop` on the text. The daemon pin changes only if #37 did.
+   `CHANGELOG.md`. Run `/unslop` on the text. The daemon pin moves to the new tag; then close #37 and #42.
 5. Stop. Show the user the exact commands from `docs/distribution.md` and wait for a yes to merge into
    `main` and release v0.3.0.
 
@@ -71,7 +73,9 @@ The user gave these for the build. Where "What the user decided" above differs, 
   is not themed.
 - `docs/index.html` lists three themes: update it at release. `docs/assets/screens/recent.png` is out of date
   (`vhs` was not available).
-- Nothing in v0.3.0 has run against the real daemon.
+- A daemon stopped from outside with SIGTERM is not restarted, and the app's timer runs on. A crash is handled.
+- After a daemon crash nothing is loaded, but `p` still starts the timer.
+- A new autoplay station can repeat songs of the last one.
 - Real images were checked in kitty 0.32.2 only. Ghostty, kitty 0.45 (Ubuntu 26.04) and the crash screen
   over an image were not.
 - `ui.art_file` has no settings row.
