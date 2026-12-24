@@ -15,14 +15,14 @@ Codebase questions never go to the user.
 2. **Spec + tickets** (orchestrator): `.scratch/<lane-slug>/spec.md`, and one GitHub Issue per
    ticket per `docs/agents/issue-tracker.md`, with `Blocked by: #N` lines. Record lasting product choices in
    `DECISIONS.md`. The user skims the spec and says go.
-3. **Build** (orchestrator + sonnet subagents, no user): branch `lane/<lane-slug>` from `main`.
+3. **Build** (orchestrator + sonnet subagents, no user): branch `lane/<lane-slug>` from `next`.
    One subagent per ticket in its own worktree (recipe in `CLAUDE.md`), branch
    `t/<lane><NN>-<slug>`, test-first (`/tdd`). Unblocked tickets run in parallel. A ticket is done
    when `make build` and `go test ./...` pass in its worktree. The orchestrator merges each ticket
    into the lane branch and re-runs the tests.
-4. **Review** (orchestrator): `/code-review medium` on `main...lane/<lane-slug>`, one fix round via
+4. **Review** (orchestrator): `/code-review medium` on `next...lane/<lane-slug>`, one fix round via
    subagents, then a short "try this" list for the user to check by hand.
-5. **Land + retro**: on the user's OK, merge the lane into `main`. Write lessons into `CLAUDE.md`,
+5. **Land + retro**: merge the lane into `next` and push. On the user's OK, merge `next` into `main`. Write lessons into `CLAUDE.md`,
    and add the lane to the table below. Its ticket issues are already closed (step 3).
 
 ## Lane status

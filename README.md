@@ -194,6 +194,9 @@ Press `?` in the app for the same list.
 | `s` / `r` | shuffle / cycle repeat (off, context, track) |
 | `P` | cycle the panel: closed, side, full screen |
 | `enter` / `backspace` | open / go back |
+| `]` / `[` | next / previous page of a list (`right` / `left` and `l` / `h` too) |
+| `i` | more about the selected item; `ctrl+u` / `ctrl+d` scroll it |
+| `esc` | cancel or close |
 | `tab` | next library tab; in full screen with a pinned playlist, switch column (`shift+tab` then cycles tabs) |
 | `/` / `f` | search / filter the list |
 | `a` / `Q` | add to queue / show queue |
@@ -206,6 +209,7 @@ Press `?` in the app for the same list.
 | `y` / `v` / `z` | lyrics / visualizer / zen mode |
 | `o` | output device |
 | `,` | settings |
+| `ctrl+l` | redraw the screen |
 | `ctrl+c` | quit |
 
 </details>

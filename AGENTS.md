@@ -1,7 +1,7 @@
 # crazyspotify
 
 Fork of `dubeyKartikay/lazyspotify` (Go, Bubble Tea v2 + lipgloss v2), driving our patched
-daemon (a go-librespot fork). Target: Ubuntu 24.04/26.04, a handful of users. v0.1.0 is released.
+daemon (a go-librespot fork). Target: Ubuntu 24.04/26.04, a handful of users. v0.3.0 is released.
 
 ## Ground rules
 
@@ -89,5 +89,5 @@ Default canonical labels (`needs-triage`, `needs-info`, `ready-for-agent`, `read
 
 ### Domain docs
 
-Single-context. `GLOSSARY.md` and `docs/adr/` don't exist yet; `/domain-modeling` creates them when a
-term or hard-to-reverse decision needs recording. See `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` at the root. `docs/adr/` doesn't exist yet; `/domain-modeling` creates it
+when a hard-to-reverse decision needs recording. See `docs/agents/domain.md`.

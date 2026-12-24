@@ -2,7 +2,7 @@
 
 What crazyspotify does today and why, grouped by feature. The user made or accepted each of these.
 Lines marked *(orchestrator)* were decided without the user and are open to veto. Edit this file
-when a decision changes; the old per-lane specs were removed after v0.2.0 (see git history; they use old names).
+when a decision changes; old per-lane specs were removed after each release (see git history; the oldest use old names).
 
 ## Playback and queue
 
@@ -42,7 +42,7 @@ they are heard.
   third `m` starts a new run. *(orchestrator)*
 - `x` drops or restores a row, `+` adds the run, `esc` clears it. Leaving the view or closing the
   panel clears it. Runs exist only in Played.
-- With a filter on, `m` says "Clear the filter to select". Opening a filter clears the run.
+- With a filter on, `m` says "Clear filter to select". Opening a filter clears the run.
   *(orchestrator)*
 - A run goes to the pin in full screen and to the picker otherwise. Songs are added oldest first,
   each once. Songs already there are skipped without asking.

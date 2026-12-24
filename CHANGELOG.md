@@ -4,6 +4,16 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Changed
+
+- The website has a simpler browser-tab icon.
+
+### Fixed
+
+- `+` on an album in full screen adds every track to the pinned playlist, not only the first 50.
+- "Failed to load library" and the other list errors show in the theme's error colour, and the loading spinner follows the theme.
+- "Clear filter to select" is shorter, so the narrow side panel no longer cuts it off.
+
 ## [0.3.0] - 2026-12-24
 
 This release bundles the daemon tag `v0.8.0-crazyspotify.3`.
