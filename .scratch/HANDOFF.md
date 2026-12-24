@@ -22,18 +22,14 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 - **Daemon**: `lazyspotify-queue` is at `1f434c8` on the fork. It holds upstream v0.10.8.1 and #47, and is
   not tagged. The app still pins `v0.8.0-crazyspotify.3`. `make qa-live` passed on it (all 7 scenarios).
 
-- **v0.3.1 is prepared** on `lane/release-031`, not on `next`: version, daemon pin, changelogs. It predates skins
-  (#43), which are on `next` now: merge `next` into it and add the skins entries from `CHANGELOG.md`
-  "Unreleased" to its changelogs. The maintainer merges, tags and releases.
+- **v0.3.1 is ready** on `lane/release-031` (version, daemon pin, changelogs, skins included). A review of
+  all of v0.3.1 found five bugs, fixed in `1b41e9f`. Not released: waiting on the maintainer's playtest.
 
 ## Next steps
 
-v0.3.1, tracked in #52. Headline features: Skins (#43) and the Minecraft-inspired themes with the new website
-look (#53). The themes, their screenshots and the new icon (#54) are on `next`. Skins are
-on `next` too. What is left: the release, by the maintainer.
-
-Two orchestrator sessions will split the work, as marked in #52. The plan is in
-`.agents/memory/local/handoffs/2026-12-24-v0.3.1-two-orchestrators.md`.
+After the playtest passes (tracked in #52): `.agents/memory/local/tag-daemon-v0.3.1.sh`, merge
+`lane/release-031` into `next` and `main`, then `scripts/ship.sh --release-dry` and `--release`.
+Releasing needs the maintainer's explicit yes.
 
 ## Orchestrator rules
 
