@@ -170,6 +170,13 @@ func (p *Player) Shuffle(ctx context.Context, shuffle bool) error {
 	return nil
 }
 
+// ForgetShuffle drops the cached shuffle state: a restarted daemon has it off.
+func (p *Player) ForgetShuffle() {
+	p.mu.Lock()
+	p.shuffled = false
+	p.mu.Unlock()
+}
+
 func (p *Player) Shuffled() bool {
 	if p == nil {
 		return false
@@ -229,6 +236,64 @@ func (p *Player) WaitTillReady() error {
 		return err
 	}
 	return <-l.Ready
+}
+
+// WaitPlaybackReady polls the daemon until it can accept playback commands, as
+// the startup readiness wait does, but for a daemon restarted under a running
+// app. It gives up when ctx ends or after readyTimeout.
+func (p *Player) WaitPlaybackReady(ctx context.Context) error {
+	l, err := p.requireLibrespot()
+	if err != nil {
+		return err
+	}
+	const readyTimeout = 3 * time.Minute
+	deadline := time.Now().Add(readyTimeout)
+	for {
+		pollCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+		health, err := l.Client.GetHealthContext(pollCtx)
+		cancel()
+		if err == nil && health.PlaybackReady {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return errors.New("daemon did not become ready")
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(time.Second):
+		}
+	}
+}
+
+// RebuildGrace is how long WaitPlaybackRebuilt gives the old session to go.
+// A var so tests can shorten it.
+var RebuildGrace = 5 * time.Second
+
+// WaitPlaybackRebuilt is WaitPlaybackReady for a daemon that just lost its
+// Spotify session. Until the daemon tears the old session down, health still
+// answers ready, so it first waits (up to rebuildGrace) for that answer to
+// change. A daemon that is replaced (not rebuilt) fails the poll at once.
+func (p *Player) WaitPlaybackRebuilt(ctx context.Context) error {
+	l, err := p.requireLibrespot()
+	if err != nil {
+		return err
+	}
+	deadline := time.Now().Add(RebuildGrace)
+	for time.Now().Before(deadline) {
+		pollCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+		health, err := l.Client.GetHealthContext(pollCtx)
+		cancel()
+		if err != nil || !health.PlaybackReady {
+			break
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(250 * time.Millisecond):
+		}
+	}
+	return p.WaitPlaybackReady(ctx)
 }
 
 func (p *Player) WaitForDaemonFailure() error {

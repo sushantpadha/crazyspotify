@@ -15,19 +15,19 @@ Codebase questions never go to the user.
 2. **Spec + tickets** (orchestrator): `.scratch/<lane-slug>/spec.md`, and one GitHub Issue per
    ticket per `docs/agents/issue-tracker.md`, with `Blocked by: #N` lines. Record lasting product choices in
    `DECISIONS.md`. The user skims the spec and says go.
-3. **Build** (orchestrator + sonnet subagents, no user): branch `lane/<lane-slug>` from `main`.
+3. **Build** (orchestrator + sonnet subagents, no user): branch `lane/<lane-slug>` from `next`.
    One subagent per ticket in its own worktree (recipe in `CLAUDE.md`), branch
    `t/<lane><NN>-<slug>`, test-first (`/tdd`). Unblocked tickets run in parallel. A ticket is done
    when `make build` and `go test ./...` pass in its worktree. The orchestrator merges each ticket
    into the lane branch and re-runs the tests.
-4. **Review** (orchestrator): `/code-review medium` on `main...lane/<lane-slug>`, one fix round via
+4. **Review** (orchestrator): `/code-review medium` on `next...lane/<lane-slug>`, one fix round via
    subagents, then a short "try this" list for the user to check by hand.
-5. **Land + retro**: on the user's OK, merge the lane into `main`. Write lessons into `CLAUDE.md`,
+5. **Land + retro**: merge the lane into `next` and push. On the user's OK, merge `next` into `main`. Write lessons into `CLAUDE.md`,
    and add the lane to the table below. Its ticket issues are already closed (step 3).
 
 ## Lane status
 
-All lanes are done and on `main`. v0.1.0 was released on 2026-12-12, v0.2.0 on 2026-12-17.
+All lanes are done and on `main`. v0.1.0 was released on 2026-12-12, v0.2.0 on 2026-12-17, v0.3.0 on 2026-12-24.
 
 | Lane | Slug | What shipped |
 |---|---|---|
@@ -42,15 +42,21 @@ All lanes are done and on `main`. v0.1.0 was released on 2026-12-12, v0.2.0 on 2
 
 ## Next
 
-v0.3.0 work is tracked in issue #17. Lanes run in this order, each merged into `next`, not `main`.
+No lane is planned. These lanes made up v0.3.0 (issue #17).
 
 | Lane | Slug | Tickets, in order | Can run in parallel | Status |
 |---|---|---|---|---|
-| H Played and auto-add | `played` | #20, #21, #22, #23, #24, #25, #26 | none: each needs the one before | in `next` |
-| K Known limits | `limits` | #27, #28, #9, #29 | #29 beside #27; #9 after #28 (both touch song moves) | in `next` |
-| T Themes | `themes` | #15, #30, #31 | none; do not ship #30 without #31 | in `next` |
-| V Album art | `art` | #32, #33, #34, #35 | #34 and #35 after #33 | in `next` |
-| K Leftovers | `leftovers` | #38, #39, #40, #41 | #38 beside #39; #40 beside #41 | in `next` |
+| H Played and auto-add | `played` | #20, #21, #22, #23, #24, #25, #26 | none: each needs the one before | released |
+| K Known limits | `limits` | #27, #28, #9, #29 | #29 beside #27; #9 after #28 (both touch song moves) | released |
+| T Themes | `themes` | #15, #30, #31 | none; do not ship #30 without #31 | released |
+| V Album art | `art` | #32, #33, #34, #35 | #34 and #35 after #33 | released |
+| K Leftovers | `leftovers` | #38, #39, #40, #41 | #38 beside #39; #40 beside #41 | released |
+
+For v0.3.1 (issue #52):
+
+| Lane | Slug | Tickets, in order | Can run in parallel | Status |
+|---|---|---|---|---|
+| S Skins | `skins` | #55, #56, #57, #58, #59 | #56, #57 and #58 after #55; #59 last | on `next` |
 
 #14 closed with #27 and #28.
 

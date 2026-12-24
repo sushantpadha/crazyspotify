@@ -2,7 +2,37 @@
 
 All notable changes to crazyspotify. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.3.1] - 2026-12-24
+
+This release bundles the daemon tag `v0.10.8-crazyspotify.1`.
+
+### Added
+
+- Five themes inspired by Minecraft: `overworld`, `nether`, `the-end`, `deep-dark` and `cherry-grove`.
+- A song that fails to play shows a short reason in the player display. (#49)
+- Skins: a whole look (theme, cassette, own art, visualizer colours, lyrics layout) in one file. The first row of the settings menu steps through them and shows `(changed)` after an edit. "Save as skin" stores the current look. `your look` keeps the last unsaved one. (#43)
+- `crazyspotify skin list`, `import`, `export` and `remove`. (#43)
+- Four built-in skins: `default`, `grassland`, `pastel` and `phosphor`, and a built-in art piece, `block`. (#43)
+- `skins.dir` (or `SKINS_DIR`) sets the skins directory. The default is `~/.config/crazyspotify/skins/`. (#43)
+- The `green-screen` theme, green on black.
+
+### Changed
+
+- The website has a night sky background with stars that move away from the cursor, a new heading font, new colours and slightly larger text.
+- The website has a new icon, a pixel-art cassette.
+
+### Fixed
+
+- Messages such as "Cache cleared" show inside the settings menu, which covers the player display.
+- A daemon that stops for any reason is restarted, up to three times. Before, only a crash was. (#44)
+- After the daemon restarts, the last song comes back paused where it stopped, with the chosen output and repeat mode. (#45)
+- The play key no longer starts the timer when nothing is loaded. (#45)
+- The queue names the right playlist or album after a lost connection. (#46)
+- A new autoplay station skips songs already played since autoplay began. (#47)
+- The daemon notices dead connections and retries stalled audio, from upstream go-librespot v0.10.8.1.
+- `+` on an album in full screen adds every track to the pinned playlist, not only the first 50.
+- "Failed to load library" and the other list errors show in the theme's error colour, and the loading spinner follows the theme.
+- "Clear filter to select" is shorter, so the narrow side panel no longer cuts it off.
 
 ## [0.3.0] - 2026-12-24
 

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/sushantpadha/crazyspotify/internal/testkit/fakedaemon"
 	"github.com/sushantpadha/crazyspotify/librespot"
@@ -62,5 +63,33 @@ func TestPostErrors(t *testing.T) {
 	d.SetStatus("/player/skip_to", http.StatusNoContent)
 	if err := p.SkipTo(ctx, 0, "spotify:track:a"); !errors.Is(err, librespot.ErrNoSession) {
 		t.Fatalf("204: err = %v, want ErrNoSession", err)
+	}
+}
+
+// A ready answer right after the session was lost is the old session's: the
+// wait gives it RebuildGrace to go, and ends once it has.
+func TestWaitPlaybackRebuiltWaitsForTheOldSessionToGo(t *testing.T) {
+	defer func(g time.Duration) { RebuildGrace = g }(RebuildGrace)
+	RebuildGrace = 400 * time.Millisecond
+	d := fakedaemon.New(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	p := NewWithLibrespot(librespot.Connect(ctx, d.URL()))
+
+	start := time.Now()
+	if err := p.WaitPlaybackRebuilt(ctx); err != nil || time.Since(start) < RebuildGrace {
+		t.Fatalf("answered ready after %v (err %v), want the grace of %v first", time.Since(start), err, RebuildGrace)
+	}
+
+	d.SetStatus("/", http.StatusServiceUnavailable) // the old session is gone
+	time.AfterFunc(300*time.Millisecond, func() { d.ClearStatus("/") })
+	start = time.Now()
+	if err := p.WaitPlaybackRebuilt(ctx); err != nil || time.Since(start) < 300*time.Millisecond {
+		t.Fatalf("ready after %v (err %v), want it to wait for the new session", time.Since(start), err)
+	}
+
+	cancel()
+	if err := p.WaitPlaybackRebuilt(ctx); err == nil {
+		t.Fatal("a cancelled wait returned nil")
 	}
 }

@@ -5,34 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>crazyspotify changelog</title>
 <meta name="description" content="Release notes for crazyspotify.">
-<link rel="icon" href="assets/logo.png">
+<link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+@font-face { font-family: Monocraft; src: url(assets/fonts/monocraft.woff2) format("woff2"); font-display: swap; }
 :root {
-  --bg: #12131a; --bg2: #181a24; --line: #2a2d3d;
-  --fg: #c0caf5; --dim: #6b7089;
-  --cyan: #7dcfff; --amber: #e0af68; --purple: #bb9af7; --pink: #ff3ea5;
-  --pixel: "Pixelify Sans", monospace;
+  --bg: #0d1322; --bg2: #151c2b; --line: #2c374b;
+  --fg: #e1e6ec; --dim: #9ba8ba;
+  --blue: #7fd4e8; --gold: #f0ca62; --green: #8fcb68; --orange: #ee9560;
+  --pixel: Monocraft, "JetBrains Mono", monospace; /* 9 px grid: use multiples of 9 px */
   --mono: "JetBrains Mono", ui-monospace, monospace;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0; background: var(--bg); color: var(--fg);
-  font: 15px/1.65 var(--mono);
-  background-image: radial-gradient(var(--line) 1px, transparent 1px);
-  background-size: 22px 22px;
+  font: 16px/1.65 var(--mono); /* assets/sky.js draws the sky */
 }
 body::after { /* scanlines */
   content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9;
   background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.12) 2px 3px);
 }
-a { color: var(--cyan); text-decoration: none; border-bottom: 1px dashed currentColor; }
-a:hover { color: var(--pink); }
+a { color: var(--blue); text-decoration: none; border-bottom: 1px dashed currentColor; }
+a:hover { color: var(--orange); }
 img { max-width: 100%; height: auto; display: block; }
-code { color: var(--amber); }
+code { color: var(--gold); }
 .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
 
 /* pixel box: stepped corners via clip-path */
@@ -42,69 +41,68 @@ code { color: var(--amber); }
 }
 
 nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; gap: 12px; flex-wrap: wrap; }
-nav .brand { display: flex; align-items: center; gap: 10px; font: 600 18px var(--pixel); color: var(--fg); border: 0; }
+nav .brand { display: flex; align-items: center; gap: 10px; font: 400 18px var(--pixel); color: var(--fg); border: 0; }
 nav .brand img { width: 28px; image-rendering: pixelated; }
-nav .links { display: flex; gap: 18px; font-size: 13px; flex-wrap: wrap; }
+nav .links { display: flex; gap: 18px; font-size: 14px; flex-wrap: wrap; }
 nav .links a { border: 0; color: var(--dim); }
-nav .links a:hover { color: var(--cyan); }
+nav .links a:hover { color: var(--blue); }
 
 .hero { text-align: center; padding: 48px 0 24px; }
 .badge {
-  display: inline-block; font-size: 12px; color: var(--purple);
-  border: 1px solid var(--purple); padding: 3px 10px; margin-bottom: 22px;
+  display: inline-block; font-size: 12px; color: var(--green);
+  border: 1px solid var(--green); padding: 3px 10px; margin-bottom: 22px;
 }
-.badge a { color: var(--purple); }
+.badge a { color: var(--green); }
 h1 {
-  font: 700 clamp(40px, 9vw, 84px)/1.1 var(--pixel); letter-spacing: .02em; margin: 0 0 18px;
-  background: linear-gradient(90deg, var(--pink), var(--purple) 55%, var(--cyan));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+  font: 400 81px/1.2 var(--pixel); margin: 0 0 18px;
+  color: #fff; text-shadow: .0556em .0556em 0 #3f6b35;
 }
-.tag { color: var(--dim); max-width: 620px; margin: 0 auto 28px; font-size: 16px; }
+.tag { color: var(--dim); max-width: 620px; margin: 0 auto 28px; font-size: 17px; }
 .tag b { color: var(--fg); font-weight: 600; }
-.cursor { display: inline-block; width: .6em; height: 1.1em; background: var(--cyan); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+.cursor { display: inline-block; width: .6em; height: 1.1em; background: var(--blue); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 
 .install { display: flex; align-items: center; max-width: 760px; margin: 0 auto; text-align: left; }
 .install pre { flex: 1; margin: 0; padding: 14px 16px; overflow-x: auto; font-size: 13px; }
-.install pre::before { content: "$ "; color: var(--pink); }
+.install pre::before { content: "$ "; color: var(--orange); }
 .copy {
-  font: 600 14px var(--pixel); letter-spacing: .05em; background: var(--cyan); color: var(--bg); border: 0;
+  font: 400 18px var(--pixel); background: var(--green); color: var(--bg); border: 0;
   padding: 12px 14px; margin-right: 10px; cursor: pointer;
 }
-.copy:hover { background: var(--pink); }
-.note { color: var(--dim); font-size: 12px; margin-top: 10px; }
+.copy:hover { background: var(--gold); }
+.note { color: var(--dim); font-size: 13px; margin-top: 10px; }
 
 .term { margin: 40px auto 0; max-width: 920px; }
 .term .bar { display: flex; gap: 8px; align-items: center; padding: 10px 14px; border-bottom: 2px solid var(--line); }
 .term .bar i { width: 12px; height: 12px; display: block; }
-.term .bar i:nth-child(1) { background: var(--pink); }
-.term .bar i:nth-child(2) { background: var(--purple); }
-.term .bar i:nth-child(3) { background: var(--cyan); }
+.term .bar i:nth-child(1) { background: var(--orange); }
+.term .bar i:nth-child(2) { background: var(--green); }
+.term .bar i:nth-child(3) { background: var(--blue); }
 .term .bar span { margin-left: auto; font-size: 12px; color: var(--dim); }
 
 section { padding: 72px 0 8px; }
-h2 { font: 600 24px/1.4 var(--pixel); color: var(--amber); margin: 0 0 8px; }
-h2::before { content: "> "; color: var(--pink); }
+h2 { font: 400 27px/1.4 var(--pixel); color: var(--gold); margin: 0 0 8px; }
+h2::before { content: "> "; color: var(--orange); }
 .sub { color: var(--dim); margin: 0 0 28px; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
 .card { padding: 16px 18px; }
-.card h3 { margin: 0 0 6px; font-size: 14px; color: var(--cyan); }
-.card p { margin: 0; font-size: 13px; color: var(--dim); }
+.card h3 { margin: 0 0 6px; font-size: 15px; color: var(--blue); }
+.card p { margin: 0; font-size: 14px; color: var(--dim); }
 
 .tour { display: grid; gap: 56px; }
 .shot { display: grid; grid-template-columns: 1fr 1.5fr; gap: 28px; align-items: center; }
 .shot:nth-child(even) .text { order: 2; }
-.shot h3 { font: 600 18px/1.4 var(--pixel); color: var(--purple); margin: 0 0 12px; }
+.shot h3 { font: 400 18px/1.4 var(--pixel); color: var(--green); margin: 0 0 12px; }
 .shot p { margin: 0; color: var(--dim); }
 .shot .px { padding: 6px; }
 .pair { display: grid; gap: 10px; }
 
-details.card summary { cursor: pointer; color: var(--cyan); font-size: 14px; }
+details.card summary { cursor: pointer; color: var(--blue); font-size: 14px; }
 details.card p { margin-top: 10px; }
 
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 24px; }
-.key { display: flex; gap: 12px; align-items: center; font-size: 13px; }
+.key { display: flex; gap: 12px; align-items: center; font-size: 14px; }
 .key .caps { min-width: 104px; display: flex; gap: 4px; flex-wrap: wrap; }
 kbd {
   font: 600 12px var(--mono); color: var(--fg); background: var(--bg2);
@@ -116,7 +114,7 @@ ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: g
 ol.steps li { counter-increment: s; padding: 14px 18px 14px 58px; position: relative; color: var(--dim); }
 ol.steps li::before {
   content: counter(s); position: absolute; left: 18px; top: 14px;
-  font: 700 15px/24px var(--pixel); color: var(--bg); background: var(--amber); width: 24px; text-align: center;
+  font: 400 18px/24px var(--pixel); color: var(--bg); background: var(--gold); width: 24px; text-align: center;
 }
 ol.steps b { color: var(--fg); font-weight: 600; }
 
@@ -124,17 +122,18 @@ footer { margin-top: 80px; padding: 32px 0 48px; border-top: 2px solid var(--lin
 footer p { margin: 0 0 8px; }
 
 @media (max-width: 720px) {
+  h1 { font-size: clamp(27px, 11vw, 63px); }
   .shot { grid-template-columns: 1fr; gap: 14px; }
   .shot:nth-child(even) .text { order: 0; }
   .copy { padding: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
 .cl { padding: 18px 22px; margin-bottom: 18px; }
-.cl h3 { font: 600 18px/1.4 var(--pixel); color: var(--purple); margin: 18px 0 6px; }
+.cl h3 { font: 400 18px/1.4 var(--pixel); color: var(--green); margin: 18px 0 6px; }
 .cl h3:first-of-type { margin-top: 0; }
 .cl ul { margin: 0; padding-left: 20px; color: var(--dim); }
 .cl .meta { color: var(--dim); font-size: 13px; margin: 0 0 12px; }
-.cl h4 { margin: 14px 0 4px; font-size: 14px; color: var(--cyan); }
+.cl h4 { margin: 14px 0 4px; font-size: 14px; color: var(--blue); }
 .cl p { color: var(--dim); }
 </style>
 </head>
@@ -155,6 +154,40 @@ footer p { margin: 0 0 8px; }
 <section>
   <h2>changelog</h2>
   <p class="sub">Newest first. The source is <a href="https://github.com/sushantpadha/crazyspotify/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+  <section class="cl px" id="v0.3.1">
+    <h3>0.3.1</h3>
+    <p class="meta">2026-12-24 · <a href="https://github.com/sushantpadha/crazyspotify/releases/tag/v0.3.1">release</a></p>
+    <p>This release bundles the daemon tag <code>v0.10.8-crazyspotify.1</code>.</p>
+    <h4>Added</h4>
+    <ul>
+      <li>Five themes inspired by Minecraft: <code>overworld</code>, <code>nether</code>, <code>the-end</code>, <code>deep-dark</code> and <code>cherry-grove</code>.</li>
+      <li>A song that fails to play shows a short reason in the player display.</li>
+      <li>Skins: a whole look (theme, cassette, own art, visualizer colours, lyrics layout) in one file. The first row of the settings menu steps through them, and "Save as skin" stores the current look.</li>
+      <li><code>crazyspotify skin list</code>, <code>import</code>, <code>export</code> and <code>remove</code>.</li>
+      <li>Four built-in skins: <code>default</code>, <code>grassland</code>, <code>pastel</code> and <code>phosphor</code>, and a built-in art piece, <code>block</code>.</li>
+      <li><code>skins.dir</code> (or <code>SKINS_DIR</code>) sets the skins directory.</li>
+      <li>The <code>green-screen</code> theme, green on black.</li>
+    </ul>
+    <h4>Changed</h4>
+    <ul>
+      <li>The website has a night sky background with stars that move away from the cursor, a new heading font, new colours and slightly larger text.</li>
+      <li>The website has a new icon, a pixel-art cassette.</li>
+    </ul>
+    <h4>Fixed</h4>
+    <ul>
+      <li>Messages such as "Cache cleared" show inside the settings menu.</li>
+      <li>A daemon that stops for any reason is restarted, up to three times. Before, only a crash was.</li>
+      <li>After the daemon restarts, the last song comes back paused where it stopped, with the chosen output and repeat mode.</li>
+      <li>The play key no longer starts the timer when nothing is loaded.</li>
+      <li>The queue names the right playlist or album after a lost connection.</li>
+      <li>A new autoplay station skips songs already played since autoplay began.</li>
+      <li>The daemon notices dead connections and retries stalled audio, from upstream go-librespot v0.10.8.1.</li>
+      <li><code>+</code> on an album in full screen adds every track to the pinned playlist, not only the first 50.</li>
+      <li>"Failed to load library" and the other list errors show in the theme's error colour, and the loading spinner follows the theme.</li>
+      <li>"Clear filter to select" is shorter, so the narrow side panel no longer cuts it off.</li>
+    </ul>
+  </section>
+
   <section class="cl px" id="v0.3.0">
     <h3>0.3.0</h3>
     <p class="meta">2026-12-24 · <a href="https://github.com/sushantpadha/crazyspotify/releases/tag/v0.3.0">release</a></p>
@@ -275,5 +308,6 @@ footer p { margin: 0 0 8px; }
 </footer>
 
 </div>
+<script src="assets/sky.js"></script>
 </body>
 </html>

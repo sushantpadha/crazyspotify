@@ -2,7 +2,7 @@
 
 What crazyspotify does today and why, grouped by feature. The user made or accepted each of these.
 Lines marked *(orchestrator)* were decided without the user and are open to veto. Edit this file
-when a decision changes; the old per-lane specs were removed after v0.2.0 (see git history; they use old names).
+when a decision changes; old per-lane specs were removed after each release (see git history; the oldest use old names).
 
 ## Playback and queue
 
@@ -13,8 +13,8 @@ when a decision changes; the old per-lane specs were removed after v0.2.0 (see g
 - A queued track that is also in the playing playlist shows a `+` marker and a divider. Playing it
   from the queue first is correct, not a skip.
 - The queue is not saved across restarts.
-- When an autoplay station ends, after about 100 songs, a new one starts. It can repeat songs.
-  *(orchestrator)*
+- When an autoplay station ends, after about 100 songs, a new one starts. It skips songs
+  already played since autoplay began, unless nothing else is left.
 - `r` cycles repeat off, context, track. `o` picks the output device, applies at once and is saved.
   Both work only with the media panel closed, like shuffle `s`.
 - Audio backend: `pulseaudio` when `pactl info` works, else `alsa`. Config overrides it.
@@ -29,6 +29,10 @@ when a decision changes; the old per-lane specs were removed after v0.2.0 (see g
 - `R` opens the Recent panel and cycles the Tracks, Contexts and Played views. No in-app clear.
 - Resume loads the last track paused at the saved position and never auto-plays. It restores
   shuffle, not volume, and fails quietly if the track is gone.
+- After a daemon restart the last song is reloaded the same way: paused, where it stopped. With resume
+  off nothing is reloaded, and `p` says "Play something first". The output and repeat mode come back too.
+- Nothing is reloaded while playback is on another Spotify device, so it is never taken away.
+  *(orchestrator)*
 
 ## Played view, runs and auto-add
 
@@ -42,7 +46,7 @@ they are heard.
   third `m` starts a new run. *(orchestrator)*
 - `x` drops or restores a row, `+` adds the run, `esc` clears it. Leaving the view or closing the
   panel clears it. Runs exist only in Played.
-- With a filter on, `m` says "Clear the filter to select". Opening a filter clears the run.
+- With a filter on, `m` says "Clear filter to select". Opening a filter clears the run.
   *(orchestrator)*
 - A run goes to the pin in full screen and to the picker otherwise. Songs are added oldest first,
   each once. Songs already there are skipped without asking.
@@ -78,21 +82,48 @@ they are heard.
 
 ## Settings and look
 
+- The website and other publicity take their inspiration from Minecraft. The tool itself ships in a
+  neutral style, and Minecraft does not set its defaults. The five Minecraft-inspired themes ship in
+  v0.3.1 as optional themes.
+- A theme is colours only. A skin is a whole look: a theme plus cassette, art, visualizer and lyrics
+  style. Minecraft, Catppuccin and other styled looks come as skins that the user picks (#43).
+- The website icon is our own cassette drawing. It has no Spotify mark: their guidelines say a logo
+  must not include or resemble theirs.
 - `,` opens a settings overlay. Changes apply at once and are written to `config.yml`, keeping
   comments. "Reset all" removes the keys instead of writing defaults. Auth, ports, daemon command,
   hooks and log level stay file-only.
 - Themes: `default`, `gruvbox`, `mono`, plus `catppuccin`, `catppuccin-latte`, `nord`, `dracula`,
-  `tokyo-night`, `rose-pine`, `rose-pine-dawn`, `solarized-dark` and `solarized-light`. The first
-  three keep the terminal's background; the other nine paint their own while the app runs. `default`
+  `tokyo-night`, `rose-pine`, `rose-pine-dawn`, `solarized-dark` and `solarized-light`, then
+  `overworld`, `nether`, `the-end`, `deep-dark` and `cherry-grove`. The first three keep the
+  terminal's background; the others paint their own while the app runs. `default`
   renders byte-identical to upstream except for failed-action messages. Bad theme config warns and
   falls back; it never fails startup.
 - Text is at least 5:1 against a painted background and every other colour at least 3:1. The
   `solarized-light` text is one step darker than the published colour for this, and visualizer
   gradients are adjusted to 3:1. *(orchestrator)*
+- The last five themes are inspired by Minecraft and change colours only. Their names and the website
+  don't use the word as a title, and nothing is copied from the game: Mojang's guidelines count its
+  textures and font as brand assets. The website uses Monocraft, an open-licensed font. The look
+  should make sense to someone who has never played.
 - Failed actions show in the error colour in every theme. `mono` shows errors in reverse video.
   Refusals such as "Can't move there" stay plain. *(orchestrator)*
 - Cassette style `classic`, `minimal` or `art`. Panel width narrow 22 columns, medium 30, wide
   max(37, 50 %), capped so the cassette still fits at 80x24.
+
+## Skins
+
+Full behaviour: `.scratch/skins/spec.md`.
+
+- A skin is one file in `~/.config/crazyspotify/skins/`, or in `skins.dir`. Picking one sets the look
+  once; later changes are the user's and do not alter the skin.
+- Panel width, cover mode and frame rate stay personal. A skin never turns lyrics on, because they send
+  data to lrclib.net.
+- Built in: `default` (neutral, stays active), `grassland`, `pastel` and `phosphor`.
+- `your look` keeps the newest unsaved look only. *(orchestrator)*
+- A picture that the current cassette style does not show is not packed into a saved skin, so that nobody
+  shares it unknowingly. *(orchestrator)*
+- Hand-built skins may use symlinks. Exporting one warns, and packs the art as it is. *(orchestrator)*
+- Notices also show inside the settings menu, which covers the player display. *(orchestrator)*
 
 ## Album art
 
@@ -148,7 +179,10 @@ they are heard.
 - `crazyspotify doctor` runs 7 checks. The daemon check only verifies the binary resolves, because
   the daemon has no `--version`.
 - Startup shows "Connecting… Ns" and a doctor hint after 20 s. The crash screen shows the daemon's
-  last 20 lines; `r` restarts it.
+  last 20 lines; `r` restarts it. It appears after three automatic restarts; any exit the app did not ask
+  for counts, also a clean one.
+- A song that fails to play shows a short reason for 3 s. Of upstream v0.7.0 only this was taken. Its
+  "patch bay" (`d`, play on another Connect device) was left out.
 - Track-change hooks run argv only, never a shell string, with a 2 s timeout. `now-playing.json` is
   written even with no hooks.
 
@@ -165,7 +199,6 @@ they are heard.
 
 ## Known limits, accepted
 
-- If the resume load fails, the pending seek stays until the next metadata event.
 - Theme colours can't be set from env vars.
 - A terminal that ignores background colour requests shows light-theme text on its own background.
 - `crazyspotify cache clear` run beside the app can't stop a refresh the app has in flight.

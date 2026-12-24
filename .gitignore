@@ -22,3 +22,4 @@ qa/results/
 # Live UI scenario setup, login and results (make qa-live)
 .qa-live/
 .agents/memory/local/
+.skins/

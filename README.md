@@ -42,7 +42,7 @@ What it does:
 - Add a run of recently played songs to a playlist, or add autoplayed songs as you hear them.
 - Show synced lyrics and an audio visualizer.
 - Open a full-screen two-column view with a pinned playlist.
-- Pick one of 12 themes, a cassette style and a panel width in a settings menu, with changes saved to
+- Pick one of 18 themes, a cassette style and a panel width in a settings menu, with changes saved to
   your config.
 - Show the album cover, or a picture of your own, in place of the cassette.
 - Run a command on every track change and write the current track to a file for status bars.
@@ -123,7 +123,8 @@ on.
 
 **Make it yours.** `,` opens settings. Changes apply at once and get saved to your config. Pick a
 theme (default, gruvbox, mono, catppuccin, catppuccin-latte, nord, dracula, tokyo-night,
-rose-pine, rose-pine-dawn, solarized-dark or solarized-light), a cassette style (classic, minimal
+rose-pine, rose-pine-dawn, solarized-dark, solarized-light, overworld, nether, the-end, deep-dark,
+cherry-grove or green-screen), a cassette style (classic, minimal
 or art) or a panel width, set how lyrics are laid out (truncate, wrap or wide), and turn
 lyrics, the visualizer and its colours, resume and history on or off.
 
@@ -137,6 +138,12 @@ loads or when there is none.
 (`vinyl`) or disc (`cd`). See [docs/configuration.md](docs/configuration.md#your-own-art).
 
 ![Album cover in coloured blocks](docs/assets/screens/art.png)
+
+**Skins.** A skin is a whole look in one file: theme, cassette, art, visualizer colours and lyrics
+layout. The first row of the settings menu steps through four built-in skins (default, grassland,
+pastel and phosphor) and your own. "Save as skin" stores the current look in
+`~/.config/crazyspotify/skins/`. `crazyspotify skin list`, `import`, `export` and `remove` manage the
+files. See [docs/configuration.md](docs/configuration.md#skins).
 
 ![Settings menu](docs/assets/screens/settings.png)
 
@@ -194,6 +201,9 @@ Press `?` in the app for the same list.
 | `s` / `r` | shuffle / cycle repeat (off, context, track) |
 | `P` | cycle the panel: closed, side, full screen |
 | `enter` / `backspace` | open / go back |
+| `]` / `[` | next / previous page of a list (`right` / `left` and `l` / `h` too) |
+| `i` | more about the selected item; `ctrl+u` / `ctrl+d` scroll it |
+| `esc` | cancel or close |
 | `tab` | next library tab; in full screen with a pinned playlist, switch column (`shift+tab` then cycles tabs) |
 | `/` / `f` | search / filter the list |
 | `a` / `Q` | add to queue / show queue |
@@ -206,6 +216,7 @@ Press `?` in the app for the same list.
 | `y` / `v` / `z` | lyrics / visualizer / zen mode |
 | `o` | output device |
 | `,` | settings |
+| `ctrl+l` | redraw the screen |
 | `ctrl+c` | quit |
 
 </details>
@@ -230,8 +241,8 @@ Press `?` in the app for the same list.
 binary is found, port 4040 is free, audio works, `cava` is installed and the keyring is available. Each
 failed check prints a fix.
 
-If the daemon crashes, crazyspotify shows a crash screen with the daemon's last output. Press `r`
-to restart it or `q` to quit.
+If the daemon stops, crazyspotify restarts it, up to three times. After that it shows a crash screen
+with the daemon's last output. Press `r` to restart it or `q` to quit.
 
 If lists look stale or wrong, `crazyspotify cache clear` empties the library cache.
 

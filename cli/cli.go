@@ -13,6 +13,8 @@ func Run(args []string) {
 		doctorHandler(args)
 	case "cache":
 		cacheHandler(args)
+	case "skin":
+		skinHandler(args)
 	case "version":
 		versionHandler(args)
 	default:
@@ -36,5 +38,6 @@ func printUsage() {
 	fmt.Println("Commands:")
 	fmt.Println("  doctor  Check setup and print fix hints (--no-network)")
 	fmt.Println("  cache   Manage the library cache (cache clear)")
+	fmt.Println("  skin    Manage skins (skin list|import <file>|export <name>|remove <name>)")
 	fmt.Println("  version Print build metadata")
 }

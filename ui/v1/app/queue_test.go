@@ -361,3 +361,56 @@ func TestQueueOverlayIndicesSurviveDivider(t *testing.T) {
 		t.Fatalf("skip_to = %+v", reqs)
 	}
 }
+
+// queueAfterGap plays "one" in album one, names two albums, lets the daemon
+// move to status during a gap, and reconnects. open says the queue overlay is
+// already up at that moment.
+func queueAfterGap(t *testing.T, st models.Status, open bool) *harness {
+	t.Helper()
+	h := newHarness(t, 100, 30)
+	h.Emit(trackMeta("spotify:track:one", "Test Song", "spotify:album:al1"))
+	h.m.history.SetContextName("spotify:album:al1", "Album One")
+	h.m.history.SetContextName("spotify:album:al2", "Album Two")
+	h.daemon.SetQueue([]models.QueueTrack{qt("spotify:track:c1", "Context One", "context")})
+	if open {
+		h.Key("Q")
+		if v := h.View(); !strings.Contains(v, "Up next from Album One") {
+			t.Fatalf("before the gap:\n%s", v)
+		}
+	}
+	h.daemon.SetPlayerStatus(st)
+	h.reconnect()
+	if !open {
+		h.Key("Q")
+	}
+	return h
+}
+
+func TestQueueContextFollowsStatusSameTrack(t *testing.T) {
+	for _, open := range []bool{false, true} {
+		h := queueAfterGap(t, statusTrack("one", "Test Song", "spotify:album:al2"), open)
+		if v := h.View(); !strings.Contains(v, "Up next from Album Two") {
+			t.Fatalf("open=%v:\n%s", open, v)
+		}
+	}
+}
+
+func TestQueueContextFollowsStatusOtherTrack(t *testing.T) {
+	for _, open := range []bool{false, true} {
+		h := queueAfterGap(t, statusTrack("two", "Next Song", "spotify:album:al2"), open)
+		if v := h.View(); !strings.Contains(v, "Up next from Album Two") {
+			t.Fatalf("open=%v:\n%s", open, v)
+		}
+	}
+}
+
+func TestQueueContextKeptWhenStatusHasNone(t *testing.T) {
+	for _, track := range []string{"one", "two"} {
+		st := statusTrack(track, "Song", "")
+		st.ContextURI = nil
+		h := queueAfterGap(t, st, false)
+		if v := h.View(); !strings.Contains(v, "Up next from Album One") {
+			t.Fatalf("track %s:\n%s", track, v)
+		}
+	}
+}

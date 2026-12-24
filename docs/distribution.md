@@ -31,12 +31,12 @@ happens only when the maintainer (Sushant) has explicitly said to release that v
 Agents prepare everything, then stop and ask; they never start the release workflow,
 push a release tag or publish a release on their own.
 
-v0.1.0 was published on 2026-12-12 from `0f35fac` with daemon tag `v0.8.0-crazyspotify.1`.
+v0.3.0 was published on 2026-12-24 from `3eef626` with daemon tag `v0.8.0-crazyspotify.3`.
 For the next version (`vX.Y.Z` below):
 
 1. Daemon, only if it changed. In `../go-librespot` (branch `lazyspotify-queue`), the remote
    `fork` is `sushantpadha/go-librespot`. `origin` there is upstream: never push to it.
-   Tag the new commit `v0.8.0-crazyspotify.N`, push the tag to `fork`, and update
+   Tag the new commit `v<upstream version>-crazyspotify.N` (`v0.10.8-crazyspotify.1` for v0.3.1), push the tag to `fork`, and update
    `daemon_tag` and `daemon_commit` in the manifest.
 2. App: bump the manifest, `debian/changelog` and `CHANGELOG.md` (see below), merge to
    `main` and push to `origin` (`sushantpadha/crazyspotify`).
@@ -67,7 +67,7 @@ Needs `debhelper`, `dpkg-dev`, `fakeroot` and the `-dev` packages for alsa, flac
 mpg123, ogg and vorbis, plus the Go version from `go.mod`.
 
 ```sh
-git clone --branch v0.8.0-crazyspotify.1 https://github.com/sushantpadha/go-librespot.git ../daemon-src
+git clone --branch v0.10.8-crazyspotify.1 https://github.com/sushantpadha/go-librespot.git ../daemon-src
 scripts/release/build-deb.sh ../daemon-src dist
 ```
 

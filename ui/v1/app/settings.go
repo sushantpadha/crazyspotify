@@ -39,6 +39,9 @@ func (f *settingsFeature) key(m *Model, msg tea.KeyPressMsg) (tea.Cmd, bool) {
 }
 
 func (f *settingsFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
+	if cmd, ok := m.skinMsg(msg); ok {
+		return cmd, true
+	}
 	switch msg := msg.(type) {
 	case overlay.SelectMsg:
 		if msg.Overlay != settingsmenu.ID {
@@ -72,6 +75,7 @@ func (m *Model) settingsOverlayKey(k tea.KeyPressMsg) (tea.Cmd, bool) {
 	default:
 		return nil, false
 	}
+	m.overlay.SetStatus("")
 	row, ok := m.overlay.Selected()
 	if !ok {
 		return nil, true
@@ -81,6 +85,9 @@ func (m *Model) settingsOverlayKey(k tea.KeyPressMsg) (tea.Cmd, bool) {
 
 func (m *Model) settingsSelect(row overlay.Row) tea.Cmd {
 	switch {
+	case row.ID == settingsmenu.SaveSkinRow:
+		m.openSkinName()
+		return nil
 	case row.ID == settingsmenu.ResetRowID:
 		m.overlay.Ask("Reset all settings to defaults?", row)
 		return nil
@@ -100,6 +107,12 @@ func (m *Model) settingsSelect(row overlay.Row) tea.Cmd {
 }
 
 func (m *Model) stepSetting(key string, dir int) tea.Cmd {
+	switch key {
+	case settingsmenu.SkinRowID:
+		return m.stepSkin(dir)
+	case "theme.name":
+		m.dropSkinColors()
+	}
 	s, ok := settings.Find(key)
 	if !ok {
 		return nil

@@ -234,6 +234,7 @@ func (f *queueFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		}
 		r := msg.Row.Data.(queueRow)
 		f.acting = true
+		m.reload.cancelInFlight(m) // a reload landing later must not replace the skip
 		return queueAction("skip to that track", func(ctx context.Context) error { return m.player.SkipTo(ctx, r.Index, r.URI) }), true
 	case overlay.RemoveMsg:
 		if msg.Overlay != queueOverlayID {
@@ -328,9 +329,24 @@ func (f *queueFeature) event(m *Model, ev models.PlayerEvent) tea.Cmd {
 	if ev.Type != models.EventTypeMetadata || ev.Metadata == nil {
 		return nil
 	}
-	f.contextURI, f.album = ev.Metadata.ContextURI, ev.Metadata.AlbumName
+	return f.setContext(m, ev.Metadata.ContextURI, ev.Metadata.AlbumName)
+}
+
+// setContext takes the playing context and refreshes the open overlay, whose
+// header names it.
+func (f *queueFeature) setContext(m *Model, contextURI, album string) tea.Cmd {
+	f.contextURI, f.album = contextURI, album
 	if m.overlayOpen(queueOverlayID) {
 		return f.fetch(m, false)
 	}
 	return nil
+}
+
+func (m *Model) queueFeature() *queueFeature {
+	for _, f := range m.features {
+		if q, ok := f.(*queueFeature); ok {
+			return q
+		}
+	}
+	return &queueFeature{}
 }

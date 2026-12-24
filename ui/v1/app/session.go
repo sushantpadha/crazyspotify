@@ -26,12 +26,17 @@ func newSession() *session.Saver {
 // wins over the old snapshot.
 func (m *Model) resumeSession() tea.Cmd {
 	snap, ok := m.session.TakeResume()
-	if !ok || !utils.GetConfig().Session.Resume || m.player == nil || m.playing || m.songInfo.Title != "" {
+	if !ok {
+		return m.reload.start(m, isReady)
+	}
+	if !utils.GetConfig().Session.Resume || m.player == nil || m.playing || m.songInfo.Title != "" {
 		return nil
 	}
 	if snap.PositionMs > 0 || snap.Shuffled {
 		m.session.Loading(snap)
 	}
+	m.playbackErrors().resumeLoading(snap.URI)
+	m.reload.first = &snap
 	p := m.player
 	return func() tea.Msg {
 		if err := p.LoadTrack(context.Background(), snap.URI, snap.ContextURI); err != nil {

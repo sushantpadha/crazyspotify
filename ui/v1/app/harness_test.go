@@ -39,6 +39,9 @@ func TestMain(m *testing.M) {
 	logger.Log = zerolog.Nop()
 	// Also for tests that build a Model without the harness.
 	newArtFetcher = func() ArtFetcher { return &fakeArt{} }
+	// The fake daemon always answers ready; a session error would wait the
+	// full grace for the old session to go.
+	coreplayer.RebuildGrace = 100 * time.Millisecond
 	os.Exit(m.Run())
 }
 

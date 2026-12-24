@@ -30,7 +30,7 @@ func TestFilterRestyledOnThemeChange(t *testing.T) {
 	h := newHarness(t, 120, 40)
 	t.Cleanup(utils.SetConfig(utils.GetConfig())) // the menu replaces the config
 	open(h)
-	h.Key(",")
+	h.openSettings()
 	h.Key("l") // default -> gruvbox
 	h.Key("esc")
 	if got := h.rawView(); got != want {

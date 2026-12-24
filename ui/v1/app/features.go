@@ -44,7 +44,7 @@ func (noFeature) tick(*Model) tea.Cmd                         { return nil }
 func newFeatures() []feature {
 	picker := &playlistFeature{}
 	edit := &editFeature{}
-	return []feature{&repeatFeature{}, &likeFeature{}, &runFeature{picker: picker}, &pinFeature{edit: edit}, picker, edit, &outputFeature{}, &queueFeature{}, &settingsFeature{}, &cacheFeature{}, &seekFeature{}, &resyncFeature{}, &autoAddFeature{picker: picker}, &artFeature{fetcher: newArtFetcher()}}
+	return []feature{&repeatFeature{}, &likeFeature{}, &runFeature{picker: picker}, &pinFeature{edit: edit}, picker, edit, &outputFeature{}, &queueFeature{}, &settingsFeature{}, &cacheFeature{}, &seekFeature{}, &resyncFeature{}, &autoAddFeature{picker: picker}, &artFeature{fetcher: newArtFetcher()}, &playbackErrorFeature{}}
 }
 
 func (m *Model) handleFeatureKey(msg tea.Msg, typing bool) (tea.Cmd, bool) {

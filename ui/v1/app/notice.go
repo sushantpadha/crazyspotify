@@ -1,6 +1,11 @@
 package app
 
-import "time"
+import (
+	"time"
+
+	"github.com/sushantpadha/crazyspotify/ui/v1/settingsmenu"
+	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
+)
 
 // noticeDuration is how long a notice stays in the player display before the
 // song comes back.
@@ -12,6 +17,15 @@ func (m *Model) showNotice(text string) {
 	m.mediaCenter.SetDisplay(text)
 	m.noticeHeld = false
 	m.noticeUntil = m.clock().Add(noticeDuration)
+	m.menuStatus(text)
+}
+
+// menuStatus repeats a notice inside the settings overlays, which cover the
+// player display.
+func (m *Model) menuStatus(text string) {
+	if m.overlayOpen(settingsmenu.ID) || m.overlayOpen(skinNameOverlayID) {
+		m.overlay.SetStatus(text)
+	}
 }
 
 // showError is showNotice for something that failed: it looks like an error.
@@ -19,6 +33,7 @@ func (m *Model) showError(text string) {
 	m.mediaCenter.SetError(text)
 	m.noticeUntil = m.clock().Add(noticeDuration)
 	m.noticeHeld = false
+	m.menuStatus(theme.Current().ErrorStyle().Render(text))
 }
 
 // holdError is showError for a failure found at startup: a track that loads

@@ -1,0 +1,5 @@
+skin: 1
+theme: {name: green-screen}
+ui: {cassette: minimal}
+visualizer: {enabled: true, color: solid}
+lyrics: {layout: truncate, max_lines: 0}

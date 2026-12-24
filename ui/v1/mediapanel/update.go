@@ -161,7 +161,7 @@ func (p *panel) Update(msg tea.Msg, keys common.AppKeyMap) tea.Cmd {
 		switch {
 		case (key.Matches(msg, keys.NextPage) || key.Matches(msg, keys.PrevPage)) && p.activeList().FilterActive():
 			// paging would change the pager but not the filtered rows
-			return p.activeList().SetStatus("Clear the filter to change page")
+			return p.activeList().SetStatus("Clear filter to change page")
 		case key.Matches(msg, keys.Select):
 			cmds := []tea.Cmd{}
 			if req, ok := p.selectedAction(); ok {

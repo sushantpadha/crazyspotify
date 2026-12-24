@@ -5,6 +5,7 @@ import (
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
+	"github.com/sushantpadha/crazyspotify/core/logger"
 	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
@@ -88,7 +89,7 @@ func (r *repeatFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 
 func (r *repeatFeature) ready(m *Model) tea.Cmd {
 	p := m.player
-	if p == nil {
+	if p == nil || m.reload.restoring() { // a reload puts the mode back
 		return nil
 	}
 	return func() tea.Msg {
@@ -112,4 +113,30 @@ func (r *repeatFeature) event(m *Model, ev models.PlayerEvent) tea.Cmd {
 	}
 	m.updatePlayerStatus()
 	return nil
+}
+
+// restore puts the repeat mode back on a restarted daemon, which forgot it,
+// and shows what it took.
+func (r *repeatFeature) restore(m *Model) tea.Cmd {
+	p, ctxOn, trackOn := m.player, r.context, r.track
+	if p == nil || !ctxOn && !trackOn {
+		return nil
+	}
+	return func() tea.Msg {
+		ctx := context.Background()
+		var set repeatStatusMsg
+		var err error
+		if ctxOn {
+			err = p.SetRepeatContext(ctx, true)
+			set.context = err == nil
+		}
+		if trackOn && err == nil {
+			err = p.SetRepeatTrack(ctx, true)
+			set.track = err == nil
+		}
+		if err != nil {
+			logger.Log.Warn().Err(err).Msg("re-applying the repeat mode failed")
+		}
+		return set
+	}
 }

@@ -85,28 +85,29 @@ func TestSetWriteFailureKeepsMemory(t *testing.T) {
 }
 
 func TestResetAllRemovesKeys(t *testing.T) {
-	path := setup(t, "# c\nauth:\n  client_id: abc\ntheme:\n  name: mono\n  colors:\n    accent: \"#112233\"\nlyrics:\n  enabled: true\n  provider: lrclib\nsession:\n  resume: false\n")
+	path := setup(t, "# c\nauth:\n  client_id: abc\ntheme:\n  name: mono\n  colors:\n    accent: \"#112233\"\nui:\n  art_file: cd\nlyrics:\n  enabled: true\n  provider: lrclib\nsession:\n  resume: false\n")
 	cfg := utils.GetConfig()
 	cfg.Theme.Name, cfg.Lyrics.Enabled, cfg.Session.Resume = "mono", true, false
+	cfg.Theme.Colors, cfg.UI.ArtFile = map[string]string{"accent": "#112233"}, "cd"
 	utils.SetConfig(cfg)
 	if err := ResetAll(); err != nil {
 		t.Fatal(err)
 	}
-	want := "# c\nauth:\n  client_id: abc\ntheme:\n  colors:\n    accent: \"#112233\"\nlyrics:\n  provider: lrclib\n"
+	want := "# c\nauth:\n  client_id: abc\nlyrics:\n  provider: lrclib\n"
 	if got := read(t, path); got != want {
 		t.Fatalf("config.yml:\n%s\nwant:\n%s", got, want)
 	}
-	if got := utils.GetConfig(); got.Theme.Name != "default" || got.Lyrics.Enabled || !got.Session.Resume {
+	if got := utils.GetConfig(); got.Theme.Name != "default" || got.Lyrics.Enabled || !got.Session.Resume || got.Theme.Colors != nil || got.UI.ArtFile != "" {
 		t.Fatalf("not reset in memory: %+v", got)
 	}
 }
 
 func TestNext(t *testing.T) {
 	theme, _ := Find("theme.name")
-	if got := theme.Next("solarized-light", 1); got != "default" {
+	if got := theme.Next("green-screen", 1); got != "default" {
 		t.Fatalf("wrap: %v", got)
 	}
-	if got := theme.Next("default", -1); got != "solarized-light" {
+	if got := theme.Next("default", -1); got != "green-screen" {
 		t.Fatalf("wrap back: %v", got)
 	}
 	seek, _ := Find("librespot.seek-step-ms")

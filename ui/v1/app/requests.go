@@ -211,6 +211,8 @@ func (m *Model) handlePlayTrackRequest(request common.MediaRequest) tea.Cmd {
 	m.noticeHeld = false // the new song's title may draw
 	m.playerReady = false
 	m.playing = false
+	m.playbackErrors().playRequested()
+	m.reload.userPlay(m)
 	m.mediaCenter.CloseLibrary()
 	if request.ContextName != "" {
 		m.history.SetContextName(request.ContextURI, request.ContextName)

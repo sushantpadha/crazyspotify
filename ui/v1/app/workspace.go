@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 
 	"charm.land/bubbles/v2/key"
@@ -127,7 +128,7 @@ func (f *pinFeature) lookup(m *Model, uri, name string) tea.Cmd {
 	}
 }
 
-// check lists the URIs to add (an album's tracks, one page) and asks the
+// check lists the URIs to add (an album's tracks, every page) and asks the
 // daemon which of them the pin already holds.
 func (f *pinFeature) check(m *Model, t target, uri string) tea.Cmd {
 	p, web := m.player, m.spotifyClient
@@ -139,25 +140,32 @@ func (f *pinFeature) check(m *Model, t target, uri string) tea.Cmd {
 			if web == nil {
 				return pinAddCheckedMsg{loadErr: fmt.Errorf("no Web API client")}
 			}
-			page, err := web.GetAlbumTracks(ctx, t.Entity.ID, 0)
-			if err != nil {
-				return pinAddCheckedMsg{loadErr: err}
-			}
 			uris = uris[:0]
-			for _, tr := range page.Tracks {
-				uris = append(uris, string(tr.URI))
+			for {
+				page, err := web.GetAlbumTracks(ctx, t.Entity.ID, len(uris))
+				if err != nil {
+					return pinAddCheckedMsg{loadErr: err}
+				}
+				for _, tr := range page.Tracks {
+					uris = append(uris, string(tr.URI))
+				}
+				if len(page.Tracks) == 0 || len(uris) >= int(page.Total) {
+					break
+				}
 			}
 			if len(uris) == 0 {
 				return pinAddCheckedMsg{loadErr: fmt.Errorf("album has no tracks")}
 			}
 		}
-		has, err := p.PlaylistContains(ctx, uri, uris)
-		if err != nil {
-			return pinAddCheckedMsg{uris: uris, checkErr: err}
-		}
-		for _, h := range has {
-			if h {
-				return pinAddCheckedMsg{uris: uris, has: true}
+		for batch := range slices.Chunk(uris, playedrun.BatchSize) {
+			has, err := p.PlaylistContains(ctx, uri, batch)
+			if err != nil {
+				return pinAddCheckedMsg{uris: uris, checkErr: err}
+			}
+			for _, h := range has {
+				if h {
+					return pinAddCheckedMsg{uris: uris, has: true}
+				}
 			}
 		}
 		return pinAddCheckedMsg{uris: uris}

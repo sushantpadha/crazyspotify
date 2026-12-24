@@ -9,39 +9,31 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 
 ## State (2026-12-24)
 
-- **v0.2.0 is released.** Daemon tag `v0.8.0-crazyspotify.2` (`ddd5f02`).
-- **v0.3.0 is built, not released.** Lanes H, K, T and V are on the branch `next` and its tests pass. It is
-  not on `main`. What it does is in `DECISIONS.md` and `CHANGELOG.md`.
-- The next session runs on the user's own computer, for the real daemon and account.
-- Work on `next`. Never use the name `v0.3.0` for a branch: it clashes with the tag. Local tags `v0.2.0` to
-  `v0.6.1` can come from lazyspotify (`docs/distribution.md`), so check `git ls-remote --tags origin`.
+- **v0.3.0 is released** from `3eef626`, with the daemon tag `v0.8.0-crazyspotify.3` (`1addeee`).
+- `next` is ahead of `main` by post-release fixes (CHANGELOG "Unreleased") and docs. The website's new
+  favicon shows once `main` has it.
+- Merged branches were deleted, here and on `origin`. Local tags now match `origin`, and `upstream` is set
+  to fetch no tags.
+- Open issues: #47 autoplay repeats (needs a daemon tag and
+  the manifest pin), #4 port back (parked), #51 maintenance and retro, #52 road to v0.3.1,
+  #43 (skins), #53 and #54 are done and on `next`. #44, #45, #46 and #49 (error messages only) are on `next` and closed.
+- The maintainer reports album art works (#50, closed).
 
-## What the user decided (2026-12-24)
+- **Daemon**: `lazyspotify-queue` is at `1f434c8` on the fork. It holds upstream v0.10.8.1 and #47, and is
+  not tagged. The app still pins `v0.8.0-crazyspotify.3`. `make qa-live` passed on it (all 7 scenarios).
 
-- Finish everything below, then release v0.3.0. No v0.4.0 split and no new features.
-- #36 (large now-playing view, colours from the cover) is dropped. #4 stays parked.
-- #13 is closed on its tests.
-- #37 (autoplay stops when a station ends) is fixed only if it is seen to happen. The daemon repo may then be
-  changed, on a branch pushed to `fork`. A daemon tag still needs a yes.
-- `make qa-live` may run for #16. Ask right before each run, since it plays music.
+- **v0.3.1 is ready to merge** from `lane/release-031`. The maintainer passed all release playtests.
+  The release review fixes are in `1b41e9f`.
 
 ## Next steps
 
-1. Done: #38 and #39 (creating a playlist is sent once; the app reconnects after a normal socket close).
-2. Done: the review of the lanes' fix rounds. What it found is fixed in #40 and #41.
-3. Testing on the real account. Passed: #18, #19, #9, #28, auto-add, reconnect after a crash, covers as blocks.
-   #37 was seen (a station ends after 100 songs) and #42 was found (create, `J`, empty and long playlists).
-   Both are fixed on the daemon branch `t/autoplay-playlists` on `fork` (`1addeee`) and tried live. They ship
-   with a new daemon tag, which needs a yes. #16 passed too. Not tested: Ghostty (11), real pictures in kitty,
-   suspending the laptop (13).
-4. Done: the release is prepared on `next` (website, screenshots, changelogs, manifest 0.3.0). The manifest pins
-   `v0.8.0-crazyspotify.3` at `1addeee`, a tag that doesn't exist yet. Close #37 and #42 after the release.
-5. Stop. Show the user the exact commands from `docs/distribution.md` and wait for a yes to merge into
-   `main` and release v0.3.0.
+Obtain the maintainer's explicit yes for v0.3.1. Tag the pinned daemon with
+`.agents/memory/local/tag-daemon-v0.3.1.sh`, then merge `lane/release-031` into `next` and `main`
+and push both. Run `scripts/ship.sh --release-dry`, then `scripts/ship.sh --release`.
 
-## The user's rules for v0.3.0
+## Orchestrator rules
 
-The user gave these for the build. Where "What the user decided" above differs, it wins.
+The user gave these for v0.3.0. They still apply.
 
 - Each ticket goes to its own Sonnet 5.6 subagent (`model: sonnet`) in its own worktree on
   `t/<lane><NN>-<slug>`. It gets the issue text, the spec path and the worktree path. It works test-first and
@@ -50,7 +42,7 @@ The user gave these for the build. Where "What the user decided" above differs, 
 - When the lane's tickets are in: try the features in the demo build through tmux, run the `code-review`
   skill at medium on the lane, and do one fix round with Sonnet subagents.
 - Merge the lane into `next` and push. Close its tickets with a comment naming the merge commit. Update
-  #17, ROADMAP, DECISIONS, CHANGELOG and this file, and add to "Try this".
+  #52, ROADMAP, DECISIONS, CHANGELOG and this file, and add to "Try this".
 - Pushing `next`, `lane/*`, `t/*` and the session's own branch is allowed. So is commenting on, closing and
   updating issues in this repo.
 - Never without asking first: merge or push to `main`, open a pull request, push to `upstream`, tag,
@@ -58,27 +50,16 @@ The user gave these for the build. Where "What the user decided" above differs, 
 - Decide technical questions yourself. If a choice changes what the user sees and the spec does not cover it,
   take the simplest option and mark it "(orchestrator)" in DECISIONS. If a ticket fails twice, leave it out,
   say why on its issue, and go on with what does not depend on it.
-- Skip #4. Leave #16, #18 and #19 open until the user has tried the fixes.
+- Skip #4.
 - At the end: a short summary of what is done, what is not and why, what was decided for the user, and what
   to try. Then stop.
 
 ## Known leftovers
 
-- The "Auto-add on" notice scrolls in the closed and side layouts. "Clear the filter to select" is cut off in
-  the 30-column panel.
-- An album added to the pinned playlist goes in one unbatched call.
+Not worth a ticket yet.
+
+- The "Auto-add on" notice scrolls in the closed and side layouts.
 - With more than 500 playlists the `+` picker still checks each one, 8 at a time.
-- The queue view's context is not refreshed when only the context changes during a connection gap.
-- List status text such as "Failed to load library" is not in the error colour, and the list loading spinner
-  is not themed.
-- `make qa-live` is blocked: its runner agent is not allowed to run `qa/drive.sh`. Run the steps with
-  `QA_LIVE=1 QA_RES=<dir> qa/drive.sh` until that is fixed.
-- A daemon stopped from outside with SIGTERM is not restarted, and the app's timer runs on. A crash is handled.
-- After a daemon crash nothing is loaded, but `p` still starts the timer.
-- A new autoplay station can repeat songs of the last one.
-- Real images were checked in kitty 0.32.2 only. Ghostty, kitty 0.45 (Ubuntu 26.04) and the crash screen
-  over an image were not.
-- `ui.art_file` has no settings row.
 
 ## Try this (user)
 
@@ -108,6 +89,12 @@ The user gave these for the build. Where "What the user decided" above differs, 
     path of a `.png` and of a text file. With a wrong path you get one notice and the record.
 13. Reconnect: with the `art` style on, suspend the laptop during a song and wake it. The cover should
     match the song.
+
+14. Skins: `,`, then `l` on the first row. Look at `grassland`, `pastel` and `phosphor` in your own
+    terminal, in kitty too. Your own look comes back as `your look`. Change a setting, use "Save as skin",
+    restart, and check that the row still names it.
+15. `crazyspotify skin export <name>`, then import the file on another computer. Link a skin file from a
+    dotfiles folder and check that `skin list` says `(linked)`.
 
 ## Loose ends the user owns
 

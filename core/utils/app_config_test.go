@@ -920,3 +920,45 @@ func TestNormalizeLyricsConfig(t *testing.T) {
 		t.Fatalf("defaults = %+v", d)
 	}
 }
+
+func TestSkinsDir(t *testing.T) {
+	ConfigWarnings()
+
+	cfg := mustLoad(t, "skins: {dir: ~/looks}\n") // sets HOME
+	if home, _ := os.UserHomeDir(); cfg.Skins.Dir != filepath.Join(home, "looks") {
+		t.Fatalf("~ not expanded: %q", cfg.Skins.Dir)
+	}
+	cfg = mustLoad(t, "skins: {dir: /srv/skins}\n")
+	if cfg.Skins.Dir != "/srv/skins" {
+		t.Fatalf("dir = %q", cfg.Skins.Dir)
+	}
+	t.Setenv("SKINS_DIR", "/env/skins")
+	if cfg := mustLoad(t, "skins: {dir: /srv/skins}\n"); cfg.Skins.Dir != "/env/skins" {
+		t.Fatalf("env should win: %q", cfg.Skins.Dir)
+	}
+	t.Setenv("SKINS_DIR", "")
+
+	ConfigWarnings()
+	if cfg := mustLoad(t, "skins: {dir: relative/skins}\n"); cfg.Skins.Dir != "" {
+		t.Fatalf("relative path kept: %q", cfg.Skins.Dir)
+	}
+	if w := strings.Join(ConfigWarnings(), "\n"); !strings.Contains(w, "skins.dir") {
+		t.Fatalf("no warning for a relative skins.dir: %q", w)
+	}
+}
+
+func TestSkinsDirDefaultIsNotCreated(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Cleanup(SetConfig(DefaultConfig()))
+	dir := SkinsDir()
+	if dir != filepath.Join(ConfigDir(), "skins") {
+		t.Fatalf("default = %q", dir)
+	}
+	if _, err := os.Stat(dir); !os.IsNotExist(err) {
+		t.Fatalf("SkinsDir created %q", dir)
+	}
+	t.Cleanup(SetConfig(func() AppConfig { c := DefaultConfig(); c.Skins.Dir = "/x/y"; return c }()))
+	if SkinsDir() != "/x/y" {
+		t.Fatalf("configured dir ignored: %q", SkinsDir())
+	}
+}

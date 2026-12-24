@@ -83,7 +83,7 @@ done
 
 live_note=""
 if [ "$live_mode" = 1 ]; then
-  live_note=" This is a live run against the real Spotify account and the real daemon (QA_LIVE=1). If the first screen asks to log in, stop and mark every check BLOCKED with reason LOGIN."
+  live_note=" This is a live run against the real Spotify account and the real daemon; the environment is already set up for it. If the first screen asks to log in, stop and mark every check BLOCKED with reason LOGIN."
 fi
 
 runner_tools="Bash(qa/drive.sh:*),Read(README.md),Read(docs/**),Read(/$run/**),Edit(/$run/**)"

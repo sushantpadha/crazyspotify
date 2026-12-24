@@ -43,3 +43,24 @@ func TestTestBinaryIgnoresUserConfig(t *testing.T) {
 		t.Fatalf("test binary picked up user config: %v\n%s", err, out)
 	}
 }
+
+// TestTestBinaryClearsSkinsDir runs the guard in a subprocess that inherits SKINS_DIR.
+func TestTestBinaryClearsSkinsDir(t *testing.T) {
+	if testing.Short() {
+		t.Skip("spawns go test")
+	}
+	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestSkinsEnvCleared$", ".")
+	cmd.Env = append(os.Environ(), "SKINS_DIR=/home/someone/skins")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("test binary kept SKINS_DIR: %v\n%s", err, out)
+	}
+}
+
+func TestSkinsEnvCleared(t *testing.T) {
+	if v := os.Getenv("SKINS_DIR"); v != "" {
+		t.Fatalf("SKINS_DIR = %q", v)
+	}
+	if !strings.HasPrefix(SkinsDir(), os.TempDir()) {
+		t.Fatalf("skins dir %q is outside the temp dir", SkinsDir())
+	}
+}

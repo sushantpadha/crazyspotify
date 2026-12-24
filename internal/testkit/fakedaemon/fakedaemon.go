@@ -112,6 +112,13 @@ func (s *Server) SetStatus(path string, code int) {
 	s.status[path] = code
 }
 
+// ClearStatus lifts a SetStatus on path.
+func (s *Server) ClearStatus(path string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.status, path)
+}
+
 type laterStatus struct{ ok, code int }
 
 // SetStatusAfter lets the next ok requests to path through, then answers every
@@ -248,6 +255,8 @@ func eventData(ev models.PlayerEvent) any {
 		return ev.Volume
 	case models.EventTypeRepeatContext, models.EventTypeRepeatTrack:
 		return ev.Repeat
+	case models.EventTypePlaybackError:
+		return ev.PlaybackError
 	}
 	return nil
 }

@@ -44,6 +44,10 @@ type resyncMsg struct {
 }
 
 func (r *resyncFeature) event(m *Model, ev models.PlayerEvent) tea.Cmd {
+	return tea.Batch(m.reload.event(m, ev), r.follow(m, ev))
+}
+
+func (r *resyncFeature) follow(m *Model, ev models.PlayerEvent) tea.Cmd {
 	switch ev.Type {
 	case models.EventTypeDisconnected:
 		r.gen++
@@ -72,11 +76,12 @@ func (r *resyncFeature) settle() {
 }
 
 func (r *resyncFeature) tick(m *Model) tea.Cmd {
+	reload := m.reload.tick(m)
 	if r.due.IsZero() || m.clock().Before(r.due) {
-		return nil
+		return reload
 	}
 	r.due = time.Time{}
-	return r.read(m)
+	return tea.Batch(reload, r.read(m))
 }
 
 func (r *resyncFeature) read(m *Model) tea.Cmd {
@@ -102,15 +107,23 @@ func (r *resyncFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 	if !ok {
 		return nil, false
 	}
+	cmd := r.answer(m, done)
+	if done.gen == r.gen && done.meta == r.meta { // after the status is applied: it may say playing
+		cmd = tea.Batch(cmd, m.reload.onStatus(m, done.status, done.err))
+	}
+	return cmd, true
+}
+
+func (r *resyncFeature) answer(m *Model, done resyncMsg) tea.Cmd {
 	if done.meta != r.meta { // an event named the track since
 		done.err = errOutdated
 	}
 	switch {
 	case done.gen != r.gen:
-		return nil, true
+		return nil
 	case done.err == nil:
 		r.retry, r.waiting, r.due = false, false, time.Time{}
-		return m.applyStatus(done.status, done.state != r.state), true
+		return m.applyStatus(done.status, done.state != r.state)
 	}
 	logger.Log.Warn().Err(done.err).Int("try", r.tries).Msg("reading status after reconnect failed")
 	switch {
@@ -128,10 +141,10 @@ func (r *resyncFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 			m.playing = false
 			m.updatePlayerStatus()
 		} else if m.playing {
-			return m.restartClocks(), true
+			return m.restartClocks()
 		}
 	}
-	return nil, true
+	return nil
 }
 
 // followResync feeds history and session, which missed the same events as the
@@ -168,11 +181,19 @@ func (m *Model) applyStatus(st *models.Status, keepState bool) tea.Cmd {
 		m.applyPlayerEvent(ev)
 		follow(ev)
 		cmds = append(cmds, m.lyricsOnEvent(ev))
+		// not featuresEvent: resync would count it as an event that named the track
+		q := m.queueFeature()
+		ctx, album := q.contextURI, q.album // an unnamed context stays as it was
+		if st.ContextURI != nil {
+			ctx, album = *st.ContextURI, t.AlbumName
+		}
+		cmds = append(cmds, q.setContext(m, ctx, album))
 	default:
 		m.songInfo.Position, m.songInfo.Duration = t.Position, t.Duration
 		m.session.Resync(t.Position, st.ContextURI)
 		if st.ContextURI != nil {
 			m.history.SetContext(t.URI, *st.ContextURI)
+			cmds = append(cmds, m.queueFeature().setContext(m, *st.ContextURI, m.songInfo.Album))
 		}
 	}
 	if t := st.Track; t != nil {

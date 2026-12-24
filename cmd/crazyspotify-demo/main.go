@@ -72,7 +72,7 @@ func reexec() int {
 	}
 	cmd := exec.Command(os.Args[0], os.Args[1:]...)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
-	cmd.Env = append(os.Environ(),
+	cmd.Env = append(withoutEnv(os.Environ(), "SKINS_DIR"),
 		childEnv+"=1",
 		"HOME="+filepath.Join(dir, "home"),
 		"XDG_CONFIG_HOME="+filepath.Join(dir, "config"),
@@ -90,6 +90,17 @@ func reexec() int {
 		return 1
 	}
 	return 0
+}
+
+// withoutEnv drops name from an environment list.
+func withoutEnv(env []string, name string) []string {
+	out := make([]string, 0, len(env))
+	for _, kv := range env {
+		if !strings.HasPrefix(kv, name+"=") {
+			out = append(out, kv)
+		}
+	}
+	return out
 }
 
 // fakeCava prints moving bars in cava's raw ascii format (0..16 per bar).

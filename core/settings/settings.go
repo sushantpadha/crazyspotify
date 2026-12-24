@@ -190,18 +190,57 @@ func Set(key string, v any) error {
 	return editFile(utils.ConfigPath(), func(root *node) { root.set(key, v) })
 }
 
+// Editor changes config.yml keys inside one atomic write; see EditConfig.
+type Editor struct{ n *node }
+
+// Set writes a bool, int or string at the dotted key.
+func (e Editor) Set(key string, v any) { e.n.set(key, v) }
+
+// Remove deletes the dotted key, with everything below it.
+func (e Editor) Remove(key string) { e.n.remove(key) }
+
+// EditConfig runs fn on config.yml and writes the result in one atomic
+// write. Comments and keys fn leaves alone survive. It does not touch the
+// in-memory config.
+func EditConfig(fn func(Editor)) error {
+	return editFile(utils.ConfigPath(), func(root *node) { fn(Editor{root}) })
+}
+
+var (
+	resetMu    sync.Mutex
+	resetHooks []func()
+)
+
+// BeforeReset registers fn to run before ResetAll changes anything. core/skins
+// uses it to keep the old look; the hook keeps the import one-way.
+func BeforeReset(fn func()) {
+	resetMu.Lock()
+	defer resetMu.Unlock()
+	resetHooks = append(resetHooks, fn)
+}
+
 // ResetAll restores every exposed setting to its default and removes the keys
-// from config.yml, so later default changes still reach the user.
+// from config.yml, so later default changes still reach the user. It also
+// clears theme.colors and ui.art_file, which no menu row sets.
 func ResetAll() error {
+	resetMu.Lock()
+	hooks := slices.Clone(resetHooks)
+	resetMu.Unlock()
+	for _, fn := range hooks {
+		fn()
+	}
 	cfg, def := utils.GetConfig(), utils.DefaultConfig()
 	for _, s := range all {
 		s.put(&cfg, s.Get(def))
 	}
+	cfg.Theme.Colors, cfg.UI.ArtFile = nil, ""
 	utils.SetConfig(cfg)
 	return editFile(utils.ConfigPath(), func(root *node) {
 		for _, s := range all {
 			root.remove(s.Key)
 		}
+		root.remove("theme.colors")
+		root.remove("ui.art_file")
 	})
 }
 

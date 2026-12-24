@@ -10,6 +10,7 @@ import (
 	uiauth "github.com/sushantpadha/crazyspotify/ui/v1/auth"
 	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 	"github.com/sushantpadha/crazyspotify/ui/v1/player"
+	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 )
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -183,19 +184,26 @@ func (m *Model) handleSystemMessages(msg tea.Msg) (tea.Cmd, bool) {
 		logger.Log.Error().Err(msg.err).Msg("failed to get user library")
 		if msg.request.Accumulate { // the filter's fetch-all: keep what arrived
 			m.mediaCenter.FilterLoadFailed(msg.request)
-			return m.mediaCenter.SetStatus(msg.request.PanelKind, "Failed to load all pages"), true
+			return m.mediaCenter.SetStatus(msg.request.PanelKind, theme.Current().ErrorStyle().Render("Failed to load all pages")), true
 		}
 		m.mediaCenter.StartLoading(msg.request.PanelKind)
-		return m.mediaCenter.SetStatus(msg.request.PanelKind, "Failed to load library"), true
+		return m.mediaCenter.SetStatus(msg.request.PanelKind, theme.Current().ErrorStyle().Render("Failed to load library")), true
 	case playTrackErrMsg:
+		m.reload.pickFailed()
 		logger.Log.Error().Err(msg.err).Msg("failed to play tack")
-		return m.mediaCenter.SetStatus(msg.panelKind, "Failed to play track"), true
+		return m.mediaCenter.SetStatus(msg.panelKind, theme.Current().ErrorStyle().Render("Failed to play track")), true
 	case playTrackOkMsg:
-		m.playing = true
+		m.playing = m.playbackErrors().playAnswered()
 		m.playerReady = true
 		m.updatePlayerStatus()
+		if !m.playing { // its error came first
+			return nil, true
+		}
 		return m.mediaCenter.SetStatus(msg.panelKind, "Playing"), true
 	case playPauseOkMsg:
+		if m.reload.playBlocked(m, msg.playing) {
+			return nil, true
+		}
 		m.playing = msg.playing
 		m.updatePlayerStatus()
 		return nil, true
@@ -204,8 +212,15 @@ func (m *Model) handleSystemMessages(msg tea.Msg) (tea.Cmd, bool) {
 		m.markVolumeOverlay()
 		m.updatePlayerStatus()
 		return m.mediaCenter.ShowVolume(), true
+	case reloadReadyMsg:
+		return m.reload.ready(m, msg), true
+	case reloadEndedMsg:
+		m.reload.ended(msg)
+		return nil, true
 	case resumeFailedMsg:
+		m.playbackErrors().resumeLoading("")
 		m.session.CancelLoading()
+		m.reload.done()
 		return nil, true
 	case shuffleOkMsg:
 		m.updatePlayerStatus()

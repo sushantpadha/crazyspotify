@@ -1,7 +1,7 @@
 # crazyspotify
 
 Fork of `dubeyKartikay/lazyspotify` (Go, Bubble Tea v2 + lipgloss v2), driving our patched
-daemon (a go-librespot fork). Target: Ubuntu 24.04/26.04, a handful of users. v0.1.0 is released.
+daemon (a go-librespot fork). Target: Ubuntu 24.04/26.04, a handful of users. v0.3.0 is released.
 
 ## Ground rules
 
@@ -53,6 +53,7 @@ ticket or build session. `.scratch/DECISIONS.md` holds what the app does and why
 - External processes (cava): fake script in `testdata`, `newHarness` empties `PATH`, long-running reader cmds run in the background like `waitForPlayerEvent`.
 - The real daemon loads tracks asynchronously: `/player/play` returns before the track is loaded, and a `seek`/`shuffle` sent right after is silently dropped. Wait for the `metadata` event before follow-up commands. The fake daemon doesn't model this, so assert request order around `h.Emit`.
 - Album/playlist context rule: `models.IsReplayableContext`. Don't re-implement it.
+- `make run` keeps skins in `.skins/` but still writes the real `config.yml`: try skins only in tests and the demo.
 - `core/state`: the envelope version is fixed; version your own data inside it.
 - View goldens strip ANSI, so they miss colour changes. Use the `theme_*.ansi.golden` files for colour.
 
@@ -89,5 +90,5 @@ Default canonical labels (`needs-triage`, `needs-info`, `ready-for-agent`, `read
 
 ### Domain docs
 
-Single-context. `GLOSSARY.md` and `docs/adr/` don't exist yet; `/domain-modeling` creates them when a
-term or hard-to-reverse decision needs recording. See `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` at the root. `docs/adr/` doesn't exist yet; `/domain-modeling` creates it
+when a hard-to-reverse decision needs recording. See `docs/agents/domain.md`.
