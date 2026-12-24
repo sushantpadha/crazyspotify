@@ -4,7 +4,9 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
@@ -98,6 +100,10 @@ func TestEventSocketConnectAndReadForwardsSupportedEventsAndIgnoresUnsupported(t
 		t.Fatalf("volume event = %#v, want 32768/65535", second.Volume)
 	}
 
+	if third := readBufferedEvent(t, socket); third.Type != models.EventTypeDisconnected {
+		t.Fatalf("third event = %#v, want disconnected after the normal close", third)
+	}
+
 	select {
 	case ev := <-socket.events:
 		t.Fatalf("unexpected extra event: %#v", ev)
@@ -122,4 +128,83 @@ func readBufferedEvent(t *testing.T, socket *eventSocket) models.PlayerEvent {
 		t.Fatal("expected buffered websocket event")
 	}
 	return models.PlayerEvent{}
+}
+
+func nextEvent(t *testing.T, ch <-chan models.PlayerEvent) models.PlayerEvent {
+	t.Helper()
+	select {
+	case ev, ok := <-ch:
+		if !ok {
+			t.Fatal("events channel closed, want an event")
+		}
+		return ev
+	case <-time.After(5 * time.Second):
+		t.Fatal("timed out waiting for an event")
+	}
+	return models.PlayerEvent{}
+}
+
+func TestEventSocketReconnectsAfterNormalClose(t *testing.T) {
+	for _, code := range []websocket.StatusCode{websocket.StatusNormalClosure, websocket.StatusGoingAway} {
+		t.Run(code.String(), func(t *testing.T) {
+			var conns atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				conn, err := websocket.Accept(w, r, nil)
+				if err != nil {
+					return
+				}
+				if conns.Add(1) == 1 {
+					conn.Close(code, "bye")
+					return
+				}
+				defer conn.Close(websocket.StatusNormalClosure, "")
+				wsjson.Write(r.Context(), conn, models.EventEnvelope{
+					Type: models.EventTypeVolume,
+					Data: rawJSON(t, `{"value": 1, "max": 2}`),
+				})
+				<-r.Context().Done()
+			}))
+			defer server.Close()
+
+			socket := newEventSocket(server.URL)
+			socket.Start()
+			defer socket.Close()
+
+			for _, want := range []models.EventType{models.EventTypeDisconnected, models.EventTypeReconnected, models.EventTypeVolume} {
+				if got := nextEvent(t, socket.Events()); got.Type != want {
+					t.Fatalf("event = %#v, want type %s", got, want)
+				}
+			}
+		})
+	}
+}
+
+func TestEventSocketCloseEndsStream(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		conn, err := websocket.Accept(w, r, nil)
+		if err != nil {
+			return
+		}
+		conn.Close(websocket.StatusGoingAway, "bye")
+	}))
+	defer server.Close()
+
+	socket := newEventSocket(server.URL)
+	socket.Start()
+	if got := nextEvent(t, socket.Events()); got.Type != models.EventTypeDisconnected {
+		t.Fatalf("event = %#v, want disconnected", got)
+	}
+	socket.Close()
+
+	deadline := time.After(5 * time.Second)
+	for {
+		select {
+		case _, ok := <-socket.Events():
+			if !ok {
+				return
+			}
+		case <-deadline:
+			t.Fatal("events channel not closed after Close()")
+		}
+	}
 }
