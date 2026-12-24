@@ -161,3 +161,24 @@ func TestDecodePlayerEventRejectsMalformedPayload(t *testing.T) {
 		t.Fatal("DecodePlayerEvent() error = nil, want payload decode error")
 	}
 }
+
+func TestDecodePlayerEventPlaybackError(t *testing.T) {
+	raw := `{"type":"playback_error","data":{"context_uri":"spotify:album:a","uri":"spotify:track:t","play_origin":"api","stage":"load","kind":"restricted","unplayable":true,"message":"failed retrieving aes key with code 1"}}`
+	ev, err := DecodePlayerEvent([]byte(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := PlaybackErrorEventData{ContextURI: "spotify:album:a", URI: "spotify:track:t", PlayOrigin: "api", Stage: "load", Kind: "restricted", Unplayable: true, Message: "failed retrieving aes key with code 1"}
+	if ev.Type != EventTypePlaybackError || ev.PlaybackError == nil || *ev.PlaybackError != want {
+		t.Fatalf("event = %#v, want playback_error %+v", ev, want)
+	}
+	if ev.Metadata != nil || ev.Playing != nil || ev.Stopped != nil {
+		t.Fatalf("other payloads should be nil: %#v", ev)
+	}
+}
+
+func TestDecodePlayerEventPlaybackErrorBadPayload(t *testing.T) {
+	if _, err := DecodePlayerEvent([]byte(`{"type":"playback_error","data":"nope"}`)); err == nil {
+		t.Fatal("want an error for a payload that is not an object")
+	}
+}
