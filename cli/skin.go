@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/charmbracelet/x/term"
 	"github.com/sushantpadha/crazyspotify/core/skins"
 	"github.com/sushantpadha/crazyspotify/core/textutil"
 	"github.com/sushantpadha/crazyspotify/core/utils"
@@ -41,8 +42,7 @@ func skinHandler(args []string) {
 }
 
 func stdinIsTerminal() bool {
-	fi, err := os.Stdin.Stat()
-	return err == nil && fi.Mode()&os.ModeCharDevice != 0
+	return term.IsTerminal(os.Stdin.Fd()) // a mode check would take /dev/null for one
 }
 
 // skinRun runs a skin command and returns the exit code.

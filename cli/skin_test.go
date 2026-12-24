@@ -345,3 +345,17 @@ func TestSkinPrintsConfigWarningsAndFailsOnBadConfig(t *testing.T) {
 		t.Fatalf("stderr %q stdout %q", got, r.out.String())
 	}
 }
+
+func TestDevNullIsNoTerminal(t *testing.T) {
+	f, err := os.Open(os.DevNull)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	old := os.Stdin
+	os.Stdin = f
+	defer func() { os.Stdin = old }()
+	if stdinIsTerminal() {
+		t.Error("/dev/null counts as a terminal")
+	}
+}
