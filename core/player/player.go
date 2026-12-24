@@ -259,6 +259,36 @@ func (p *Player) WaitPlaybackReady(ctx context.Context) error {
 	}
 }
 
+// RebuildGrace is how long WaitPlaybackRebuilt gives the old session to go.
+// A var so tests can shorten it.
+var RebuildGrace = 5 * time.Second
+
+// WaitPlaybackRebuilt is WaitPlaybackReady for a daemon that just lost its
+// Spotify session. Until the daemon tears the old session down, health still
+// answers ready, so it first waits (up to rebuildGrace) for that answer to
+// change. A daemon that is replaced (not rebuilt) fails the poll at once.
+func (p *Player) WaitPlaybackRebuilt(ctx context.Context) error {
+	l, err := p.requireLibrespot()
+	if err != nil {
+		return err
+	}
+	deadline := time.Now().Add(RebuildGrace)
+	for time.Now().Before(deadline) {
+		pollCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+		health, err := l.Client.GetHealthContext(pollCtx)
+		cancel()
+		if err != nil || !health.PlaybackReady {
+			break
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(250 * time.Millisecond):
+		}
+	}
+	return p.WaitPlaybackReady(ctx)
+}
+
 func (p *Player) WaitForDaemonFailure() error {
 	l, err := p.requireLibrespot()
 	if err != nil {

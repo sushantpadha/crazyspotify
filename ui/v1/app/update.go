@@ -189,15 +189,19 @@ func (m *Model) handleSystemMessages(msg tea.Msg) (tea.Cmd, bool) {
 		m.mediaCenter.StartLoading(msg.request.PanelKind)
 		return m.mediaCenter.SetStatus(msg.request.PanelKind, theme.Current().ErrorStyle().Render("Failed to load library")), true
 	case playTrackErrMsg:
+		m.reload.pickFailed()
 		logger.Log.Error().Err(msg.err).Msg("failed to play tack")
 		return m.mediaCenter.SetStatus(msg.panelKind, theme.Current().ErrorStyle().Render("Failed to play track")), true
 	case playTrackOkMsg:
 		m.playing = m.playbackErrors().playAnswered()
 		m.playerReady = true
 		m.updatePlayerStatus()
+		if !m.playing { // its error came first
+			return nil, true
+		}
 		return m.mediaCenter.SetStatus(msg.panelKind, "Playing"), true
 	case playPauseOkMsg:
-		if m.reload.blocksPlay(msg.playing) {
+		if m.reload.playBlocked(m, msg.playing) {
 			return nil, true
 		}
 		m.playing = msg.playing
@@ -208,6 +212,11 @@ func (m *Model) handleSystemMessages(msg tea.Msg) (tea.Cmd, bool) {
 		m.markVolumeOverlay()
 		m.updatePlayerStatus()
 		return m.mediaCenter.ShowVolume(), true
+	case reloadReadyMsg:
+		return m.reload.ready(m, msg), true
+	case reloadEndedMsg:
+		m.reload.ended(msg)
+		return nil, true
 	case resumeFailedMsg:
 		m.playbackErrors().resumeLoading("")
 		m.session.CancelLoading()

@@ -55,7 +55,7 @@ func TestReloadWithoutPositionLoadErrorIsQuiet(t *testing.T) {
 	h.reconnect()
 	h.Emit(loadError("spotify:track:one", "load"))
 	wantNoNotice(t, h)
-	if h.m.reload.cancel != nil {
+	if h.m.reload.job != nil {
 		t.Fatal("reload still in flight")
 	}
 }
@@ -100,7 +100,7 @@ func TestReloadLoadErrorIsQuietAndEndsTheReload(t *testing.T) {
 	h.daemon.Reset()
 	h.Emit(loadError("spotify:track:one", "load"))
 	wantNoNotice(t, h)
-	if h.m.reload.cancel != nil {
+	if h.m.reload.job != nil {
 		t.Fatal("reload still in flight")
 	}
 	// nothing is loaded: p does not start the timer
