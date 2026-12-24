@@ -94,4 +94,9 @@ var palettes = []palette{
 		"#85606c", "#4a2c36", "#2a141c", "#b03a78", "#a84070", "#54701c", "#9a5a48",
 		"#3f7a2a", "#c0202c", "#2b6a94", "#8f4468", "#f9dbe6", "#c4588f",
 	}},
+	// Green phosphor on a dark screen. Only the error colour is not green.
+	{utils.ThemeGreenScreen, "#050a05", [13]string{
+		"#4fa64f", "#5ee65e", "#b6ffb6", "#39ff5a", "#2a9d3f", "#9dff6b", "#3fbf3f",
+		"#7dff7d", "#ff7a5c", "#5fe0a0", "#66d98a", "#0f2a12", "#2fdc4f",
+	}},
 }

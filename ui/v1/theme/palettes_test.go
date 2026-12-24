@@ -73,7 +73,8 @@ func TestDarkThemesOffered(t *testing.T) {
 func TestMinecraftThemesOffered(t *testing.T) {
 	want := []string{"overworld", "nether", "the-end", "deep-dark", "cherry-grove"}
 	names := utils.ThemeNames()
-	if got := names[len(names)-len(want):]; !slices.Equal(got, want) {
+	// green-screen follows them.
+	if got := names[len(names)-len(want)-1 : len(names)-1]; !slices.Equal(got, want) {
 		t.Fatalf("last names are %v, want %v", got, want)
 	}
 	for _, name := range want {
@@ -143,6 +144,34 @@ func TestReadable(t *testing.T) {
 			case Contrast(got, th.Background) < 3:
 				t.Errorf("%s: %v became %v, %.2f:1", name, c, got, Contrast(got, th.Background))
 			}
+		}
+	}
+}
+
+// green-screen is green on near-black and paints its background; the error
+// colour is the one thing that is not green.
+func TestGreenScreen(t *testing.T) {
+	names := utils.ThemeNames()
+	if names[len(names)-1] != "green-screen" {
+		t.Fatalf("last name is %q", names[len(names)-1])
+	}
+	th := Builtin("green-screen")
+	if th.Name != "green-screen" || th.Light() || th.Background == nil {
+		t.Fatalf("theme %q, light %v, background %v", th.Name, th.Light(), th.Background)
+	}
+	if r, g, b, _ := th.Background.RGBA(); r>>8 > 12 || g>>8 < 5 || g>>8 > 16 || b>>8 > 12 {
+		t.Errorf("background is %v, want about #050a05", th.Background)
+	}
+	for _, k := range Keys {
+		r, g, b, _ := (*th.slot(k)).RGBA()
+		if k == "error" {
+			if r <= g {
+				t.Errorf("error %v is not a warm colour", *th.slot(k))
+			}
+			continue
+		}
+		if g <= r || g <= b {
+			t.Errorf("%s %v is not green", k, *th.slot(k))
 		}
 	}
 }

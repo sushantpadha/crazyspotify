@@ -12,7 +12,7 @@ import (
 const artFileNotice = "Couldn't load ui.art_file, see the log"
 
 // The built-in pieces ui.art_file can name in place of a path.
-var builtinArt = map[string]player.Picture{"vinyl": player.Vinyl{}, "cd": player.CD{}}
+var builtinArt = map[string]player.Picture{"vinyl": player.Vinyl{}, "cd": player.CD{}, "block": player.BlockArt()}
 
 // ownArt is the picture of the user's choice.
 type ownArt struct {

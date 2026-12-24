@@ -20,7 +20,7 @@ import (
 var builtinFS embed.FS
 
 // builtinOrder is the order of the built-in skins in the menu and in list.
-var builtinOrder = []string{"default"}
+var builtinOrder = []string{"default", "grassland", "pastel", "phosphor"}
 
 var builtins = sync.OnceValue(func() map[string]Skin {
 	out := map[string]Skin{}

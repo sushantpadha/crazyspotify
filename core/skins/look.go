@@ -23,7 +23,7 @@ const YourLook = "your look"
 
 // BuiltinArt names the pieces ui.art_file can use in place of a file. The ui
 // package draws them; a test there keeps the two lists equal.
-var BuiltinArt = []string{"vinyl", "cd"}
+var BuiltinArt = []string{"vinyl", "cd", "block"}
 
 // Look holds the keys a skin can set. A nil pointer or map means the key is
 // absent, which differs from a zero value.

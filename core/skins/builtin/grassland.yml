@@ -1,0 +1,5 @@
+skin: 1
+theme: {name: overworld}
+ui: {cassette: art, art_file: block}
+visualizer: {enabled: true, color: height}
+lyrics: {layout: wrap, max_lines: 0}
