@@ -5,6 +5,7 @@ package textutil
 
 import (
 	"strings"
+	"unicode"
 
 	"github.com/charmbracelet/x/ansi"
 )
@@ -30,4 +31,16 @@ func PadRight(s string, cells int) string {
 		return s + strings.Repeat(" ", cells-w)
 	}
 	return s
+}
+
+// StripControl removes escape sequences and control characters, so text from a
+// file cannot move the cursor or recolour the terminal. Newlines and tabs go
+// too: the result is one line.
+func StripControl(s string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return -1
+		}
+		return r
+	}, ansi.Strip(s))
 }
