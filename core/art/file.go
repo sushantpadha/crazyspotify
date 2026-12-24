@@ -29,20 +29,41 @@ func ReadFile(path string) (file File, err error) {
 		}
 		path = filepath.Join(home, path[1:])
 	}
-	limit := maxTextBytes
-	picture := false
-	switch strings.ToLower(filepath.Ext(path)) {
-	case ".txt", ".ans":
-	case ".png", ".jpg", ".jpeg":
-		limit, picture = maxBytes, true
-	default:
+	ext := strings.ToLower(filepath.Ext(path))
+	limit, ok := Limit(ext)
+	if !ok {
 		return File{}, errors.New("art: the file must be .png, .jpg, .txt or .ans")
 	}
-	body, err := readRegular(path, limit)
+	body, err := ReadRegular(path, limit)
 	if err != nil {
 		return File{}, err
 	}
-	if picture {
+	return Decode(ext, body)
+}
+
+// Limit is the most bytes a file with this extension (".png") may hold, and
+// whether the extension is one art accepts.
+func Limit(ext string) (int, bool) {
+	switch ext {
+	case ".txt", ".ans":
+		return maxTextBytes, true
+	case ".png", ".jpg", ".jpeg":
+		return maxBytes, true
+	}
+	return 0, false
+}
+
+// Decode turns the bytes of a .png, .jpg, .txt or .ans file into art, with
+// the same limits as ReadFile.
+func Decode(ext string, body []byte) (file File, err error) {
+	limit, ok := Limit(ext)
+	if !ok {
+		return File{}, errors.New("art: the file must be .png, .jpg, .txt or .ans")
+	}
+	if len(body) > limit {
+		return File{}, fmt.Errorf("art: larger than %d bytes", limit)
+	}
+	if limit == maxBytes {
 		// A bad image must not take the app down.
 		defer func() {
 			if p := recover(); p != nil {
@@ -62,9 +83,9 @@ func ReadFile(path string) (file File, err error) {
 	return File{Text: text}, nil
 }
 
-// readRegular reads at most limit bytes of a regular file. A FIFO or a device
-// is refused without waiting on it.
-func readRegular(path string, limit int) ([]byte, error) {
+// ReadRegular reads at most limit bytes of a regular file, following
+// symlinks. A FIFO or a device is refused without waiting on it.
+func ReadRegular(path string, limit int) ([]byte, error) {
 	regular := func(info os.FileInfo, err error) error {
 		switch {
 		case err != nil:
