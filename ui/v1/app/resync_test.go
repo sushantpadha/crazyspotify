@@ -145,17 +145,99 @@ func TestReconnectWithNoSessionDoesNotRestartTheClocks(t *testing.T) {
 	}
 }
 
-func TestPlayerStateEventEndsTheStatusRetries(t *testing.T) {
+// The play-state events do not name the track, so the reads go on; a metadata
+// event does name it.
+func TestPlayerStateEventKeepsTheStatusRetries(t *testing.T) {
 	for name, ev := range map[string]models.PlayerEvent{"playing": playingEvent, "paused": pausedEvent} {
 		t.Run(name, func(t *testing.T) {
 			h, c := failedResync(t, http.StatusBadRequest)
 			h.daemon.Reset()
+			h.daemon.SetPlayerStatus(models.Status{Track: &models.StatusTrack{
+				URI: "spotify:track:two", Name: "Next Song", Position: 5000, Duration: 100000,
+			}})
 			h.Emit(ev)
-			h.pass(c, time.Minute)
-			if n := statusReads(h); n != 0 {
-				t.Fatalf("/status read %d times", n)
+			h.pass(c, resyncPause)
+			if n := statusReads(h); n != 1 {
+				t.Fatalf("/status read %d times, want 1", n)
+			}
+			if v := h.View(); !strings.Contains(v, "Next Song") {
+				t.Fatalf("new track not shown:\n%s", v)
 			}
 		})
+	}
+}
+
+func TestMetadataEventEndsTheStatusRetries(t *testing.T) {
+	h, c := failedResync(t, http.StatusBadRequest)
+	h.daemon.Reset()
+	h.Emit(metaAt("spotify:track:two", 0))
+	h.pass(c, time.Minute)
+	if n := statusReads(h); n != 0 {
+		t.Fatalf("/status read %d times", n)
+	}
+}
+
+func TestPlayStateEventCancelsOnlyTheClockRestart(t *testing.T) {
+	h, c := failedResync(t, http.StatusBadRequest)
+	h.Emit(pausedEvent)
+	h.pass(c, time.Minute)
+	if n := statusReads(h); n != resyncTries {
+		t.Fatalf("/status read %d times, want %d", n, resyncTries)
+	}
+	if got := h.savedPosition(); got != 40000 {
+		t.Fatalf("saved position = %d, want 40000", got)
+	}
+}
+
+func (h *harness) resync() *resyncFeature {
+	h.t.Helper()
+	for _, f := range h.m.features {
+		if r, ok := f.(*resyncFeature); ok {
+			return r
+		}
+	}
+	h.t.Fatal("no resync feature")
+	return nil
+}
+
+// answer is a read started now, delivered after what h does next.
+func (h *harness) answerAfter(st models.Status, event models.PlayerEvent) {
+	h.t.Helper()
+	r := h.resync()
+	msg := resyncMsg{gen: r.gen, meta: r.meta, state: r.state, status: &st}
+	h.Emit(event)
+	h.Send(msg)
+}
+
+func TestAnswerOlderThanAMetadataEventIsDropped(t *testing.T) {
+	h, _ := playingHarness(t)
+	st := models.Status{Track: &models.StatusTrack{URI: "spotify:track:one", Name: "Test Song", Position: 150000, Duration: 200000}}
+	h.answerAfter(st, metaAt("spotify:track:two", 0))
+	if h.m.songInfo.URI != "spotify:track:two" {
+		t.Fatalf("track = %s", h.m.songInfo.URI)
+	}
+	h.wantPosition(0)
+}
+
+func TestAnswerOlderThanAPlayStateEventKeepsTheNewState(t *testing.T) {
+	h, _ := playingHarness(t)
+	st := models.Status{Paused: true, Track: &models.StatusTrack{URI: "spotify:track:one", Name: "Test Song", Position: 90000, Duration: 200000}}
+	h.answerAfter(st, playingEvent)
+	h.wantPosition(90000)
+	if !h.m.playing {
+		t.Fatal("the older answer paused the player")
+	}
+}
+
+func TestReconnectGivingUpWithNoSessionStopsTheScreen(t *testing.T) {
+	h, c := failedResync(t, http.StatusNoContent)
+	h.pass(c, time.Minute)
+	if h.m.playing {
+		t.Fatal("still playing with no session")
+	}
+	h.Emit(playingEvent)
+	if !h.m.playing {
+		t.Fatal("a later event did not set playing")
 	}
 }
 

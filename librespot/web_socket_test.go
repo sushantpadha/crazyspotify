@@ -208,3 +208,32 @@ func TestEventSocketCloseEndsStream(t *testing.T) {
 		}
 	}
 }
+
+// A connection that was up resets the wait, so a server that accepts and
+// closes at once is tried every 200 ms and no slower.
+func TestEventSocketRetriesAfterAConnectionAtTheBaseDelay(t *testing.T) {
+	var conns atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		conn, err := websocket.Accept(w, r, nil)
+		if err != nil {
+			return
+		}
+		conns.Add(1)
+		conn.Close(websocket.StatusNormalClosure, "bye")
+	}))
+	defer server.Close()
+
+	socket := newEventSocket(server.URL)
+	socket.Start()
+	defer socket.Close()
+	go func() {
+		for range socket.Events() {
+		}
+	}()
+
+	time.Sleep(3 * time.Second)
+	// 200 ms apart gives about 15; doubling to 3 s gives 5
+	if n := conns.Load(); n < 10 {
+		t.Fatalf("%d connections in 3 s, want at least 10", n)
+	}
+}

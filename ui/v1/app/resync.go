@@ -25,13 +25,18 @@ type resyncFeature struct {
 	noFeature
 	gen     int       // of the last disconnect or reconnect; older answers are dropped
 	tries   int       // reads started for gen
+	retry   bool      // no event has named the track since the reconnect
 	waiting bool      // nothing has told the clocks what is heard since the reconnect
+	meta    int       // metadata events seen
+	state   int       // playing, paused and stopped events seen
 	due     time.Time // of the next read; zero when none is scheduled
 }
 
 // resyncMsg is the answer to one read: status, or the error.
 type resyncMsg struct {
 	gen    int
+	meta   int // event counts when the read started
+	state  int
 	status *models.Status
 	err    error
 }
@@ -40,15 +45,18 @@ func (r *resyncFeature) event(m *Model, ev models.PlayerEvent) tea.Cmd {
 	switch ev.Type {
 	case models.EventTypeDisconnected:
 		r.gen++
-		r.waiting, r.due = false, time.Time{}
+		r.retry, r.waiting, r.due = false, false, time.Time{}
 	case models.EventTypeReconnected:
 		r.gen++
-		r.tries, r.waiting, r.due = 0, true, time.Time{}
+		r.tries, r.retry, r.waiting, r.due = 0, true, true, time.Time{}
 		return r.read(m)
+	case models.EventTypeMetadata:
+		r.meta++
+		r.retry, r.waiting, r.due = false, false, time.Time{}
 	case models.EventTypePlaying, models.EventTypePaused, models.EventTypeStopped:
-		// The clocks follow this event. An answer already on its way is
-		// still applied, for its position.
-		r.waiting, r.due = false, time.Time{}
+		// The clocks follow this event, but it names no track: the reads go on.
+		r.state++
+		r.waiting = false
 	}
 	return nil
 }
@@ -62,7 +70,7 @@ func (r *resyncFeature) tick(m *Model) tea.Cmd {
 }
 
 func (r *resyncFeature) read(m *Model) tea.Cmd {
-	p, gen := m.player, r.gen
+	p, gen, meta, state := m.player, r.gen, r.meta, r.state
 	if p == nil {
 		return nil
 	}
@@ -75,7 +83,7 @@ func (r *resyncFeature) read(m *Model) tea.Cmd {
 		if err == nil && st == nil {
 			err = errors.New("empty status")
 		}
-		return resyncMsg{gen: gen, status: st, err: err}
+		return resyncMsg{gen: gen, meta: meta, state: state, status: st, err: err}
 	}
 }
 
@@ -85,21 +93,28 @@ func (r *resyncFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		return nil, false
 	}
 	switch {
-	case done.gen != r.gen:
+	case done.gen != r.gen, done.meta != r.meta: // an event named the track since
 		return nil, true
 	case done.err == nil:
-		r.waiting, r.due = false, time.Time{}
-		return m.applyStatus(done.status), true
+		r.retry, r.waiting, r.due = false, false, time.Time{}
+		return m.applyStatus(done.status, done.state != r.state), true
 	}
 	logger.Log.Warn().Err(done.err).Int("try", r.tries).Msg("reading status after reconnect failed")
 	switch {
-	case !r.waiting:
+	case !r.retry:
 	case r.tries < resyncTries:
 		r.due = m.clock().Add(resyncPause)
 	default:
+		r.retry = false
+		if !r.waiting {
+			break
+		}
 		r.waiting = false
 		// with no session nothing is heard, whatever the screen says
-		if m.playing && !errors.Is(done.err, librespot.ErrNoSession) {
+		if errors.Is(done.err, librespot.ErrNoSession) {
+			m.playing = false
+			m.updatePlayerStatus()
+		} else if m.playing {
 			return m.restartClocks(), true
 		}
 	}
@@ -120,10 +135,13 @@ func (m *Model) restartClocks() tea.Cmd {
 	return m.followResync(models.PlayerEvent{Type: models.EventTypePlaying})
 }
 
-func (m *Model) applyStatus(st *models.Status) tea.Cmd {
+// keepState leaves the playing state alone: an event newer than the read set it.
+func (m *Model) applyStatus(st *models.Status, keepState bool) tea.Cmd {
 	var cmds []tea.Cmd
 	follow := func(ev models.PlayerEvent) { cmds = append(cmds, m.followResync(ev)) }
-	m.playing = !st.Paused && !st.Stopped
+	if !keepState {
+		m.playing = !st.Paused && !st.Stopped
+	}
 	switch t := st.Track; {
 	case t == nil:
 	case t.URI != m.songInfo.URI: // the track changed during the gap

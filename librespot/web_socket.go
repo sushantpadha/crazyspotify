@@ -20,6 +20,7 @@ type eventSocket struct {
 	done      chan struct{}
 	startOnce sync.Once
 	connected bool // a dial has succeeded before; used by run's goroutine only
+	dialed    bool // this try reached the server; used by run's goroutine only
 }
 
 func newEventSocket(serverURL string) *eventSocket {
@@ -59,7 +60,11 @@ func (s *eventSocket) run() {
 		default:
 		}
 
+		s.dialed = false
 		err := s.connectAndRead()
+		if s.dialed { // it was up, so the next try is quick
+			backoff = 200 * time.Millisecond
+		}
 		if err != nil {
 			logger.Log.Warn().Err(err).Msg("event websocket disconnected")
 		}
@@ -88,6 +93,7 @@ func (s *eventSocket) connectAndRead() error {
 		return err
 	}
 	defer conn.Close(websocket.StatusNormalClosure, "")
+	s.dialed = true
 	logger.Log.Info().Str("url", wsURL).Msg("connected to event websocket")
 
 	// Per connection: after a reconnect or a daemon restart the old context may
