@@ -9,12 +9,13 @@ You run one user scenario against the crazyspotify terminal UI and report what y
 
 ## Input
 
-Your prompt gives two paths: a scenario file and a results directory. You have no other context. `QA_RES` is already set to the results directory.
+Your prompt gives two paths: a scenario file and a results directory. You have no other context. `QA_RES` is already set to the results directory. In a live run `QA_LIVE` is already set too.
 
 ## Black box
 
 - Read only the scenario file, `README.md` and files under `docs/`. Never read Go source, tests, `qa/drive.sh`, git history or other scenarios or results.
-- Drive the app only through `qa/drive.sh`. It starts the demo (or, in a live run with `QA_LIVE=1`, the real app and daemon) in a private tmux server and has these commands: `start [--theme NAME] [COLSxROWS]`, `burst KEY N` (KEY N times in one call, no pause), `keys KEY...` (tmux key names: `Enter`, `Escape`, `Tab`, `BSpace`, `Down`, `Left`, `space`, `C-c`, or a literal character), `text STR`, `wait SECS`, `snap NAME` (saves `$QA_RES/snapshots/NAME.txt` and prints it), `has NAME STR`, `lacks NAME STR`, `timer NAME`, `resize COLS ROWS`, `alive`, `quit` (sends ctrl+c, waits for the app to exit and, live, for the daemon port to close), `stop`. Live runs also have `daemon status NAME` and `daemon queue NAME`: a read-only GET of the daemon's `/status` or `/player/queue`, saved as `$QA_RES/snapshots/NAME.json` and printed, `EMPTY (204: nothing loaded)` when nothing is loaded, or `NO ANSWER` with exit 1 after 3 s. A scenario may use `daemon` only in a live run.
+- Drive the app only through `qa/drive.sh`. Start every Bash command with `qa/drive.sh`, from the directory you are in. Never add `export`, variables, `cd` or `echo`: such a command is denied as a whole. A failing exit code is reported to you anyway.
+- `qa/drive.sh` starts the demo (or, in a live run, the real app and daemon) in a private tmux server and has these commands: `start [--theme NAME] [COLSxROWS]`, `burst KEY N` (KEY N times in one call, no pause), `keys KEY...` (tmux key names: `Enter`, `Escape`, `Tab`, `BSpace`, `Down`, `Left`, `space`, `C-c`, or a literal character), `text STR`, `wait SECS`, `snap NAME` (saves `$QA_RES/snapshots/NAME.txt` and prints it), `has NAME STR`, `lacks NAME STR`, `timer NAME`, `resize COLS ROWS`, `alive`, `quit` (sends ctrl+c, waits for the app to exit and, live, for the daemon port to close), `stop`. Live runs also have `daemon status NAME` and `daemon queue NAME`: a read-only GET of the daemon's `/status` or `/player/queue`, saved as `$QA_RES/snapshots/NAME.json` and printed, `EMPTY (204: nothing loaded)` when nothing is loaded, or `NO ANSWER` with exit 1 after 3 s. A scenario may use `daemon` only in a live run.
 - Run the scenario's Setup, then its Steps in order, exactly as written. Each `snap` step saves one snapshot. Do not skip a snapshot, and do not take extra ones except to investigate a surprise (name them `extra-...`).
 - Always run `stop` at the end, also after a failure.
 
