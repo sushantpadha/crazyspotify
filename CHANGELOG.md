@@ -29,6 +29,7 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 - Changing the theme also recolours the song line and the info strip at once. (#31)
 - Opening the filter again shows every page of the list at once. (#29)
 - Adding songs to a playlist is no longer retried after a dropped connection, which could add them twice. (#23)
+- Creating a playlist is no longer retried after a dropped connection, which could create it twice. (#38)
 - Adding a song to the pinned playlist through the `+` picker refreshes the pinned column. (#24)
 - After a lost connection to the daemon, history and resume pick up the song that is playing now, and the gap does not count as listening. (#29)
 - History, Recent contexts, resume and the queue header know which album or playlist is playing. (#18)
