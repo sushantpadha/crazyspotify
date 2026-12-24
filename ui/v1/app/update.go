@@ -209,6 +209,7 @@ func (m *Model) handleSystemMessages(msg tea.Msg) (tea.Cmd, bool) {
 		m.updatePlayerStatus()
 		return m.mediaCenter.ShowVolume(), true
 	case resumeFailedMsg:
+		m.playbackErrors().resumeLoading("")
 		m.session.CancelLoading()
 		m.reload.done()
 		return nil, true

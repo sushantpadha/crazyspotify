@@ -25,6 +25,13 @@ var aesKeyRe = regexp.MustCompile(`(?i)aes key`)
 type playbackErrorFeature struct {
 	noFeature
 	failed bool // an error arrived since the last play request, and nothing has played since
+
+	// resuming is the URI of the track the app itself loads paused, at startup
+	// or after a daemon restart. Its load error is the user's business only if
+	// they started a song: nothing was pressed, so the failure stays quiet.
+	// Session.Loading cannot tell, as it is set only when there is a position
+	// or shuffle to restore.
+	resuming string
 }
 
 func (m *Model) playbackErrors() *playbackErrorFeature {
@@ -37,7 +44,18 @@ func (m *Model) playbackErrors() *playbackErrorFeature {
 }
 
 // playRequested runs when a play request starts: older errors are not its own.
-func (f *playbackErrorFeature) playRequested() { f.failed = false }
+func (f *playbackErrorFeature) playRequested() {
+	f.failed = false
+	f.resuming = "" // the user's song, even the same one, is not a resume
+}
+
+// resumeLoading runs when the app loads uri by itself.
+func (f *playbackErrorFeature) resumeLoading(uri string) { f.resuming = uri }
+
+// quietFailure reports whether pe is the load error of the app's own resume.
+func (f *playbackErrorFeature) quietFailure(pe *models.PlaybackErrorEventData) bool {
+	return f.resuming != "" && pe.Stage != "session" && (pe.URI == "" || pe.URI == f.resuming)
+}
 
 // playAnswered says whether the daemon's answer to a play request means the
 // song is playing. It is not when its error came first.
@@ -47,6 +65,9 @@ func (f *playbackErrorFeature) event(m *Model, ev models.PlayerEvent) tea.Cmd {
 	switch ev.Type {
 	case models.EventTypeMetadata, models.EventTypePlaying:
 		f.failed = false // a song is playing: the skip after an error, or a retry
+		f.resuming = ""
+	case models.EventTypeDisconnected:
+		f.resuming = "" // the reload is cancelled with the socket
 	case models.EventTypePlaybackError:
 		pe := ev.PlaybackError
 		if pe == nil {
@@ -56,6 +77,12 @@ func (f *playbackErrorFeature) event(m *Model, ev models.PlayerEvent) tea.Cmd {
 			Str("stage", pe.Stage).Str("kind", pe.Kind).Str("uri", pe.URI).
 			Str("context_uri", pe.ContextURI).Bool("unplayable", pe.Unplayable).
 			Str("message", pe.Message).Msg("playback error")
+		if f.quietFailure(pe) {
+			f.resuming = ""
+			m.session.CancelLoading() // the seek must not reach a later song
+			m.reload.done()
+			return nil
+		}
 		f.failed = true
 		// held: the metadata of the song the daemon skips to must not cover it
 		m.holdError(playbackErrorText(pe))

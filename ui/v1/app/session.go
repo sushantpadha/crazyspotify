@@ -37,6 +37,7 @@ func (m *Model) resumeSession() tea.Cmd {
 	if snap.PositionMs > 0 || snap.Shuffled {
 		m.session.Loading(snap)
 	}
+	m.playbackErrors().resumeLoading(snap.URI)
 	p := m.player
 	return func() tea.Msg {
 		if err := p.LoadTrack(context.Background(), snap.URI, snap.ContextURI); err != nil {
@@ -159,6 +160,7 @@ func (r *reloadState) start(m *Model, ready bool) tea.Cmd {
 	if snap.PositionMs > 0 || snap.Shuffled {
 		m.session.Loading(snap)
 	}
+	m.playbackErrors().resumeLoading(snap.URI)
 	ctx, cancel := context.WithCancel(context.Background())
 	r.cancel = cancel
 	p := m.player
