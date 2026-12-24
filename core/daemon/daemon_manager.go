@@ -6,9 +6,14 @@ import (
 	"github.com/sushantpadha/crazyspotify/core/logger"
 	"os"
 	"sync"
+	"time"
 )
 
-// mu guards daemonProcess, restartOnFailure and restartCount of every
+// stopTimeout is how long RestartDaemon waits for the old process to exit
+// before killing it, so the new one can bind the port.
+const stopTimeout = 5 * time.Second
+
+// mu guards daemonProcess and restartCount of every
 // DaemonManager (there is one per process; the type is copied by value, so the
 // lock can't live in it). Never hold it across a signal, a restart or a
 // channel send.
@@ -17,9 +22,7 @@ var mu sync.Mutex
 type DaemonManager struct {
 	daemonProcess           DaemonProcess
 	cmd                     []string
-	restartOnFailure        bool
 	restartCount            int
-	daemonErrorChannel      chan error
 	RestartFailErrorChannel chan error
 }
 
@@ -31,8 +34,6 @@ func NewDaemonManager(cmd []string) (DaemonManager, error) {
 	return DaemonManager{
 		daemonProcess:           daemon,
 		cmd:                     cmd,
-		restartOnFailure:        true,
-		daemonErrorChannel:      make(chan error, 1),
 		RestartFailErrorChannel: make(chan error, 1),
 	}, nil
 }
@@ -40,52 +41,73 @@ func NewDaemonManager(cmd []string) (DaemonManager, error) {
 func (d *DaemonManager) StartDaemon() error {
 	logger.Log.Info().Msg("starting daemon")
 	mu.Lock()
-	d.restartOnFailure = true
 	proc := d.daemonProcess
 	mu.Unlock()
-	err := proc.StartDaemon()
-	if err != nil {
+	if err := proc.StartDaemon(); err != nil {
 		return err
 	}
-	go proc.MonitorDaemon(d.daemonErrorChannel)
-	go d.listenForErrors()
+	go d.watch(proc)
 	return nil
 }
 
+// watch handles the exit of one process. A stop the app asked for is ignored;
+// any other exit counts as a crash. Each process has its own watcher, so a late
+// exit of an old process never reads as one of the new.
+func (d *DaemonManager) watch(proc DaemonProcess) {
+	exits := make(chan error, 1)
+	proc.MonitorDaemon(exits)
+	select {
+	case err := <-exits:
+		d.handleExit(err)
+	default:
+	}
+}
+
+// RestartDaemon stops the current process, waits for it to exit so the port is
+// free, then starts a new one.
 func (d *DaemonManager) RestartDaemon() error {
-	d.StopDaemon()
+	old := d.stop()
+	if old.running() {
+		select {
+		case <-old.done:
+		case <-time.After(stopTimeout):
+			d.forceKill(old)
+			<-old.done
+		}
+	}
 	daemon, err := NewDaemonProcess(context.Background(), d.cmd)
-	mu.Lock()
-	d.daemonProcess = daemon
-	mu.Unlock()
 	if err != nil {
 		return err
 	}
+	mu.Lock()
+	d.daemonProcess = daemon
+	mu.Unlock()
 	return d.StartDaemon()
 }
 
-func (d *DaemonManager) StopDaemon() {
+func (d *DaemonManager) StopDaemon() { d.stop() }
+
+// stop marks the current process as stopped on purpose and signals it.
+func (d *DaemonManager) stop() DaemonProcess {
 	mu.Lock()
-	d.restartOnFailure = false
 	proc := d.daemonProcess
 	mu.Unlock()
-	if proc.cmd == nil || proc.cmd.Process == nil {
-		return
+	if proc.stopping == nil {
+		return proc
 	}
-	err := proc.cmd.Process.Signal(os.Interrupt)
-	if err != nil {
+	proc.markStopping()
+	if !proc.running() {
+		return proc
+	}
+	if err := proc.cmd.Process.Signal(os.Interrupt); err != nil {
 		d.forceKill(proc)
 	}
+	return proc
 }
 
-func (d *DaemonManager) listenForErrors() {
-	err := <-d.daemonErrorChannel
+func (d *DaemonManager) handleExit(err error) {
 	logger.Log.Error().Err(err).Msg("daemon error")
 	mu.Lock()
-	if !d.restartOnFailure {
-		mu.Unlock()
-		return
-	}
 	if d.restartCount >= 3 {
 		mu.Unlock()
 		d.reportRestartFailure(fmt.Errorf("max daemon retry breached: %w", err))
@@ -93,10 +115,8 @@ func (d *DaemonManager) listenForErrors() {
 	}
 	d.restartCount++
 	mu.Unlock()
-	err = d.RestartDaemon()
-	if err != nil {
+	if err := d.RestartDaemon(); err != nil {
 		d.reportRestartFailure(fmt.Errorf("failed to restart daemon: %w", err))
-		return
 	}
 }
 
