@@ -20,8 +20,8 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 
 ## Next steps
 
-v0.3.1, tracked in #52. Headline features: Skins (#43) and Minecraft themes, which a separate T3 session is
-building.
+v0.3.1, tracked in #52. Headline features: Skins (#43) and the Minecraft-inspired themes with the new website
+look (#53). The themes are merged into `next`; their screenshots are pending.
 
 ## The user's rules for v0.3.0
 
