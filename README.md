@@ -98,6 +98,8 @@ pinned playlist in full screen, and otherwise asks which playlist. The oldest pl
 song played twice is added once, and songs already in the playlist are skipped. The first row of
 the `+` picker, "+ New playlist", creates one.
 
+![A run of songs selected in Played](docs/assets/screens/played.png)
+
 **Auto-add.** `A` adds autoplayed songs to the pinned playlist once you've heard half of each. With
 no pinned playlist, `A` asks for one and pins it. Songs that finished before you turned it on are
 not added. A `● auto-add` mark names the playlist while it's on. Changing or removing the pin
@@ -133,6 +135,8 @@ loads or when there is none.
 
 `ui.art_file` shows a picture or text drawing of your own instead of the cover, or a built-in record
 (`vinyl`) or disc (`cd`). See [docs/configuration.md](docs/configuration.md#your-own-art).
+
+![Album cover in coloured blocks](docs/assets/screens/art.png)
 
 ![Settings menu](docs/assets/screens/settings.png)
 

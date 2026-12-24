@@ -32,10 +32,10 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 3. Testing on the real account. Passed: #18, #19, #9, #28, auto-add, reconnect after a crash, covers as blocks.
    #37 was seen (a station ends after 100 songs) and #42 was found (create, `J`, empty and long playlists).
    Both are fixed on the daemon branch `t/autoplay-playlists` on `fork` (`1addeee`) and tried live. They ship
-   with a new daemon tag, which needs a yes. Left: #16 (`make qa-live S=02`, ask first) and Ghostty (11).
-4. Prepare the release: themes in `docs/index.html`, new screenshots and an album art one
-   (`make demo-assets`, needs `vhs`), manifest version 0.3.0, `debian/changelog`, the date in
-   `CHANGELOG.md`. Run `/unslop` on the text. The daemon pin moves to the new tag; then close #37 and #42.
+   with a new daemon tag, which needs a yes. #16 passed too. Not tested: Ghostty (11), real pictures in kitty,
+   suspending the laptop (13).
+4. Done: the release is prepared on `next` (website, screenshots, changelogs, manifest 0.3.0). The manifest pins
+   `v0.8.0-crazyspotify.3` at `1addeee`, a tag that doesn't exist yet. Close #37 and #42 after the release.
 5. Stop. Show the user the exact commands from `docs/distribution.md` and wait for a yes to merge into
    `main` and release v0.3.0.
 
@@ -71,8 +71,8 @@ The user gave these for the build. Where "What the user decided" above differs, 
 - The queue view's context is not refreshed when only the context changes during a connection gap.
 - List status text such as "Failed to load library" is not in the error colour, and the list loading spinner
   is not themed.
-- `docs/index.html` lists three themes: update it at release. `docs/assets/screens/recent.png` is out of date
-  (`vhs` was not available).
+- `make qa-live` is blocked: its runner agent is not allowed to run `qa/drive.sh`. Run the steps with
+  `QA_LIVE=1 QA_RES=<dir> qa/drive.sh` until that is fixed.
 - A daemon stopped from outside with SIGTERM is not restarted, and the app's timer runs on. A crash is handled.
 - After a daemon crash nothing is loaded, but `p` still starts the timer.
 - A new autoplay station can repeat songs of the last one.

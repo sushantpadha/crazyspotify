@@ -4,6 +4,10 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
+This release bundles the daemon tag `v0.8.0-crazyspotify.3`.
+
 ### Added
 
 - `R` in the Recent tab has a third view, Played. It lists every play, newest first, with `~` on autoplayed songs. (#20, #21)
@@ -23,6 +27,11 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- Autoplay goes on after its first 100 songs. Before, the music stopped there. (#37)
+- `J` moves a song down in a playlist. Before, the list showed the move but Spotify kept the old order. (#42)
+- A playlist created with `c` has its name on Spotify. Before, it had none. (#42)
+- An empty playlist opens as an empty list instead of an error. (#42)
+- Playlist songs load in batches. 100 songs take about 1 second instead of 17, and long pinned playlists no longer time out. (#42)
 - Playlists past the first 500 can be picked, pinned, renamed and edited. (#27)
 - Moving songs quickly with `J`/`K` no longer makes the list jump back while it reloads. (#9)
 - A song removed just before switching tabs is gone from the list when you return. (#29)

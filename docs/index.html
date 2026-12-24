@@ -170,9 +170,9 @@ footer p { margin: 0 0 8px; }
     <div class="card px"><h3>Library</h3><p>Your playlists, albums, liked songs and followed artists load from a disk cache and refresh in the background.</p></div>
     <div class="card px"><h3>Search and filter</h3><p>Search all of Spotify, or filter any list as you type.</p></div>
     <div class="card px"><h3>Queue</h3><p>Add songs to the queue, jump to one, or remove one.</p></div>
-    <div class="card px"><h3>Playlist editing</h3><p>Create, rename, reorder and delete playlists. Like a song or add it to a playlist.</p></div>
+    <div class="card px"><h3>Playlist editing</h3><p>Create, rename, reorder and delete playlists. Like a song or add it to a playlist. Auto-add saves autoplayed songs to a playlist as you hear them.</p></div>
     <div class="card px"><h3>Lyrics and visualizer</h3><p>Lyrics come from lrclib.net and the visualizer uses cava. Both are off until you turn them on.</p></div>
-    <div class="card px"><h3>Resume and history</h3><p>It resumes your last track where you stopped and keeps a list of recent songs and playlists.</p></div>
+    <div class="card px"><h3>Resume and history</h3><p>It resumes your last track where you stopped and keeps a list of recent songs and playlists. You can add a run of recent songs to a playlist.</p></div>
     <div class="card px"><h3>Settings and themes</h3><p>Change the theme, cassette style and panel width from a menu. Changes are saved to your config.</p></div>
     <div class="card px"><h3>Hooks</h3><p>It can run a command on every track change and writes the current track to a JSON file for status bars.</p></div>
   </div>
@@ -201,8 +201,11 @@ footer p { margin: 0 0 8px; }
       </div>
     </div>
     <div class="shot">
-      <div class="text"><h3>Recent</h3><p>The Recent tab lists what you played lately. <kbd>R</kbd> switches between songs and playlists or albums.</p></div>
-      <div class="px"><img loading="lazy" src="assets/screens/recent.png" alt="Recent tracks"></div>
+      <div class="text"><h3>Recent</h3><p>The Recent tab lists what you played lately. <kbd>R</kbd> switches between songs, playlists or albums, and Played. Played lists every play, newest first, with <code>~</code> on autoplayed songs. There, <kbd>m</kbd> selects a run of songs and <kbd>+</kbd> adds it to a playlist.</p></div>
+      <div class="pair">
+        <div class="px"><img loading="lazy" src="assets/screens/recent.png" alt="Recent tracks"></div>
+        <div class="px"><img loading="lazy" src="assets/screens/played.png" alt="A run of songs selected in Played"></div>
+      </div>
     </div>
     <div class="shot">
       <div class="text"><h3>Synced lyrics</h3><p><kbd>y</kbd> shows lyrics under the player. They come from lrclib.net, so turning them on sends the track title, artist, album and duration there. They are off by default. Long lines can wrap or use the full width, and you can cap how many show: <code>lyrics: {layout: wrap, max_lines: 5}</code>.</p></div>
@@ -216,14 +219,19 @@ footer p { margin: 0 0 8px; }
       </div>
     </div>
     <div class="shot">
-      <div class="text"><h3>Full screen</h3><p>Press <kbd>P</kbd> twice for two columns. <kbd>t</kbd> pins a playlist on the right, and <kbd>+</kbd> drops whatever you pick on the left into it.</p></div>
+      <div class="text"><h3>Full screen</h3><p>Press <kbd>P</kbd> twice for two columns. <kbd>t</kbd> pins a playlist on the right, and <kbd>+</kbd> adds whatever you pick on the left to it. <kbd>A</kbd> turns auto-add on: each autoplayed song goes to the pinned playlist once you've heard half of it.</p></div>
       <div class="px"><img loading="lazy" src="assets/screens/fullscreen.png" alt="Full-screen view with a pinned playlist"></div>
     </div>
     <div class="shot">
-      <div class="text"><h3>Settings and themes</h3><p><kbd>,</kbd> opens settings. Pick a theme (default, gruvbox or mono), a minimal cassette or a panel width. Changes apply at once and are saved to your config.</p></div>
+      <div class="text"><h3>Album art</h3><p>The <code>art</code> cassette style shows the album cover in place of the tape. kitty (0.28 or newer) and Ghostty show the real picture. Other terminals draw it in coloured blocks, as in this shot. Covers come from Spotify's image servers, only while this style is on. <code>ui.art_file</code> shows your own picture instead.</p></div>
+      <div class="px"><img loading="lazy" src="assets/screens/art.png" alt="Album cover drawn in coloured blocks"></div>
+    </div>
+    <div class="shot">
+      <div class="text"><h3>Settings and themes</h3><p><kbd>,</kbd> opens settings. Pick a theme (default, gruvbox, mono, catppuccin, catppuccin-latte, nord, dracula, tokyo-night, rose-pine, rose-pine-dawn, solarized-dark or solarized-light), a cassette style or a panel width. Changes apply at once and are saved to your config.</p></div>
       <div class="pair">
         <div class="px"><img loading="lazy" src="assets/screens/settings.png" alt="Settings menu"></div>
         <div class="px"><img loading="lazy" src="assets/screens/theme-gruvbox.png" alt="Gruvbox theme"></div>
+        <div class="px"><img loading="lazy" src="assets/screens/theme-catppuccin-latte.png" alt="Catppuccin latte theme"></div>
       </div>
     </div>
   </div>
@@ -242,6 +250,7 @@ footer p { margin: 0 0 8px; }
     <div class="key"><div class="caps"><kbd>/</kbd><kbd>f</kbd></div><span>search / filter</span></div>
     <div class="key"><div class="caps"><kbd>a</kbd><kbd>Q</kbd></div><span>add to queue / show queue</span></div>
     <div class="key"><div class="caps"><kbd>L</kbd><kbd>+</kbd></div><span>like / add to playlist</span></div>
+    <div class="key"><div class="caps"><kbd>A</kbd></div><span>auto-add on / off</span></div>
     <div class="key"><div class="caps"><kbd>y</kbd><kbd>v</kbd><kbd>z</kbd></div><span>lyrics / visualizer / zen</span></div>
     <div class="key"><div class="caps"><kbd>o</kbd></div><span>output device</span></div>
     <div class="key"><div class="caps"><kbd>,</kbd></div><span>settings</span></div>
@@ -249,11 +258,11 @@ footer p { margin: 0 0 8px; }
 </section>
 
 <section id="new">
-  <h2>what's new in 0.2.0</h2>
-  <p class="sub">The new options are in the tour above: lyrics layout, visualizer colours and the paused time.</p>
+  <h2>what's new in 0.3.0</h2>
+  <p class="sub">The Played view, auto-add, album art and nine more themes. All are in the tour above.</p>
   <details class="card px">
     <summary>Fixes</summary>
-    <p>A queued track now stays in the queue when you jump to a playlist row. The app no longer freezes when the daemon stops answering, and the daemon no longer hangs on rapid seeks near the end of a track. Resume, settings saved through a symlink and a daemon restart race are fixed too. <a href="changelog.html#v0.2.0">Full list</a></p>
+    <p>Autoplay goes on after 100 songs. <kbd>J</kbd> moves songs down, new playlists keep their name, and long playlists load in about a second. The app also recovers the right song after it loses the daemon. <a href="changelog.html#v0.3.0">Full list</a></p>
   </details>
 </section>
 

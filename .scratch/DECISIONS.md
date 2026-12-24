@@ -13,6 +13,8 @@ when a decision changes; the old per-lane specs were removed after v0.2.0 (see g
 - A queued track that is also in the playing playlist shows a `+` marker and a divider. Playing it
   from the queue first is correct, not a skip.
 - The queue is not saved across restarts.
+- When an autoplay station ends, after about 100 songs, a new one starts. It can repeat songs.
+  *(orchestrator)*
 - `r` cycles repeat off, context, track. `o` picks the output device, applies at once and is saved.
   Both work only with the media panel closed, like shuffle `s`.
 - Audio backend: `pulseaudio` when `pactl info` works, else `alsa`. Config overrides it.
