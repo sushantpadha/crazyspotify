@@ -42,9 +42,9 @@ What it does:
 - Add a run of recently played songs to a playlist, or add autoplayed songs as you hear them.
 - Show synced lyrics and an audio visualizer.
 - Open a full-screen two-column view with a pinned playlist.
-- Change the theme, cassette style and panel width in a settings menu, with changes saved to your
-  config.
-- Show the album cover in place of the cassette.
+- Pick one of 12 themes, a cassette style and a panel width in a settings menu, with changes saved to
+  your config.
+- Show the album cover, or a picture of your own, in place of the cassette.
 - Run a command on every track change and write the current track to a file for status bars.
 
 The keys to learn first are below. Use `enter` to open or play and `backspace` to go back.
