@@ -15,11 +15,13 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 - Merged branches were deleted, here and on `origin`. Local tags now match `origin`, and `upstream` is set
   to fetch no tags.
 - Open issues: #43 Skins (needs a grill), #44 to #47 bugs, #48 `make qa-live`, #49 upstream v0.7.0 (before
-  #4), #50 real-terminal checks (user), #4 port back (parked).
+  #4), #4 port back (parked), #51 maintenance and retro, #52 road to v0.3.1.
+- The maintainer reports album art works (#50, closed).
 
 ## Next steps
 
-None planned. Ask the user what comes next.
+v0.3.1, tracked in #52. Headline features: Skins (#43) and Minecraft themes, which a separate T3 session is
+building.
 
 ## The user's rules for v0.3.0
 
