@@ -86,8 +86,7 @@ they are heard.
   neutral style, and Minecraft does not set its defaults. The five Minecraft-inspired themes ship in
   v0.3.1 as optional themes.
 - A theme is colours only. A skin is a whole look: a theme plus cassette, art, visualizer and lyrics
-  style. Minecraft, Catppuccin and other styled looks come as skins that the user picks (#43). The
-  agreed behaviour is in `.scratch/skins/spec.md`.
+  style. Minecraft, Catppuccin and other styled looks come as skins that the user picks (#43).
 - The website icon is our own cassette drawing. It has no Spotify mark: their guidelines say a logo
   must not include or resemble theirs.
 - `,` opens a settings overlay. Changes apply at once and are written to `config.yml`, keeping
@@ -110,6 +109,21 @@ they are heard.
   Refusals such as "Can't move there" stay plain. *(orchestrator)*
 - Cassette style `classic`, `minimal` or `art`. Panel width narrow 22 columns, medium 30, wide
   max(37, 50 %), capped so the cassette still fits at 80x24.
+
+## Skins
+
+Full behaviour: `.scratch/skins/spec.md`.
+
+- A skin is one file in `~/.config/crazyspotify/skins/`, or in `skins.dir`. Picking one sets the look
+  once; later changes are the user's and do not alter the skin.
+- Panel width, cover mode and frame rate stay personal. A skin never turns lyrics on, because they send
+  data to lrclib.net.
+- Built in: `default` (neutral, stays active), `grassland`, `pastel` and `phosphor`.
+- `your look` keeps the newest unsaved look only. *(orchestrator)*
+- A picture that the current cassette style does not show is not packed into a saved skin, so that nobody
+  shares it unknowingly. *(orchestrator)*
+- Hand-built skins may use symlinks. Exporting one warns, and packs the art as it is. *(orchestrator)*
+- Notices also show inside the settings menu, which covers the player display. *(orchestrator)*
 
 ## Album art
 

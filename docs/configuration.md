@@ -29,11 +29,11 @@ The generated daemon config lives in `~/.config/crazyspotify/librespot/`. You do
 
 | Key | Default | Notes |
 | --- | --- | --- |
-| `theme.name` | `default` | `default`, `gruvbox`, `mono`, `catppuccin`, `catppuccin-latte`, `nord`, `dracula`, `tokyo-night`, `rose-pine`, `rose-pine-dawn`, `solarized-dark`, `solarized-light`, `overworld`, `nether`, `the-end`, `deep-dark` or `cherry-grove`. `default`, `gruvbox` and `mono` keep the terminal's background; the others set the background and text colour while the app runs. The last five are inspired by Minecraft, but are not official Minecraft products and are not approved by or associated with Mojang or Microsoft. `catppuccin-latte`, `rose-pine-dawn`, `solarized-light` and `cherry-grove` are light. `mono` shows errors in reverse video. |
+| `theme.name` | `default` | `default`, `gruvbox`, `mono`, `catppuccin`, `catppuccin-latte`, `nord`, `dracula`, `tokyo-night`, `rose-pine`, `rose-pine-dawn`, `solarized-dark`, `solarized-light`, `overworld`, `nether`, `the-end`, `deep-dark`, `cherry-grove` or `green-screen`. `default`, `gruvbox` and `mono` keep the terminal's background; the others set the background and text colour while the app runs. The five before `green-screen` are inspired by Minecraft, but are not official Minecraft products and are not approved by or associated with Mojang or Microsoft. `green-screen` is green on black. `catppuccin-latte`, `rose-pine-dawn`, `solarized-light` and `cherry-grove` are light. `mono` shows errors in reverse video. |
 | `theme.colors.<key>` | none | Override one theme colour with a quoted hex value such as `"#8ec07c"`. Keys: `muted`, `text`, `bright`, `accent`, `accent_dim`, `title`, `tape`, `ok`, `error`, `link`, `reel`, `label_bg`, `visualizer`. |
 | `ui.cassette` | `classic` | `classic`, `minimal` (one reel strip, title and progress) or `art` (the album cover, in blocks, or ASCII on terminals with 16 colours or fewer). With `art` the app fetches covers from Spotify's image servers; the other styles fetch none. |
 | `ui.art_mode` | `auto` | With `ui.cassette: art`, `auto` shows the real picture in kitty 0.28 or newer and in Ghostty, with 256 colours or more and outside tmux and screen. `blocks` draws the picture as text everywhere. A picture file named by `ui.art_file` is shown the same way as a cover. |
-| `ui.art_file` | none | Shown by the `art` style in place of the cover: `vinyl`, `cd` (both drawn in theme colours) or the path of a `.png`, `.jpg`, `.txt` or `.ans` file. See [Your own art](#your-own-art). |
+| `ui.art_file` | none | Shown by the `art` style in place of the cover: `vinyl` and `cd` (drawn in theme colours), `block` (fixed colours), `skin:<name>` (art packed in a skin, set when you pick or save one) or the path of a `.png`, `.jpg`, `.txt` or `.ans` file. See [Your own art](#your-own-art). |
 | `ui.panel_width` | `medium` | Side panel width: `narrow`, `medium` or `wide`. |
 | `lyrics.provider` | `lrclib` | The only provider today. |
 | `lyrics.enabled` | `false` | Shows lyrics under the player. Sends track, artist, album and duration to lrclib.net. |
@@ -42,6 +42,7 @@ The generated daemon config lives in `~/.config/crazyspotify/librespot/`. You do
 | `visualizer.enabled` | `true` | Needs `cava` on `PATH`. |
 | `visualizer.fps` | `20` | Visualizer frame rate, clamped to 1-30. |
 | `visualizer.color` | `solid` | Bar colours: `solid` (the `visualizer` theme colour), `accent`, `height` (low, mid and high from `ok`, `title` and `error`), `gradient` (`accent` to `title` across the bars) or `rainbow`. The `mono` theme always uses `solid`. Colours are downsampled on 256- and 16-colour terminals. |
+| `skins.dir` | none | Directory for skins. Default `~/.config/crazyspotify/skins/`. See [Skins](#skins). |
 | `session.resume` | `true` | Reopens the last track, paused at the same position, on the next start. |
 | `history.enabled` | `true` | Keeps the lists shown by `R` (recent tracks, playlists/albums and Played). |
 | `history.max_entries` | `500` | History size. |
@@ -59,7 +60,7 @@ ui:
   art_file: ~/pictures/cat.ans
 ```
 
-The value is `vinyl`, `cd` or a path. A leading `~` is your home directory; give other paths in
+The value is `vinyl`, `cd`, `block` or a path. A leading `~` is your home directory; give other paths in
 full. The file is read at startup and when the `art` style is switched on, so switch the style off
 and on to pick up an edit. While `ui.art_file` is set, no covers are fetched.
 
@@ -76,6 +77,97 @@ do not follow the theme.
 
 A file that is missing, too large, not a regular file or of another type shows a notice once and the
 record instead. The reason is written to the log.
+
+## Skins
+
+A skin is a whole look in one file. The settings menu (`,`) has a Skin row on top: `h` and `l` step
+through the skins and apply each one at once. "Save as skin" stores the current look under a name.
+
+A skin holds `theme.name` and `theme.colors`, `ui.cassette`, your own art, `visualizer.enabled` and
+`visualizer.color`, and `lyrics.layout` and `lyrics.max_lines`. It never holds `ui.panel_width`,
+`ui.art_mode`, `visualizer.fps` or `lyrics.enabled`, which stay personal. Lyrics send data to
+lrclib.net, so a skin cannot turn them on. A skin can turn on the `art` style, which fetches covers
+from Spotify's image servers.
+
+Picking a skin writes its keys to `config.yml`. A key the skin leaves out keeps your value, except
+that a theme without colours clears your colour overrides, and a cassette without art clears
+`ui.art_file`. Changing the Theme row afterwards drops colours that came from a skin and keeps the
+ones you wrote.
+
+### Where skins are stored
+
+Skins are files in `~/.config/crazyspotify/skins/` (under `$XDG_CONFIG_HOME` when it is set). Set
+`skins.dir` in `config.yml`, or `SKINS_DIR` in the environment, to use another directory. A leading `~`
+is your home directory. A relative path is refused with a notice and the default is used. The
+directory is created on the first save or import. Changing `skins.dir` moves nothing.
+
+`crazyspotify skin list` prints the directory first, and the note under "Save as skin" shows it.
+
+### File format
+
+The file is `<name>.yml`, and the file name is the skin's name: lower-case letters, digits, `-` and
+`_`, up to 32 characters.
+
+```yaml
+skin: 1
+theme:
+  name: gruvbox
+  colors: {accent: "#8ec07c"}
+ui:
+  cassette: art
+  art_file: vinyl
+visualizer: {enabled: true, color: gradient}
+lyrics: {layout: wrap, max_lines: 0}
+```
+
+`skin: 1` is the format version. `ui.art_file` is a built-in piece or the name of a file in the skins
+directory, without a `/`. Art can also be packed in the skin, in place of `ui.art_file`:
+
+```yaml
+art:
+  type: png            # png, jpg, txt or ans
+  data: <base64>
+```
+
+Skins can come from anyone, so the loader reads only the keys above, only from a regular file of at
+most 4 MB, and checks art against the limits in [Your own art](#your-own-art). A bad value is skipped
+with a notice.
+
+To build a skin by hand, the skin file and the art file it names can both be symlinks, for example
+into a dotfiles repo. Links are followed when the skin is read, and the target must still be a
+regular file within the limits. `skin list` marks these skins `(linked)`. Links break on another
+computer: `skin export` of a linked skin warns about it and packs the art as it is now, so the
+exported file works but no longer follows the link.
+
+### Commands
+
+None of these needs a client ID or the daemon.
+
+| Command | Does |
+| --- | --- |
+| `crazyspotify skin list` | Prints the skins directory, then the built-in and your skins, with the applied one marked. |
+| `crazyspotify skin import <file>` | Checks the file, names what it skipped and writes a clean copy to the skins directory. |
+| `crazyspotify skin export <name>` | Writes `<name>.yml` to the current directory. Works for built-in skins. |
+| `crazyspotify skin remove <name>` | Deletes the skin without asking. Built-in skins are refused. If the current look uses its art, the record shows instead. |
+
+Import and export ask before replacing a file, and fail when there is no terminal to ask on.
+
+### Built-in skins
+
+They are part of the app and have no file.
+
+| Skin | Theme | Cassette | Visualizer | Lyrics |
+| --- | --- | --- | --- | --- |
+| `default` | `default` | `classic` | `solid` | `truncate` |
+| `grassland` | `overworld` | `art` with `block` | `height` | `wrap` |
+| `pastel` | `catppuccin` | `art` with `vinyl` | `gradient` | `wrap` |
+| `phosphor` | `green-screen` | `minimal` | `solid` | `truncate` |
+
+### Your look
+
+After you change a setting that a skin holds, the Skin row reads `<name> (changed)`. `your look` is
+the last look that was not a saved skin. It is kept when you step off it, also across restarts, so you
+can step back to it.
 
 ## Login and token store
 

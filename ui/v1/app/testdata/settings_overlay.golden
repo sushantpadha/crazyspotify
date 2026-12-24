@@ -6,11 +6,11 @@
 
 
 
-
                               ╭──────────────────────────────────────────────────────────╮
                               │ Settings                                                 │
                               │                                                          │
-                              │ >   Theme                  ‹ default ›                   │
+                              │ >   Skin                   ‹ default ›                   │
+                              │     Theme                  ‹ default ›                   │
                               │     Lyrics                 off                           │
                               │     Lyrics layout          ‹ truncate ›                  │
                               │     Lyrics lines (0 = all) ‹ 0 ›                         │
@@ -24,12 +24,12 @@
                               │     Seek step (ms)         ‹ 5000 ›                      │
                               │     Volume step            ‹ 20 ›                        │
                               │     Clear cache                                          │
+                              │     Save as skin                                         │
                               │     Reset all to defaults                                │
                               │                                                          │
+                              │ A whole look: theme, cassette, art, visualizer, lyrics   │
                               │ h/l change  enter toggle  esc close                      │
                               ╰──────────────────────────────────────────────────────────╯
-
-
 
 
 

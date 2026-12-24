@@ -53,6 +53,7 @@ ticket or build session. `.scratch/DECISIONS.md` holds what the app does and why
 - External processes (cava): fake script in `testdata`, `newHarness` empties `PATH`, long-running reader cmds run in the background like `waitForPlayerEvent`.
 - The real daemon loads tracks asynchronously: `/player/play` returns before the track is loaded, and a `seek`/`shuffle` sent right after is silently dropped. Wait for the `metadata` event before follow-up commands. The fake daemon doesn't model this, so assert request order around `h.Emit`.
 - Album/playlist context rule: `models.IsReplayableContext`. Don't re-implement it.
+- `make run` keeps skins in `.skins/` but still writes the real `config.yml`: try skins only in tests and the demo.
 - `core/state`: the envelope version is fixed; version your own data inside it.
 - View goldens strip ANSI, so they miss colour changes. Use the `theme_*.ansi.golden` files for colour.
 

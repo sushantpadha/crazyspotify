@@ -214,7 +214,7 @@ func TestArtTrackWithoutCover(t *testing.T) {
 func TestArtSwitchedOnAndOffMidSong(t *testing.T) {
 	h := newHarness(t, 80, 24)
 	h.Emit(coverSong("spotify:track:a", coverA))
-	h.Key(",")
+	h.openSettings()
 	for range 6 { // lyrics, layout, lines, visualizer, colours, cassette
 		h.Key("down")
 	}
@@ -226,7 +226,7 @@ func TestArtSwitchedOnAndOffMidSong(t *testing.T) {
 	if !h.shows(colourA) {
 		t.Fatalf("the current cover was not fetched:\n%s", h.View())
 	}
-	h.Key(",")
+	h.openSettings()
 	for range 6 {
 		h.Key("down")
 	}

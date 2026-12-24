@@ -2,6 +2,8 @@ package utils
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 )
@@ -31,7 +33,7 @@ const (
 	LyricsWrap     = "wrap"
 	LyricsWide     = "wide"
 
-	maxLyricsLines = 50
+	MaxLyricsLines = 50
 )
 
 // LyricsLayouts lists the accepted lyrics.layout values.
@@ -45,8 +47,8 @@ func normalizeLyricsConfig(layout string, maxLines int) (string, int) {
 		warnConfig(fmt.Sprintf("unknown lyrics.layout %q; using %q (known: %s)", layout, LyricsTruncate, strings.Join(LyricsLayouts, ", ")))
 		l = LyricsTruncate
 	}
-	if maxLines < 0 || maxLines > maxLyricsLines {
-		warnConfig(fmt.Sprintf("lyrics.max_lines %d out of range 0-%d; using 0", maxLines, maxLyricsLines))
+	if maxLines < 0 || maxLines > MaxLyricsLines {
+		warnConfig(fmt.Sprintf("lyrics.max_lines %d out of range 0-%d; using 0", maxLines, MaxLyricsLines))
 		maxLines = 0
 	}
 	return l, maxLines
@@ -102,4 +104,35 @@ func normalizeVisualizerColor(val string) string {
 	}
 	warnConfig(fmt.Sprintf("unknown visualizer.color %q; using %q (known: %s)", val, VizSolid, strings.Join(VisualizerColors, ", ")))
 	return VizSolid
+}
+
+// normalizeSkinsDir expands a leading ~ and refuses a relative path, with a
+// warning, so the default directory is used.
+func normalizeSkinsDir(dir string) string {
+	dir = strings.TrimSpace(dir)
+	if dir == "" {
+		return ""
+	}
+	if dir == "~" || strings.HasPrefix(dir, "~/") {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			warnConfig(fmt.Sprintf("skins.dir %q: no home directory; using the default", dir))
+			return ""
+		}
+		dir = filepath.Join(home, dir[1:])
+	}
+	if !filepath.IsAbs(dir) {
+		warnConfig(fmt.Sprintf("skins.dir %q is not an absolute path; using the default", dir))
+		return ""
+	}
+	return filepath.Clean(dir)
+}
+
+// SkinsDir is the skins directory, without creating it: skins.dir, else
+// skins beside config.yml.
+func SkinsDir() string {
+	if dir := GetConfig().Skins.Dir; dir != "" {
+		return dir
+	}
+	return filepath.Join(ConfigDir(), "skins")
 }

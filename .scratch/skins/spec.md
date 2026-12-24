@@ -58,8 +58,9 @@ lyrics: {layout: wrap, max_lines: 0}
 - A key left out keeps the user's current value. A bad value is skipped with a notice.
 - Exceptions, so that the old look does not leak into the new one: *(orchestrator)*
   - `theme.name` without `theme.colors` clears the colour overrides.
-  - `ui.cassette: art` without art clears `ui.art_file`, so covers show.
-- A newer format version is refused with a message.
+  - `ui.cassette` (any style) without art clears `ui.art_file`. The old value stays in `your look`. *(orchestrator)*
+- A missing, non-integer or newer `skin:` version is refused with a message. *(orchestrator)*
+- Skipped items and error texts carry no control characters. *(orchestrator)*
 - A skin may turn on the `art` style, which downloads covers from Spotify.
 
 ## Symlinks
@@ -87,7 +88,9 @@ Rules:
   further hold on the settings.
 - Packed or linked art is applied as `ui.art_file: skin:<name>`, read through the skin. Saving a look that uses it
   packs the art again. *(orchestrator)*
-- State file `skins.json` (`core/state`) holds the applied skin's name and `your look`.
+- State file `skins.json` (`core/state`) holds the applied skin's name, `your look`, a snapshot of the full look
+  right after the skin was applied or adopted, and which `theme.colors` a skin wrote. Parsed skin files are
+  cached by path, mtime, size and inode. *(orchestrator)*
 
 ## Settings menu
 
@@ -95,13 +98,19 @@ Rules:
   `your look`. Skins are listed again each time the menu opens, so an import shows up.
 - `your look` is the last look that was not a saved skin. It is stored when the user steps off it and
   survives a restart. The newest one wins.
-- After a change to any look setting, also with `v`, the row shows `<name> (changed)`. A look that no skin
-  set shows as `your look`, or `default` if it equals that skin.
+- After a change to any look setting, also with `v`, the row shows `<name> (changed)`: the full look, keys the
+  skin leaves out included, differs from the snapshot. If the applied skin's file is gone, or no skin is applied
+  and the look is not the default look, the row shows `your look`. A fresh install shows `default`. *(orchestrator)*
 - **Save as skin** asks for a name. An existing name asks before replacing. Built-in names are refused.
+  With the art cassette it packs the art, and unreadable art is an error. With another cassette it keeps only
+  packed art of a `skin:` reference (dropped if unreadable), so saving `foo` over itself keeps its picture; a
+  plain path is not packed, as the user can't see that picture. A bare file name from `config.yml` is read as
+  the app reads it, from the working directory. The saved look is then adopted: nothing is written except
+  `ui.art_file: skin:<name>` for packed art, and colours the user wrote stay theirs. *(orchestrator)*
 - Changing the Theme row drops colour overrides that came from a skin; otherwise the new theme would be
-  hidden under them. Overrides the user wrote by hand stay. *(orchestrator)*
+  hidden under them. Overrides the user wrote by hand stay. The state records which colours a skin wrote, and the record travels with `your look`. *(orchestrator)*
 - "Reset all to defaults" also clears `theme.colors` and `ui.art_file`. The old look stays available as
-  `your look`. *(orchestrator)*
+  `your look`, unless it was a clean skin or the default, so a second reset keeps the first. *(orchestrator)*
 
 ## Commands
 

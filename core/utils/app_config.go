@@ -166,6 +166,10 @@ type AppConfig struct {
 	} `mapstructure:"hooks"`
 	Theme ThemeConfig `mapstructure:"theme"`
 	UI    UIConfig    `mapstructure:"ui"`
+	Skins struct {
+		// Dir is the skins directory; "" means skins beside config.yml. Absolute after load.
+		Dir string `mapstructure:"dir"`
+	} `mapstructure:"skins"`
 }
 
 func (c AppConfig) SpotifyClientID() string {
@@ -259,8 +263,13 @@ func LoadConfig() (AppConfig, error) {
 	config.UI = normalizeUIConfig(config.UI)
 	config.Visualizer.Color = normalizeVisualizerColor(config.Visualizer.Color)
 	config.Lyrics.Layout, config.Lyrics.MaxLines = normalizeLyricsConfig(config.Lyrics.Layout, config.Lyrics.MaxLines)
+	config.Skins.Dir = normalizeSkinsDir(config.Skins.Dir)
 	return config, nil
 }
+
+// ConfigLoadError is why config.yml could not be loaded, or nil. The defaults
+// are in use when it is set.
+func ConfigLoadError() error { return configLoadErr }
 
 func ValidateStartupConfig() error {
 	if configLoadErr != nil {
@@ -391,5 +400,6 @@ func isolateForTests() bool {
 	os.Setenv("XDG_STATE_HOME", filepath.Join(root, "state"))
 	os.Setenv("XDG_CACHE_HOME", filepath.Join(root, "cache"))
 	os.Unsetenv("CRAZYSPOTIFY_STATE_DIR")
+	os.Unsetenv("SKINS_DIR")
 	return true
 }

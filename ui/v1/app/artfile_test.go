@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/sushantpadha/crazyspotify/core/skins"
 	"github.com/sushantpadha/crazyspotify/core/ticker"
 	"github.com/sushantpadha/crazyspotify/core/utils"
 )
@@ -268,5 +269,19 @@ func TestArtFileWarningSurvivesResume(t *testing.T) {
 	h.Emit(trackMeta("spotify:track:two", "Second Song", resumePlaylist))
 	if got := h.m.mediaCenter.Notice(); got != "" {
 		t.Fatalf("notice %q kept over a new track", got)
+	}
+}
+
+// core/skins cannot import ui, so it keeps its own list of the built-in pieces.
+func TestBuiltinArtMatchesSkins(t *testing.T) {
+	var got []string
+	for name := range builtinArt {
+		got = append(got, name)
+	}
+	slices.Sort(got)
+	want := slices.Clone(skins.BuiltinArt)
+	slices.Sort(want)
+	if !slices.Equal(got, want) {
+		t.Fatalf("builtinArt %v, skins.BuiltinArt %v", got, want)
 	}
 }

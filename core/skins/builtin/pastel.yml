@@ -1,0 +1,5 @@
+skin: 1
+theme: {name: catppuccin}
+ui: {cassette: art, art_file: vinyl}
+visualizer: {enabled: true, color: gradient}
+lyrics: {layout: wrap, max_lines: 0}

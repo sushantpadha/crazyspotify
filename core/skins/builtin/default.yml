@@ -1,0 +1,5 @@
+skin: 1
+theme: {name: default}
+ui: {cassette: classic}
+visualizer: {enabled: true, color: solid}
+lyrics: {layout: truncate, max_lines: 0}
