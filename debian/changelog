@@ -1,3 +1,14 @@
+crazyspotify (0.3.1-1) unstable; urgency=medium
+
+  * Five themes inspired by Minecraft.
+  * A song that fails to play shows a short reason.
+  * The daemon is restarted when it stops for any reason, and the last song
+    comes back paused where it stopped.
+  * A new autoplay station skips songs already played, and dead connections
+    are noticed (daemon v0.10.8-crazyspotify.1).
+
+ -- Sushant Padha <sushant.padha@gmail.com>  Thu, 24 Dec 2026 00:00:00 +0000
+
 crazyspotify (0.3.0-1) unstable; urgency=medium
 
   * Played view with every play, runs of songs added to a playlist, and

@@ -2,7 +2,9 @@
 
 All notable changes to crazyspotify. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.3.1] - 2026-12-24
+
+This release bundles the daemon tag `v0.10.8-crazyspotify.1`.
 
 ### Added
 

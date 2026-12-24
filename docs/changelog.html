@@ -154,6 +154,34 @@ footer p { margin: 0 0 8px; }
 <section>
   <h2>changelog</h2>
   <p class="sub">Newest first. The source is <a href="https://github.com/sushantpadha/crazyspotify/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+  <section class="cl px" id="v0.3.1">
+    <h3>0.3.1</h3>
+    <p class="meta">2026-12-24 · <a href="https://github.com/sushantpadha/crazyspotify/releases/tag/v0.3.1">release</a></p>
+    <p>This release bundles the daemon tag <code>v0.10.8-crazyspotify.1</code>.</p>
+    <h4>Added</h4>
+    <ul>
+      <li>Five themes inspired by Minecraft: <code>overworld</code>, <code>nether</code>, <code>the-end</code>, <code>deep-dark</code> and <code>cherry-grove</code>.</li>
+      <li>A song that fails to play shows a short reason in the player display.</li>
+    </ul>
+    <h4>Changed</h4>
+    <ul>
+      <li>The website has a night sky background with stars that move away from the cursor, a new heading font, new colours and slightly larger text.</li>
+      <li>The website has a new icon, a pixel-art cassette.</li>
+    </ul>
+    <h4>Fixed</h4>
+    <ul>
+      <li>A daemon that stops for any reason is restarted, up to three times. Before, only a crash was.</li>
+      <li>After the daemon restarts, the last song comes back paused where it stopped, with the chosen output and repeat mode.</li>
+      <li>The play key no longer starts the timer when nothing is loaded.</li>
+      <li>The queue names the right playlist or album after a lost connection.</li>
+      <li>A new autoplay station skips songs already played since autoplay began.</li>
+      <li>The daemon notices dead connections and retries stalled audio, from upstream go-librespot v0.10.8.1.</li>
+      <li><code>+</code> on an album in full screen adds every track to the pinned playlist, not only the first 50.</li>
+      <li>"Failed to load library" and the other list errors show in the theme's error colour, and the loading spinner follows the theme.</li>
+      <li>"Clear filter to select" is shorter, so the narrow side panel no longer cuts it off.</li>
+    </ul>
+  </section>
+
   <section class="cl px" id="v0.3.0">
     <h3>0.3.0</h3>
     <p class="meta">2026-12-24 · <a href="https://github.com/sushantpadha/crazyspotify/releases/tag/v0.3.0">release</a></p>
