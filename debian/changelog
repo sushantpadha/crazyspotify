@@ -1,6 +1,8 @@
 crazyspotify (0.3.1-1) unstable; urgency=medium
 
-  * Five themes inspired by Minecraft.
+  * Skins: a whole look in one file, four built in, and the
+    "crazyspotify skin" command.
+  * Five themes inspired by Minecraft, and green-screen.
   * A song that fails to play shows a short reason.
   * The daemon is restarted when it stops for any reason, and the last song
     comes back paused where it stopped.

@@ -162,6 +162,11 @@ footer p { margin: 0 0 8px; }
     <ul>
       <li>Five themes inspired by Minecraft: <code>overworld</code>, <code>nether</code>, <code>the-end</code>, <code>deep-dark</code> and <code>cherry-grove</code>.</li>
       <li>A song that fails to play shows a short reason in the player display.</li>
+      <li>Skins: a whole look (theme, cassette, own art, visualizer colours, lyrics layout) in one file. The first row of the settings menu steps through them, and "Save as skin" stores the current look.</li>
+      <li><code>crazyspotify skin list</code>, <code>import</code>, <code>export</code> and <code>remove</code>.</li>
+      <li>Four built-in skins: <code>default</code>, <code>grassland</code>, <code>pastel</code> and <code>phosphor</code>, and a built-in art piece, <code>block</code>.</li>
+      <li><code>skins.dir</code> (or <code>SKINS_DIR</code>) sets the skins directory.</li>
+      <li>The <code>green-screen</code> theme, green on black.</li>
     </ul>
     <h4>Changed</h4>
     <ul>
@@ -170,6 +175,7 @@ footer p { margin: 0 0 8px; }
     </ul>
     <h4>Fixed</h4>
     <ul>
+      <li>Messages such as "Cache cleared" show inside the settings menu.</li>
       <li>A daemon that stops for any reason is restarted, up to three times. Before, only a crash was.</li>
       <li>After the daemon restarts, the last song comes back paused where it stopped, with the chosen output and repeat mode.</li>
       <li>The play key no longer starts the timer when nothing is loaded.</li>
