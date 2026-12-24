@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"reflect"
+	"sync/atomic"
 	"testing"
 
 	"github.com/sushantpadha/crazyspotify/internal/testkit/fakedaemon"
@@ -284,5 +285,26 @@ func TestPlaylistCreateReturnsURIAndIsNotRetriedOn5xx(t *testing.T) {
 	}
 	if n := len(d.Requests()); n != 1 {
 		t.Fatalf("create sent %d times, want 1", n)
+	}
+}
+
+func TestPlaylistCreateIsSentOnceWhenTheConnectionDrops(t *testing.T) {
+	var n atomic.Int32
+	c, closeServer := newTestLibrespotClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n.Add(1)
+		conn, _, err := w.(http.Hijacker).Hijack()
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		conn.Close()
+	}))
+	defer closeServer()
+	uri, code := c.PlaylistCreate(context.Background(), "Mix")
+	if uri != "" || code != http.StatusInternalServerError {
+		t.Fatalf("create = %q %d, want empty and 500", uri, code)
+	}
+	if got := n.Load(); got != 1 {
+		t.Fatalf("create sent %d times, want 1", got)
 	}
 }
