@@ -328,9 +328,24 @@ func (f *queueFeature) event(m *Model, ev models.PlayerEvent) tea.Cmd {
 	if ev.Type != models.EventTypeMetadata || ev.Metadata == nil {
 		return nil
 	}
-	f.contextURI, f.album = ev.Metadata.ContextURI, ev.Metadata.AlbumName
+	return f.setContext(m, ev.Metadata.ContextURI, ev.Metadata.AlbumName)
+}
+
+// setContext takes the playing context and refreshes the open overlay, whose
+// header names it.
+func (f *queueFeature) setContext(m *Model, contextURI, album string) tea.Cmd {
+	f.contextURI, f.album = contextURI, album
 	if m.overlayOpen(queueOverlayID) {
 		return f.fetch(m, false)
 	}
 	return nil
+}
+
+func (m *Model) queueFeature() *queueFeature {
+	for _, f := range m.features {
+		if q, ok := f.(*queueFeature); ok {
+			return q
+		}
+	}
+	return &queueFeature{}
 }
