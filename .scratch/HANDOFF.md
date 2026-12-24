@@ -14,22 +14,23 @@ You are the orchestrator. The user decides features and UX only. You own everyth
   favicon shows once `main` has it.
 - Merged branches were deleted, here and on `origin`. Local tags now match `origin`, and `upstream` is set
   to fetch no tags.
-- Open issues: #43 Skins (spec in `.scratch/skins/spec.md`), #47 autoplay repeats (needs a daemon tag and
+- Open issues: #47 autoplay repeats (needs a daemon tag and
   the manifest pin), #4 port back (parked), #51 maintenance and retro, #52 road to v0.3.1,
-  #53 and #54 are done and on `next`. #44, #45, #46 and #49 (error messages only) are on `next` and closed.
+  #43 (skins), #53 and #54 are done and on `next`. #44, #45, #46 and #49 (error messages only) are on `next` and closed.
 - The maintainer reports album art works (#50, closed).
 
 - **Daemon**: `lazyspotify-queue` is at `1f434c8` on the fork. It holds upstream v0.10.8.1 and #47, and is
   not tagged. The app still pins `v0.8.0-crazyspotify.3`. `make qa-live` passed on it (all 7 scenarios).
 
-- **v0.3.1 is prepared** on `lane/release-031`, not on `next`: version, daemon pin, changelogs. It waits for skins
-  (#43), whose changelog and "what's new" texts it lacks. The maintainer merges, tags and releases.
+- **v0.3.1 is prepared** on `lane/release-031`, not on `next`: version, daemon pin, changelogs. It predates skins
+  (#43), which are on `next` now: merge `next` into it and add the skins entries from `CHANGELOG.md`
+  "Unreleased" to its changelogs. The maintainer merges, tags and releases.
 
 ## Next steps
 
 v0.3.1, tracked in #52. Headline features: Skins (#43) and the Minecraft-inspired themes with the new website
-look (#53). The themes, their screenshots and the new icon (#54) are on `next`. Skins are specified and
-can be built: #49 is settled.
+look (#53). The themes, their screenshots and the new icon (#54) are on `next`. Skins are
+on `next` too. What is left: the release, by the maintainer.
 
 Two orchestrator sessions will split the work, as marked in #52. The plan is in
 `.agents/memory/local/handoffs/2026-12-24-v0.3.1-two-orchestrators.md`.
@@ -92,6 +93,12 @@ Not worth a ticket yet.
     path of a `.png` and of a text file. With a wrong path you get one notice and the record.
 13. Reconnect: with the `art` style on, suspend the laptop during a song and wake it. The cover should
     match the song.
+
+14. Skins: `,`, then `l` on the first row. Look at `grassland`, `pastel` and `phosphor` in your own
+    terminal, in kitty too. Your own look comes back as `your look`. Change a setting, use "Save as skin",
+    restart, and check that the row still names it.
+15. `crazyspotify skin export <name>`, then import the file on another computer. Link a skin file from a
+    dotfiles folder and check that `skin list` says `(linked)`.
 
 ## Loose ends the user owns
 

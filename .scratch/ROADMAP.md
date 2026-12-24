@@ -52,6 +52,12 @@ No lane is planned. These lanes made up v0.3.0 (issue #17).
 | V Album art | `art` | #32, #33, #34, #35 | #34 and #35 after #33 | released |
 | K Leftovers | `leftovers` | #38, #39, #40, #41 | #38 beside #39; #40 beside #41 | released |
 
+For v0.3.1 (issue #52):
+
+| Lane | Slug | Tickets, in order | Can run in parallel | Status |
+|---|---|---|---|---|
+| S Skins | `skins` | #55, #56, #57, #58, #59 | #56, #57 and #58 after #55; #59 last | on `next` |
+
 #14 closed with #27 and #28.
 
 ## Out of scope
