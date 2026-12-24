@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -320,5 +321,27 @@ func TestSkinRemoveSaysWhenArtInUse(t *testing.T) {
 	}
 	if !strings.Contains(r.out.String(), "record will show") {
 		t.Errorf("output %q", r.out.String())
+	}
+}
+
+func TestSkinPrintsConfigWarningsAndFailsOnBadConfig(t *testing.T) {
+	r := newSkinRig(t)
+	run := func(env skinEnv, args ...string) int {
+		r.out.Reset()
+		r.errw.Reset()
+		env.in, env.out, env.err, env.isTerminal, env.cwd = strings.NewReader(""), &r.out, &r.errw, func() bool { return false }, r.cwd
+		return skinRun(env, args)
+	}
+	if code := run(skinEnv{warnings: []string{"skins.dir \"x\" is not an absolute path\x1b[2J"}}, "list"); code != 0 {
+		t.Fatalf("a warning is not fatal: %d", code)
+	}
+	if got := r.errw.String(); !strings.Contains(got, "skins.dir") || strings.Contains(got, "\x1b") {
+		t.Fatalf("stderr = %q", got)
+	}
+	if code := run(skinEnv{loadErr: errors.New("failed to parse config: bad")}, "list"); code != 1 {
+		t.Fatalf("exit %d", code)
+	}
+	if got := r.errw.String(); !strings.Contains(got, "failed to parse config") || r.out.Len() != 0 {
+		t.Fatalf("stderr %q stdout %q", got, r.out.String())
 	}
 }

@@ -56,7 +56,7 @@ func TestApplyWritesAllKeysOnce(t *testing.T) {
 	if cfg.Theme.Name != "nord" || cfg.Theme.Colors != nil || cfg.UI.Cassette != "minimal" || cfg.Visualizer.Enabled || cfg.Lyrics.MaxLines != 4 {
 		t.Fatalf("memory: %+v", cfg)
 	}
-	if cfg.UI.ArtFile != "cd" || cfg.UI.PanelWidth != "wide" {
+	if cfg.UI.ArtFile != "" || cfg.UI.PanelWidth != "wide" { // a cassette clears art it ignores; personal keys stay
 		t.Fatalf("keys the skin leaves out changed: %+v", cfg.UI)
 	}
 	if st := Current(); st.Label() != "loud" {
@@ -81,12 +81,19 @@ func TestApplyColorsAndArtExceptions(t *testing.T) {
 	if utils.GetConfig().UI.ArtFile != "" || strings.Contains(read(t, p), "art_file") {
 		t.Fatalf("art_file stayed:\n%s", read(t, p))
 	}
-	// Another cassette leaves it.
+	// So does any other cassette; the old value stays in your look.
 	setConfig(t, func(c *utils.AppConfig) { c.UI.ArtFile = "cd" })
 	writeSkin(t, "calm", "ui: {cassette: minimal}\n")
 	Apply("calm")
+	if utils.GetConfig().UI.ArtFile != "" {
+		t.Fatal("art_file stayed under a cassette that ignores it")
+	}
+	// A skin without a cassette leaves it.
+	setConfig(t, func(c *utils.AppConfig) { c.UI.ArtFile = "cd" })
+	writeSkin(t, "mute", "theme: {name: nord}\n")
+	Apply("mute")
 	if utils.GetConfig().UI.ArtFile != "cd" {
-		t.Fatal("art_file cleared by a skin that has no art cassette")
+		t.Fatal("art_file cleared by a skin without a cassette")
 	}
 }
 
@@ -159,10 +166,10 @@ func TestCurrentChangedAndYours(t *testing.T) {
 		t.Fatalf("%+v", Current())
 	}
 	Apply("a")
-	// The skin sets no cassette: changing it is not a change.
-	setConfig(t, func(c *utils.AppConfig) { c.UI.Cassette = "minimal"; c.Lyrics.Enabled = true; c.UI.PanelWidth = "wide" })
+	// Personal settings are not part of the look.
+	setConfig(t, func(c *utils.AppConfig) { c.Lyrics.Enabled = true; c.UI.PanelWidth = "wide" })
 	if Current().Label() != "a" {
-		t.Fatalf("keys the skin leaves out count as change: %+v", Current())
+		t.Fatalf("personal settings count as change: %+v", Current())
 	}
 	setConfig(t, func(c *utils.AppConfig) { c.Lyrics.Layout = "wide" })
 	if got := Current().Label(); got != "a (changed)" {

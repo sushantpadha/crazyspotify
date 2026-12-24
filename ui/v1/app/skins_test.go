@@ -47,6 +47,20 @@ func wantSkinRow(t *testing.T, h *harness, label string) {
 	}
 }
 
+// stepTo presses key until the Skin row shows name, as many times as there are
+// skins at most. The built-in skins come first, so a skin of the user's is
+// several steps away.
+func stepTo(t *testing.T, h *harness, key, name string) {
+	t.Helper()
+	for range len(skins.Builtins()) + 8 {
+		if strings.Contains(skinRow(t, h), "‹ "+name+" ›") {
+			return
+		}
+		h.Key(key)
+	}
+	t.Fatalf("no step reaches %q: row = %q", name, skinRow(t, h))
+}
+
 func TestSkinRowIsFirstAndSteps(t *testing.T) {
 	h := newHarness(t, 80, 24)
 	saveSkin(t, "mine", skins.Look{ThemeName: sp(utils.ThemeGruvbox)})
@@ -56,8 +70,9 @@ func TestSkinRowIsFirstAndSteps(t *testing.T) {
 	}
 	wantSkinRow(t, h, "default")
 	assertGolden(t, "settings_skin_80x24", h.View())
-	h.Key("l") // an import made while the app runs is listed
-	wantSkinRow(t, h, "mine")
+	h.Key("l") // the built-in skins come first
+	wantSkinRow(t, h, skins.Builtins()[1])
+	stepTo(t, h, "l", "mine") // an import made while the app runs is listed
 	if utils.GetConfig().Theme.Name != utils.ThemeGruvbox {
 		t.Fatalf("theme = %q, not applied live", utils.GetConfig().Theme.Name)
 	}
@@ -74,6 +89,7 @@ func TestSkinRowIsFirstAndSteps(t *testing.T) {
 	h.Key("enter")
 	wantSkinRow(t, h, "default")
 	h.Key("right")
+	wantSkinRow(t, h, skins.Builtins()[1])
 	h.Key("left")
 	wantSkinRow(t, h, "default")
 }
@@ -83,7 +99,7 @@ func TestSkinChangedAndYourLook(t *testing.T) {
 	on := true
 	saveSkin(t, "mine", skins.Look{ThemeName: sp(utils.ThemeGruvbox), VizEnabled: &on})
 	h.Key(",")
-	h.Key("l")
+	stepTo(t, h, "l", "mine")
 	h.Key("esc")
 	h.Key("v") // visualizer: a look setting
 	h.Key(",")
@@ -118,7 +134,7 @@ func TestSkinSkippedAndErrorNotices(t *testing.T) {
 		t.Fatal(err)
 	}
 	h.Key(",")
-	h.Key("l")
+	stepTo(t, h, "l", "odd")
 	n := h.m.mediaCenter.Notice()
 	if !strings.Contains(n, "Skipped") || !strings.Contains(n, "bogus") {
 		t.Fatalf("notice = %q", n)
@@ -289,7 +305,7 @@ func TestSkinArtFileReference(t *testing.T) {
 	saveSkin(t, "b", skins.Look{Cassette: sp(utils.CassetteArt), Art: &skins.Art{Type: "txt", Data: []byte("BBB-TWO")}})
 	h.Emit(coverSong("spotify:track:a", coverA))
 	h.Key(",")
-	h.Key("l")
+	stepTo(t, h, "l", "a")
 	h.Key("esc")
 	if !strings.Contains(h.View(), "AAA-ONE") || utils.GetConfig().UI.ArtFile != "skin:a" {
 		t.Fatalf("skin a art missing (%q):\n%s", utils.GetConfig().UI.ArtFile, h.View())
@@ -327,7 +343,7 @@ func TestThemeRowDropsSkinColoursOnly(t *testing.T) {
 	h := newHarness(t, 80, 24)
 	saveSkin(t, "tint", skins.Look{ThemeName: sp(utils.ThemeGruvbox), ThemeColors: map[string]string{"accent": "#112233"}})
 	h.Key(",")
-	h.Key("l")
+	stepTo(t, h, "l", "tint")
 	if utils.GetConfig().Theme.Colors["accent"] != "#112233" {
 		t.Fatal("skin colours not applied")
 	}
@@ -355,7 +371,11 @@ func TestResetShowsDefaultSkin(t *testing.T) {
 	h := newHarness(t, 80, 24)
 	saveSkin(t, "mine", skins.Look{ThemeName: sp(utils.ThemeGruvbox)})
 	h.Key(",")
-	h.Key("l")
+	stepTo(t, h, "l", "mine")
+	h.Key("esc")
+	h.Key("v") // the look changes, so reset keeps it as your look
+	h.Key(",")
+	wantSkinRow(t, h, "mine (changed)")
 	selectRow(t, h, settingsmenu.ResetRowID)
 	h.Key("enter")
 	wantView(t, h, "Reset all settings to defaults? y/n")
@@ -380,4 +400,29 @@ func (h *harness) openSettings() {
 	h.t.Helper()
 	h.Key(",")
 	h.Key("down")
+}
+
+func TestSkinNoticeHasNoControlCharacters(t *testing.T) {
+	h := newHarness(t, 120, 40)
+	if err := os.MkdirAll(skins.Dir(), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	body := "skin: 1\ntheme: {name: gruvbox}\n\"bo\\e]0;pwn\\a\\e[2Jgus\": 1\n"
+	if err := os.WriteFile(filepath.Join(skins.Dir(), "evil.yml"), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	h.Key(",")
+	stepTo(t, h, "l", "evil")
+	n := h.m.mediaCenter.Notice()
+	if !strings.Contains(n, "Skipped") || !strings.Contains(n, "bogus") && !strings.Contains(n, "bo") {
+		t.Fatalf("notice = %q", n)
+	}
+	for _, r := range n {
+		if r < ' ' || r == 0x7f {
+			t.Fatalf("control character in notice %q", n)
+		}
+	}
+	if strings.Contains(n, "\x1b") || strings.Contains(h.rawView(), "pwn\x07") {
+		t.Fatalf("escape reached the screen: %q", n)
+	}
 }

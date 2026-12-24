@@ -27,11 +27,14 @@ type skinEnv struct {
 	out, err   io.Writer
 	isTerminal func() bool
 	cwd        string
+	warnings   []string // utils.ConfigWarnings(), printed before the command
+	loadErr    error    // the config failed to load: nothing runs
 }
 
 func skinHandler(args []string) {
 	cwd, _ := os.Getwd()
-	env := skinEnv{in: os.Stdin, out: os.Stdout, err: os.Stderr, isTerminal: stdinIsTerminal, cwd: cwd}
+	env := skinEnv{in: os.Stdin, out: os.Stdout, err: os.Stderr, isTerminal: stdinIsTerminal, cwd: cwd,
+		warnings: utils.ConfigWarnings(), loadErr: utils.ConfigLoadError()}
 	if code := skinRun(env, args[1:]); code != 0 {
 		os.Exit(code)
 	}
@@ -44,6 +47,13 @@ func stdinIsTerminal() bool {
 
 // skinRun runs a skin command and returns the exit code.
 func skinRun(env skinEnv, args []string) int {
+	for _, w := range env.warnings {
+		fmt.Fprintln(env.err, "warning:", clean(w))
+	}
+	if env.loadErr != nil {
+		fmt.Fprintln(env.err, "skin:", clean(env.loadErr.Error()))
+		return 1
+	}
 	want := map[string]int{"list": 0, "import": 1, "export": 1, "remove": 1}
 	n, ok := want[""]
 	if len(args) > 0 {

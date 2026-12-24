@@ -13,6 +13,7 @@ import (
 	"sync"
 
 	"github.com/sushantpadha/crazyspotify/core/art"
+	"github.com/sushantpadha/crazyspotify/core/textutil"
 	"github.com/sushantpadha/crazyspotify/core/utils"
 )
 
@@ -113,13 +114,9 @@ func Load(name string) (Skin, error) {
 		return s, nil
 	}
 	p := path(name)
-	data, err := art.ReadRegular(p, MaxBytes)
+	l, skipped, err := parseFile(p)
 	if err != nil {
-		return Skin{}, fmt.Errorf("skin %s: %w", name, err)
-	}
-	l, skipped, err := Parse(data)
-	if err != nil {
-		return Skin{}, fmt.Errorf("skin %s: %w", name, err)
+		return Skin{}, cleanErr{fmt.Errorf("skin %s: %w", name, err)}
 	}
 	s := Skin{Name: name, Linked: isLink(p), Skipped: skipped, Look: l}
 	if f := s.fileArt(); f != "" && isLink(filepath.Join(Dir(), f)) {
@@ -127,6 +124,65 @@ func Load(name string) (Skin, error) {
 	}
 	return s, nil
 }
+
+// parseHook is called on each real parse, for tests.
+var parseHook func()
+
+// cached is a parsed skin file with the stat it was read under.
+type cached struct {
+	fi      os.FileInfo
+	look    Look
+	skipped []string
+}
+
+var (
+	cacheMu sync.Mutex
+	cache   = map[string]cached{}
+)
+
+// parseFile reads and parses the skin file at p, following links. The result
+// is kept by path and reused while the file's mtime, size and identity (inode)
+// stay the same, so stepping does not decode every packed image again.
+func parseFile(p string) (Look, []string, error) {
+	fi, statErr := os.Stat(p)
+	if statErr == nil {
+		cacheMu.Lock()
+		c, ok := cache[p]
+		cacheMu.Unlock()
+		if ok && c.fi.ModTime().Equal(fi.ModTime()) && c.fi.Size() == fi.Size() && os.SameFile(c.fi, fi) {
+			return copyLook(c.look), slices.Clone(c.skipped), nil
+		}
+	}
+	data, err := art.ReadRegular(p, MaxBytes)
+	if err != nil {
+		return Look{}, nil, err
+	}
+	if parseHook != nil {
+		parseHook()
+	}
+	l, skipped, err := Parse(data)
+	if err != nil {
+		return Look{}, nil, err
+	}
+	if statErr == nil {
+		cacheMu.Lock()
+		cache[p] = cached{fi: fi, look: copyLook(l), skipped: slices.Clone(skipped)}
+		cacheMu.Unlock()
+	}
+	return l, skipped, nil
+}
+
+// copyLook copies the maps, so a caller can't change a cached look.
+func copyLook(l Look) Look {
+	l.ThemeColors = cloneMap(l.ThemeColors)
+	return l
+}
+
+// cleanErr shows its error without control characters and still unwraps.
+type cleanErr struct{ error }
+
+func (e cleanErr) Error() string { return textutil.StripControl(e.error.Error()) }
+func (e cleanErr) Unwrap() error { return e.error }
 
 // fileArt is the art file the skin names in the skins directory, or "".
 func (l Look) fileArt() string {
@@ -256,32 +312,36 @@ func readArt(p string) (*Art, error) {
 	return &Art{Type: strings.Replace(ext[1:], "jpeg", "jpg", 1), Data: body}, nil
 }
 
-// packArt turns the look's own art (a path, a skin: reference or a file in the
-// skins directory) into packed art. Without the art cassette it drops it.
-// Art that can't be read is an error.
+// packArt packs the art the look names, which comes from config.yml. With
+// the art cassette, own art (a path, read as the app reads it, or a skin:
+// reference) is packed, and art that can't be read is an error. With another
+// cassette only a skin: reference is kept, packed, and dropped silently when
+// unreadable: a plain path names a picture the user can't see, and must not
+// be shared unknowingly.
 func packArt(l Look) (Look, error) {
 	if l.Art != nil || l.ArtFile == nil || isBuiltinArt(*l.ArtFile) {
 		return l, nil
 	}
 	v := *l.ArtFile
 	l.ArtFile = nil
-	if l.Cassette == nil || *l.Cassette != utils.CassetteArt {
+	isArt := l.Cassette != nil && *l.Cassette == utils.CassetteArt
+	ref, isRef := strings.CutPrefix(v, refPrefix)
+	if !isArt && !isRef {
 		return l, nil
 	}
 	var a *Art
 	var err error
-	switch {
-	case strings.HasPrefix(v, refPrefix):
-		a, err = skinArt(strings.TrimPrefix(v, refPrefix))
-	case bareArtName(v):
-		a, err = readArt(filepath.Join(Dir(), v))
-	default:
+	if isRef {
+		a, err = skinArt(ref)
+	} else {
 		a, err = readArt(v)
 	}
-	if err != nil {
+	switch {
+	case err == nil:
+		l.Art = a
+	case isArt:
 		return l, fmt.Errorf("ui.art_file %s: %w", v, err)
 	}
-	l.Art = a
 	return l, nil
 }
 

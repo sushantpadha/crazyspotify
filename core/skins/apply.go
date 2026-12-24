@@ -3,6 +3,8 @@ package skins
 import (
 	"errors"
 	"maps"
+	"reflect"
+	"sort"
 
 	"github.com/sushantpadha/crazyspotify/core/settings"
 	"github.com/sushantpadha/crazyspotify/core/state"
@@ -19,6 +21,13 @@ type saved struct {
 	Applied string `json:"applied,omitempty"` // "" is default
 	OnYours bool   `json:"on_yours,omitempty"`
 	Yours   *Look  `json:"yours,omitempty"`
+	// Snap is the full look right after a skin was applied or adopted;
+	// "changed" means the look now differs from it.
+	Snap *Look `json:"snap,omitempty"`
+	// Colors is the theme.colors a skin wrote, as against hand-written ones.
+	// YoursColors is the same record, kept with your look.
+	Colors      map[string]string `json:"colors,omitempty"`
+	YoursColors map[string]string `json:"yours_colors,omitempty"`
 }
 
 func loadState() saved {
@@ -49,20 +58,25 @@ func (s Status) Label() string {
 	return s.Name
 }
 
-// Current compares the config with the applied skin, on the keys the skin
-// sets, after the exceptions.
+// Current compares the full look in the config with the snapshot taken when
+// the applied skin was applied or adopted, so keys the skin leaves out count.
+// A skin whose file is gone, or no skin and a look that is not the default,
+// is `your look`.
 func Current() Status {
 	st := loadState()
 	if !st.OnYours && st.Applied != "" {
 		if s, err := Load(st.Applied); err == nil {
-			return Status{Name: s.Name, Changed: !matches(target(s.Look, s.Name, false))}
+			return Status{Name: s.Name, Changed: st.Snap == nil || !sameLook(*st.Snap, FromConfig(utils.GetConfig()))}
 		}
+		return Status{Yours: true}
 	}
-	if d := builtins()["default"]; matches(target(d.Look, d.Name, false)) {
-		return Status{Name: d.Name}
+	if sameLook(FromConfig(utils.DefaultConfig()), FromConfig(utils.GetConfig())) {
+		return Status{Name: "default"}
 	}
 	return Status{Yours: true}
 }
+
+func sameLook(a, b Look) bool { return reflect.DeepEqual(a, b) }
 
 // target is the config view of l: the values to write, with an empty map or
 // "" for a key to clear. full makes every absent key clear, to restore a look
@@ -78,35 +92,10 @@ func target(l Look, name string, full bool) Look {
 		t.ArtFile = ptr(refPrefix + name)
 	case l.ArtFile != nil && !full && !isBuiltinArt(*l.ArtFile):
 		t.ArtFile = ptr(refPrefix + name)
-	case l.ArtFile == nil && (full || (l.Cassette != nil && *l.Cassette == utils.CassetteArt)):
-		t.ArtFile = ptr("") // art cassette without art shows covers
+	case l.ArtFile == nil && (full || l.Cassette != nil):
+		t.ArtFile = ptr("") // a cassette without art clears the old art; the art style shows covers
 	}
 	return t
-}
-
-// matches reports whether every key t sets is what the config holds.
-func matches(t Look) bool {
-	c := utils.GetConfig()
-	eq := func(want *string, have string) bool { return want == nil || *want == have }
-	switch {
-	case t.ThemeColors != nil && !maps.Equal(t.ThemeColors, orEmpty(c.Theme.Colors)):
-		return false
-	case !eq(t.ThemeName, c.Theme.Name), !eq(t.Cassette, c.UI.Cassette), !eq(t.ArtFile, c.UI.ArtFile),
-		!eq(t.VizColor, c.Visualizer.Color), !eq(t.LyricsLayout, c.Lyrics.Layout):
-		return false
-	case t.VizEnabled != nil && *t.VizEnabled != c.Visualizer.Enabled:
-		return false
-	case t.LyricsMaxLines != nil && *t.LyricsMaxLines != c.Lyrics.MaxLines:
-		return false
-	}
-	return true
-}
-
-func orEmpty(m map[string]string) map[string]string {
-	if m == nil {
-		return map[string]string{}
-	}
-	return m
 }
 
 // write puts t in the in-memory config, then in config.yml in one atomic
@@ -144,8 +133,13 @@ func write(t Look) error {
 		}
 		if t.ThemeColors != nil {
 			e.Remove("theme.colors")
-			for k, v := range t.ThemeColors {
-				e.Set("theme.colors."+k, v)
+			keys := make([]string, 0, len(t.ThemeColors))
+			for k := range t.ThemeColors {
+				keys = append(keys, k)
+			}
+			sort.Strings(keys)
+			for _, k := range keys {
+				e.Set("theme.colors."+k, t.ThemeColors[k])
 			}
 		}
 		if t.Cassette != nil {
@@ -173,16 +167,23 @@ func write(t Look) error {
 	})
 }
 
-// leave stores the current look as your look when it is not a clean saved skin.
+// leave stores the current look as your look when it is not a clean saved
+// skin, with the record of the colours a skin wrote.
 func leave(st *saved) {
 	if cur := Current(); cur.Yours || cur.Changed {
 		l := FromConfig(utils.GetConfig())
-		st.Yours = &l
+		st.Yours, st.YoursColors = &l, cloneMap(st.Colors)
 	}
 }
 
+// snapshot makes the look now the clean state of the applied skin.
+func snapshot(st *saved) {
+	l := FromConfig(utils.GetConfig())
+	st.Snap = &l
+}
+
 // Apply writes the skin's keys to config.yml in one atomic edit and to the
-// running config. Keys the skin leaves out keep their value, except the two
+// running config. Keys the skin leaves out keep their value, except the
 // exceptions in the spec. skipped is what the loader left out of the file.
 func Apply(name string) (skipped []string, err error) {
 	s, err := Load(name)
@@ -191,8 +192,14 @@ func Apply(name string) (skipped []string, err error) {
 	}
 	st := loadState()
 	leave(&st)
-	werr := write(target(s.Look, s.Name, false))
+	t := target(s.Look, s.Name, false)
+	werr := write(t)
+	switch {
+	case t.ThemeColors != nil:
+		st.Colors = cloneMap(t.ThemeColors) // nil when the skin cleared them
+	}
 	st.Applied, st.OnYours = s.Name, false
+	snapshot(&st)
 	return s.Skipped, errors.Join(werr, saveState(st))
 }
 
@@ -204,20 +211,26 @@ func ApplyYours() error {
 		return errors.New("there is no look of yours to restore")
 	}
 	werr := write(target(*st.Yours, "", true))
-	st.OnYours = true
+	st.OnYours, st.Snap, st.Colors = true, nil, cloneMap(st.YoursColors)
 	return errors.Join(werr, saveState(st))
 }
 
 // Adopt makes name the applied skin, after Save as skin saved the current
-// look as it. Art the look pointed at by path becomes `skin:<name>`.
+// look as it. It writes nothing but `ui.art_file: skin:<name>` when the saved
+// skin has packed art: the look is already what the skin holds, and colours
+// the user wrote stay theirs.
 func Adopt(name string) error {
 	s, err := Load(name)
 	if err != nil {
 		return err
 	}
-	werr := write(target(s.Look, s.Name, false))
+	var werr error
+	if s.Art != nil {
+		werr = write(Look{ArtFile: ptr(refPrefix + s.Name)})
+	}
 	st := loadState()
 	st.Applied, st.OnYours = s.Name, false
+	snapshot(&st)
 	return errors.Join(werr, saveState(st))
 }
 
@@ -251,16 +264,11 @@ func Step(dir int) (skipped []string, err error) {
 	return Apply(next)
 }
 
-// ColorsFromSkin reports whether theme.colors is what the applied skin set,
-// as against colours the user wrote. The Theme row drops these.
+// ColorsFromSkin reports whether theme.colors is what a skin wrote, by the
+// record in the state, not by the skin's file. The Theme row drops these.
 func ColorsFromSkin() bool {
-	st := loadState()
-	if st.OnYours || st.Applied == "" {
-		return false
-	}
-	s, err := Load(st.Applied)
-	c := utils.GetConfig().Theme.Colors
-	return err == nil && len(s.ThemeColors) > 0 && maps.Equal(s.ThemeColors, c)
+	rec := loadState().Colors
+	return len(rec) > 0 && maps.Equal(rec, utils.GetConfig().Theme.Colors)
 }
 
 // DropSkinColors clears theme.colors when they came from the applied skin.
@@ -268,14 +276,17 @@ func DropSkinColors() (dropped bool, err error) {
 	if !ColorsFromSkin() {
 		return false, nil
 	}
-	return true, write(Look{ThemeColors: map[string]string{}})
+	st := loadState()
+	st.Colors = nil
+	return true, errors.Join(write(Look{ThemeColors: map[string]string{}}), saveState(st))
 }
 
-// keepBeforeReset runs before settings.ResetAll: the old look stays as your
-// look, and the defaults it restores are the default skin.
+// keepBeforeReset runs before settings.ResetAll: an unsaved look stays as
+// your look, and the defaults it restores are the default skin. A clean skin
+// or the default is not stored, so a second reset keeps the first.
 func keepBeforeReset() {
 	st := loadState()
-	l := FromConfig(utils.GetConfig())
-	st.Yours, st.Applied, st.OnYours = &l, "", false
+	leave(&st)
+	st.Applied, st.OnYours, st.Snap, st.Colors = "", false, nil, nil
 	_ = saveState(st)
 }
