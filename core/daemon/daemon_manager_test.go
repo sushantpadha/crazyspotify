@@ -220,3 +220,70 @@ func TestRestartOfSlowExitingProcessLeavesOneRunning(t *testing.T) {
 	default:
 	}
 }
+
+// The app quits while the watcher is restarting a daemon that exited by
+// itself: at the exit, or after the old process is gone, just before the new
+// one starts. No process may outlive StopDaemon.
+func TestStopDaemonDuringAutomaticRestartStartsNothing(t *testing.T) {
+	for _, stage := range []string{"after exit", "before start"} {
+		t.Run(stage, func(t *testing.T) {
+			m, log := logManager(t, `echo start >> "$LOG"; sleep 0.1; exit 1`)
+			hit := make(chan struct{}, 1)
+			autoRestartHook = func(s string) {
+				if s == stage {
+					m.StopDaemon()
+					hit <- struct{}{}
+				}
+			}
+			t.Cleanup(func() { autoRestartHook = nil })
+			if err := m.StartDaemon(); err != nil {
+				t.Fatal(err)
+			}
+			select {
+			case <-hit:
+			case <-time.After(waitFor):
+				t.Fatal("watcher never reached " + stage)
+			}
+			time.Sleep(500 * time.Millisecond)
+			if n := logCount(t, log, "start"); n != 1 {
+				t.Fatalf("started %d times, want 1", n)
+			}
+			select {
+			case err := <-m.RestartFailErrorChannel:
+				t.Fatalf("a deliberate stop was reported: %v", err)
+			default:
+			}
+		})
+	}
+}
+
+// StopDaemon lands while the watcher's new process is already up: that one is
+// the one stopped.
+func TestStopDaemonStopsAProcessStartedBeforeIt(t *testing.T) {
+	m, log := logManager(t, `echo start >> "$LOG"; trap 'echo stop >> "$LOG"; exit 0' TERM INT; if [ "$(grep -c start "$LOG")" = 1 ]; then sleep 0.1; exit 1; fi; while :; do sleep 0.05; done`)
+	if err := m.StartDaemon(); err != nil {
+		t.Fatal(err)
+	}
+	waitUntil(t, "restart", func() bool { return logCount(t, log, "start") == 2 })
+	time.Sleep(100 * time.Millisecond)
+	m.StopDaemon()
+	waitUntil(t, "stop", func() bool { return logCount(t, log, "stop") == 1 })
+}
+
+// Retry on the crash screen works after the automatic restarts gave up.
+func TestRetryStartsAfterTheLimitIsBreached(t *testing.T) {
+	m, log := logManager(t, `echo start >> "$LOG"; exit 1`)
+	if err := m.StartDaemon(); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-m.RestartFailErrorChannel:
+	case <-time.After(waitFor):
+		t.Fatal("no restart failure reported")
+	}
+	before := logCount(t, log, "start")
+	if err := m.Retry(); err != nil {
+		t.Fatal(err)
+	}
+	waitUntil(t, "start after Retry", func() bool { return logCount(t, log, "start") > before })
+}

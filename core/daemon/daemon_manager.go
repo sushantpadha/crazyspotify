@@ -13,16 +13,25 @@ import (
 // before killing it, so the new one can bind the port.
 const stopTimeout = 5 * time.Second
 
-// mu guards daemonProcess and restartCount of every
+// mu guards daemonProcess, restartCount and stopped of every
 // DaemonManager (there is one per process; the type is copied by value, so the
 // lock can't live in it). Never hold it across a signal, a restart or a
 // channel send.
 var mu sync.Mutex
 
+// startMu makes "stopped was false, so start" atomic against StopDaemon. It is
+// held across cmd.Start, which mu must not be; Start returns without waiting
+// for the daemon, and nothing else is taken or waited on under it.
+var startMu sync.Mutex
+
+// autoRestartHook is a test seam, called where StopDaemon could land.
+var autoRestartHook func(stage string)
+
 type DaemonManager struct {
 	daemonProcess           DaemonProcess
 	cmd                     []string
 	restartCount            int
+	stopped                 bool // StopDaemon was called: no automatic restart follows
 	RestartFailErrorChannel chan error
 }
 
@@ -65,7 +74,14 @@ func (d *DaemonManager) watch(proc DaemonProcess) {
 
 // RestartDaemon stops the current process, waits for it to exit so the port is
 // free, then starts a new one.
-func (d *DaemonManager) RestartDaemon() error {
+func (d *DaemonManager) RestartDaemon() error { return d.restart(false) }
+
+// restart is RestartDaemon; auto says the watcher asked, which StopDaemon
+// ends for good.
+func (d *DaemonManager) restart(auto bool) error {
+	if auto && d.isStopped() {
+		return nil
+	}
 	old := d.stop()
 	if old.running() {
 		select {
@@ -79,13 +95,36 @@ func (d *DaemonManager) RestartDaemon() error {
 	if err != nil {
 		return err
 	}
+	if auto && autoRestartHook != nil {
+		autoRestartHook("before start")
+	}
+	startMu.Lock()
+	defer startMu.Unlock()
+	if auto && d.isStopped() {
+		return nil
+	}
 	mu.Lock()
 	d.daemonProcess = daemon
 	mu.Unlock()
 	return d.StartDaemon()
 }
 
-func (d *DaemonManager) StopDaemon() { d.stop() }
+func (d *DaemonManager) isStopped() bool {
+	mu.Lock()
+	defer mu.Unlock()
+	return d.stopped
+}
+
+// StopDaemon is for closing the app. After it, no automatic restart starts a
+// process, and one that already started is the one stopped here.
+func (d *DaemonManager) StopDaemon() {
+	startMu.Lock() // waits out a start that began before this call
+	mu.Lock()
+	d.stopped = true
+	mu.Unlock()
+	startMu.Unlock()
+	d.stop()
+}
 
 // stop marks the current process as stopped on purpose and signals it.
 func (d *DaemonManager) stop() DaemonProcess {
@@ -107,7 +146,14 @@ func (d *DaemonManager) stop() DaemonProcess {
 
 func (d *DaemonManager) handleExit(err error) {
 	logger.Log.Error().Err(err).Msg("daemon error")
+	if autoRestartHook != nil {
+		autoRestartHook("after exit")
+	}
 	mu.Lock()
+	if d.stopped {
+		mu.Unlock()
+		return
+	}
 	if d.restartCount >= 3 {
 		mu.Unlock()
 		d.reportRestartFailure(fmt.Errorf("max daemon retry breached: %w", err))
@@ -115,7 +161,7 @@ func (d *DaemonManager) handleExit(err error) {
 	}
 	d.restartCount++
 	mu.Unlock()
-	if err := d.RestartDaemon(); err != nil {
+	if err := d.restart(true); err != nil {
 		d.reportRestartFailure(fmt.Errorf("failed to restart daemon: %w", err))
 	}
 }

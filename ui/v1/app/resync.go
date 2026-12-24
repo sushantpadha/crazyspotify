@@ -177,11 +177,19 @@ func (m *Model) applyStatus(st *models.Status, keepState bool) tea.Cmd {
 		m.applyPlayerEvent(ev)
 		follow(ev)
 		cmds = append(cmds, m.lyricsOnEvent(ev))
+		// not featuresEvent: resync would count it as an event that named the track
+		q := m.queueFeature()
+		ctx, album := q.contextURI, q.album // an unnamed context stays as it was
+		if st.ContextURI != nil {
+			ctx, album = *st.ContextURI, t.AlbumName
+		}
+		cmds = append(cmds, q.setContext(m, ctx, album))
 	default:
 		m.songInfo.Position, m.songInfo.Duration = t.Position, t.Duration
 		m.session.Resync(t.Position, st.ContextURI)
 		if st.ContextURI != nil {
 			m.history.SetContext(t.URI, *st.ContextURI)
+			cmds = append(cmds, m.queueFeature().setContext(m, *st.ContextURI, m.songInfo.Album))
 		}
 	}
 	if t := st.Track; t != nil {
