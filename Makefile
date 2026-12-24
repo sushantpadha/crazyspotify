@@ -22,7 +22,7 @@ demo:
 demo-assets:
 	mkdir -p target/vhs docs/assets/screens
 	go build -o target/crazyspotify-demo ./cmd/crazyspotify-demo
-	for t in hero screens themes; do PATH="$(CURDIR)/target:$$PATH" vhs docs/vhs/$$t.tape || exit 1; done
+	for t in hero screens themes skins; do PATH="$(CURDIR)/target:$$PATH" vhs docs/vhs/$$t.tape || exit 1; done
 
 .PHONY: demo demo-assets
 

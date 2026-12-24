@@ -8,6 +8,11 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 
 - Five themes inspired by Minecraft: `overworld`, `nether`, `the-end`, `deep-dark` and `cherry-grove`.
 - A song that fails to play shows a short reason in the player display. (#49)
+- Skins: a whole look (theme, cassette, own art, visualizer colours, lyrics layout) in one file. The first row of the settings menu steps through them and shows `(changed)` after an edit. "Save as skin" stores the current look. `your look` keeps the last unsaved one. (#43)
+- `crazyspotify skin list`, `import`, `export` and `remove`. (#43)
+- Four built-in skins: `default`, `grassland`, `pastel` and `phosphor`, and a built-in art piece, `block`. (#43)
+- `skins.dir` (or `SKINS_DIR`) sets the skins directory. The default is `~/.config/crazyspotify/skins/`. (#43)
+- The `green-screen` theme, green on black.
 
 ### Changed
 
@@ -16,6 +21,7 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- Messages such as "Cache cleared" show inside the settings menu, which covers the player display.
 - A daemon that stops for any reason is restarted, up to three times. Before, only a crash was. (#44)
 - After the daemon restarts, the last song comes back paused where it stopped, with the chosen output and repeat mode. (#45)
 - The play key no longer starts the timer when nothing is loaded. (#45)
