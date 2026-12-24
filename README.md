@@ -235,8 +235,8 @@ Press `?` in the app for the same list.
 binary is found, port 4040 is free, audio works, `cava` is installed and the keyring is available. Each
 failed check prints a fix.
 
-If the daemon crashes, crazyspotify shows a crash screen with the daemon's last output. Press `r`
-to restart it or `q` to quit.
+If the daemon stops, crazyspotify restarts it, up to three times. After that it shows a crash screen
+with the daemon's last output. Press `r` to restart it or `q` to quit.
 
 If lists look stale or wrong, `crazyspotify cache clear` empties the library cache.
 

@@ -29,6 +29,10 @@ when a decision changes; old per-lane specs were removed after each release (see
 - `R` opens the Recent panel and cycles the Tracks, Contexts and Played views. No in-app clear.
 - Resume loads the last track paused at the saved position and never auto-plays. It restores
   shuffle, not volume, and fails quietly if the track is gone.
+- After a daemon restart the last song is reloaded the same way: paused, where it stopped. With resume
+  off nothing is reloaded, and `p` says "Play something first". The output and repeat mode come back too.
+- Nothing is reloaded while playback is on another Spotify device, so it is never taken away.
+  *(orchestrator)*
 
 ## Played view, runs and auto-add
 
@@ -161,7 +165,10 @@ they are heard.
 - `crazyspotify doctor` runs 7 checks. The daemon check only verifies the binary resolves, because
   the daemon has no `--version`.
 - Startup shows "Connecting… Ns" and a doctor hint after 20 s. The crash screen shows the daemon's
-  last 20 lines; `r` restarts it.
+  last 20 lines; `r` restarts it. It appears after three automatic restarts; any exit the app did not ask
+  for counts, also a clean one.
+- A song that fails to play shows a short reason for 3 s. Of upstream v0.7.0 only this was taken. Its
+  "patch bay" (`d`, play on another Connect device) was left out.
 - Track-change hooks run argv only, never a shell string, with a 2 s timeout. `now-playing.json` is
   written even with no hooks.
 
@@ -178,7 +185,6 @@ they are heard.
 
 ## Known limits, accepted
 
-- If the resume load fails, the pending seek stays until the next metadata event.
 - Theme colours can't be set from env vars.
 - A terminal that ignores background colour requests shows light-theme text on its own background.
 - `crazyspotify cache clear` run beside the app can't stop a refresh the app has in flight.

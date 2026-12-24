@@ -7,6 +7,7 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 ### Added
 
 - Five themes inspired by Minecraft: `overworld`, `nether`, `the-end`, `deep-dark` and `cherry-grove`.
+- A song that fails to play shows a short reason in the player display. (#49)
 
 ### Changed
 
@@ -15,6 +16,10 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- A daemon that stops for any reason is restarted, up to three times. Before, only a crash was. (#44)
+- After the daemon restarts, the last song comes back paused where it stopped, with the chosen output and repeat mode. (#45)
+- The play key no longer starts the timer when nothing is loaded. (#45)
+- The queue names the right playlist or album after a lost connection. (#46)
 - `+` on an album in full screen adds every track to the pinned playlist, not only the first 50.
 - "Failed to load library" and the other list errors show in the theme's error colour, and the loading spinner follows the theme.
 - "Clear filter to select" is shorter, so the narrow side panel no longer cuts it off.
