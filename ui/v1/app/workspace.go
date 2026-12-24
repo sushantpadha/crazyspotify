@@ -192,7 +192,7 @@ func (f *pinFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 	case pinAddCheckedMsg:
 		// the answer can be late: a question must not take over what the
 		// user is doing, or its y would confirm it
-		if msg.loadErr == nil && (m.overlay != nil || m.textInputFocused()) {
+		if msg.loadErr == nil && (msg.has || msg.checkErr != nil) && (m.overlay != nil || m.textInputFocused()) {
 			m.showError("Not added, try again")
 			return nil, true
 		}
