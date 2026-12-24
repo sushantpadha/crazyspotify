@@ -10,6 +10,7 @@ import (
 	uiauth "github.com/sushantpadha/crazyspotify/ui/v1/auth"
 	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 	"github.com/sushantpadha/crazyspotify/ui/v1/player"
+	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 )
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -183,13 +184,13 @@ func (m *Model) handleSystemMessages(msg tea.Msg) (tea.Cmd, bool) {
 		logger.Log.Error().Err(msg.err).Msg("failed to get user library")
 		if msg.request.Accumulate { // the filter's fetch-all: keep what arrived
 			m.mediaCenter.FilterLoadFailed(msg.request)
-			return m.mediaCenter.SetStatus(msg.request.PanelKind, "Failed to load all pages"), true
+			return m.mediaCenter.SetStatus(msg.request.PanelKind, theme.Current().ErrorStyle().Render("Failed to load all pages")), true
 		}
 		m.mediaCenter.StartLoading(msg.request.PanelKind)
-		return m.mediaCenter.SetStatus(msg.request.PanelKind, "Failed to load library"), true
+		return m.mediaCenter.SetStatus(msg.request.PanelKind, theme.Current().ErrorStyle().Render("Failed to load library")), true
 	case playTrackErrMsg:
 		logger.Log.Error().Err(msg.err).Msg("failed to play tack")
-		return m.mediaCenter.SetStatus(msg.panelKind, "Failed to play track"), true
+		return m.mediaCenter.SetStatus(msg.panelKind, theme.Current().ErrorStyle().Render("Failed to play track")), true
 	case playTrackOkMsg:
 		m.playing = true
 		m.playerReady = true

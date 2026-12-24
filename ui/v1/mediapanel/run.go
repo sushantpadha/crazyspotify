@@ -29,7 +29,7 @@ func (m *Model) runKey(msg tea.KeyPressMsg) (tea.Cmd, bool) {
 	switch {
 	case key.Matches(msg, m.keys.SelectRun):
 		if l.FilterActive() {
-			return l.SetStatus("Clear the filter to select"), true
+			return l.SetStatus("Clear filter to select"), true
 		}
 		m.run.Press(rowKeys(l), cursor.Key)
 	case m.run.Active() && key.Matches(msg, m.keys.RemoveSong):

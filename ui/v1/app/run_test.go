@@ -231,7 +231,7 @@ func TestRunAndTheFilter(t *testing.T) {
 	h.keys("P", "f", "a", "enter") // full screen: enter leaves the panel open
 	// Update alone: running the status message's cmd would wait it out.
 	h.m.Update(tea.KeyPressMsg(tea.Key{Code: 'm', Text: "m"}))
-	if v := h.View(); !strings.Contains(v, "Clear the filter to select") {
+	if v := h.View(); !strings.Contains(v, "Clear filter to select") {
 		t.Fatalf("notice:\n%s", v)
 	}
 	wantNoRun(t, h)

@@ -5,6 +5,7 @@ import (
 
 	"charm.land/bubbles/v2/list"
 	"charm.land/bubbles/v2/paginator"
+	"charm.land/bubbles/v2/spinner"
 	"charm.land/lipgloss/v2"
 	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
@@ -63,6 +64,22 @@ func styleList(l *list.Model) {
 	styles.TitleBar = lipgloss.NewStyle().MarginBottom(1)
 	styles.NoItems = styles.NoItems.Foreground(theme.Current().Muted)
 	l.Styles = styles
+	l.SetSpinner(themedSpinner(styles))
+}
+
+// themedSpinner colours the frames themselves: list.Model takes its spinner
+// style only when it is built.
+func themedSpinner(styles list.Styles) spinner.Spinner {
+	sp := spinner.Line
+	if !theme.Current().Themed {
+		return sp
+	}
+	frames := make([]string, len(sp.Frames))
+	for i, f := range sp.Frames {
+		frames[i] = styles.Spinner.Render(f)
+	}
+	sp.Frames = frames
+	return sp
 }
 
 // Restyle re-applies the current theme after a live theme change.
