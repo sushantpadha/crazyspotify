@@ -1,6 +1,6 @@
 # crazyspotify
 
-The words this project uses for what plays, what played, and where songs are kept.
+The words this project uses for what plays, what played, where songs are kept and how the app looks.
 
 ## Playback
 
@@ -37,6 +37,16 @@ _Avoid_: Past queue, reverse queue
 **Run**:
 Plays in a row, selected in Played to be added to a playlist together.
 _Avoid_: Chain, session, batch
+
+## Look
+
+**Theme**:
+The set of colours the app draws with.
+_Avoid_: Skin, colour scheme
+
+**Skin**:
+A whole look that can be saved and shared: a theme plus the cassette, art, visualizer and lyrics style.
+_Avoid_: Theme, preset
 
 ## Playlists
 
