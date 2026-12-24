@@ -12,11 +12,7 @@ build:
 daemon:
 	scripts/dev-daemon.sh
 
-# Build the daemon and the app from this checkout and run it on your account.
-try:
-	@scripts/try.sh
-
-.PHONY: run build daemon try
+.PHONY: run build daemon
 
 # Demo UI on invented data, no account needed. See docs/vhs.
 demo:
