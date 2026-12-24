@@ -228,3 +228,23 @@ func TestAdoptPackedArtWritesReference(t *testing.T) {
 		t.Fatalf("%q %s", utils.GetConfig().UI.ArtFile, Current().Label())
 	}
 }
+
+func TestColoursAreWrittenInSortedOrder(t *testing.T) {
+	p := setup(t, "")
+	writeSkin(t, "many", "theme: {name: nord, colors: {text: \"#000003\", accent: \"#000001\", muted: \"#000002\", link: \"#000004\"}}\n")
+	for range 5 { // map order is random: one run would pass by luck
+		os.Remove(p)
+		if _, err := Apply("many"); err != nil {
+			t.Fatal(err)
+		}
+		b := read(t, p)
+		last := -1
+		for _, k := range []string{"accent:", "link:", "muted:", "text:"} {
+			i := strings.Index(b, k)
+			if i < 0 || i < last {
+				t.Fatalf("not sorted:\n%s", b)
+			}
+			last = i
+		}
+	}
+}

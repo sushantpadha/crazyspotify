@@ -114,19 +114,68 @@ func Load(name string) (Skin, error) {
 		return s, nil
 	}
 	p := path(name)
-	data, err := art.ReadRegular(p, MaxBytes)
+	l, skipped, err := parseFile(p)
 	if err != nil {
 		return Skin{}, cleanErr{fmt.Errorf("skin %s: %w", name, err)}
-	}
-	l, skipped, err := Parse(data)
-	if err != nil {
-		return Skin{}, fmt.Errorf("skin %s: %w", name, err)
 	}
 	s := Skin{Name: name, Linked: isLink(p), Skipped: skipped, Look: l}
 	if f := s.fileArt(); f != "" && isLink(filepath.Join(Dir(), f)) {
 		s.Linked = true
 	}
 	return s, nil
+}
+
+// parseHook is called on each real parse, for tests.
+var parseHook func()
+
+// cached is a parsed skin file with the stat it was read under.
+type cached struct {
+	fi      os.FileInfo
+	look    Look
+	skipped []string
+}
+
+var (
+	cacheMu sync.Mutex
+	cache   = map[string]cached{}
+)
+
+// parseFile reads and parses the skin file at p, following links. The result
+// is kept by path and reused while the file's mtime, size and identity (inode)
+// stay the same, so stepping does not decode every packed image again.
+func parseFile(p string) (Look, []string, error) {
+	fi, statErr := os.Stat(p)
+	if statErr == nil {
+		cacheMu.Lock()
+		c, ok := cache[p]
+		cacheMu.Unlock()
+		if ok && c.fi.ModTime().Equal(fi.ModTime()) && c.fi.Size() == fi.Size() && os.SameFile(c.fi, fi) {
+			return copyLook(c.look), slices.Clone(c.skipped), nil
+		}
+	}
+	data, err := art.ReadRegular(p, MaxBytes)
+	if err != nil {
+		return Look{}, nil, err
+	}
+	if parseHook != nil {
+		parseHook()
+	}
+	l, skipped, err := Parse(data)
+	if err != nil {
+		return Look{}, nil, err
+	}
+	if statErr == nil {
+		cacheMu.Lock()
+		cache[p] = cached{fi: fi, look: copyLook(l), skipped: slices.Clone(skipped)}
+		cacheMu.Unlock()
+	}
+	return l, skipped, nil
+}
+
+// copyLook copies the maps, so a caller can't change a cached look.
+func copyLook(l Look) Look {
+	l.ThemeColors = cloneMap(l.ThemeColors)
+	return l
 }
 
 // cleanErr shows its error without control characters and still unwraps.
