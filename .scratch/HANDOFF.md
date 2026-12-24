@@ -14,15 +14,16 @@ You are the orchestrator. The user decides features and UX only. You own everyth
   favicon shows once `main` has it.
 - Merged branches were deleted, here and on `origin`. Local tags now match `origin`, and `upstream` is set
   to fetch no tags.
-- Open issues: #43 Skins (needs a grill), #44 to #47 bugs, #48 `make qa-live`, #49 upstream v0.7.0 (before
+- Open issues: #43 Skins (spec in `.scratch/skins/spec.md`), #44 to #47 bugs, #48 `make qa-live`, #49 upstream v0.7.0 (before
   #4), #4 port back (parked), #51 maintenance and retro, #52 road to v0.3.1,
-  #53 themes and website, #54 new icon.
+  #53 and #54 are done and on `next`.
 - The maintainer reports album art works (#50, closed).
 
 ## Next steps
 
 v0.3.1, tracked in #52. Headline features: Skins (#43) and the Minecraft-inspired themes with the new website
-look (#53). The themes are merged into `next`; their screenshots are pending. #54 asks for a new icon.
+look (#53). The themes, their screenshots and the new icon (#54) are on `next`. Skins are specified; building
+waits for #49.
 
 Two orchestrator sessions will split the work, as marked in #52. The plan is in
 `.agents/memory/local/handoffs/2026-12-24-v0.3.1-two-orchestrators.md`.
