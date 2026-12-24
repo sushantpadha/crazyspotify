@@ -79,3 +79,10 @@ func TestTruncateKeepsClusterWhole(t *testing.T) {
 		}
 	}
 }
+
+func TestStripControl(t *testing.T) {
+	got := StripControl("a\x1b[31mred\x1b[0m\x07b\nc\u009bd")
+	if got != "aredbcd" {
+		t.Fatalf("got %q", got)
+	}
+}
