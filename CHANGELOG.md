@@ -37,6 +37,8 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 - Filtering a playlist after removing or moving a song shows the current songs. (#19)
 - A library page dropped from the cache is no longer written back by a refresh already running. (#13)
 - When the daemon closes the event connection cleanly, for example on shutdown, the app reconnects. Before, it got no more events and history kept counting. (#39)
+- After the event connection drops and returns, the app keeps reading the daemon's state until it knows the playing song, and ignores an older answer that arrives late. With no session it shows nothing playing. (#40)
+- The event connection retries after 200 ms each time it was up and dropped, not after the longer wait of earlier failures. (#40)
 
 ## [0.2.0] - 2026-12-17
 
