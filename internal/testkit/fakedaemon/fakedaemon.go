@@ -248,6 +248,8 @@ func eventData(ev models.PlayerEvent) any {
 		return ev.Volume
 	case models.EventTypeRepeatContext, models.EventTypeRepeatTrack:
 		return ev.Repeat
+	case models.EventTypePlaybackError:
+		return ev.PlaybackError
 	}
 	return nil
 }

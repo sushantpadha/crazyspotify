@@ -192,7 +192,7 @@ func (m *Model) handleSystemMessages(msg tea.Msg) (tea.Cmd, bool) {
 		logger.Log.Error().Err(msg.err).Msg("failed to play tack")
 		return m.mediaCenter.SetStatus(msg.panelKind, theme.Current().ErrorStyle().Render("Failed to play track")), true
 	case playTrackOkMsg:
-		m.playing = true
+		m.playing = m.playbackErrors().playAnswered()
 		m.playerReady = true
 		m.updatePlayerStatus()
 		return m.mediaCenter.SetStatus(msg.panelKind, "Playing"), true

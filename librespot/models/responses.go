@@ -49,6 +49,10 @@ const (
 	EventTypeRepeatContext EventType = "repeat_context"
 	EventTypeRepeatTrack   EventType = "repeat_track"
 
+	// EventTypePlaybackError says a song failed to load or play; see
+	// PlaybackErrorEventData.
+	EventTypePlaybackError EventType = "playback_error"
+
 	// EventTypeDisconnected and EventTypeReconnected are made by the app, not
 	// the daemon: the event socket dropped, and it is back.
 	EventTypeDisconnected EventType = "disconnected"
@@ -119,6 +123,22 @@ type PlayerEvent struct {
 	Seek     *SeekEventData
 	Volume   *VolumeEventData
 	Repeat   *RepeatEventData // repeat_context and repeat_track
+
+	PlaybackError *PlaybackErrorEventData
+}
+
+// PlaybackErrorEventData is the payload of a playback_error event. Stage is
+// load, playback, resume or session; Kind is restricted, unsupported,
+// rate_limited, rejected, server, timeout, network or unknown. Message is the
+// daemon's raw error text and can be a long Go error chain.
+type PlaybackErrorEventData struct {
+	ContextURI string `json:"context_uri"`
+	URI        string `json:"uri"`
+	PlayOrigin string `json:"play_origin"`
+	Stage      string `json:"stage"`
+	Kind       string `json:"kind"`
+	Unplayable bool   `json:"unplayable"`
+	Message    string `json:"message"`
 }
 
 type RepeatEventData struct {

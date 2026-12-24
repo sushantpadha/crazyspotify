@@ -85,6 +85,12 @@ func DecodePlayerEvent(data []byte) (PlayerEvent, error) {
 			return PlayerEvent{}, err
 		}
 		event.Repeat = &payload
+	case EventTypePlaybackError:
+		var payload PlaybackErrorEventData
+		if err := json.Unmarshal(envelope.Data, &payload); err != nil {
+			return PlayerEvent{}, err
+		}
+		event.PlaybackError = &payload
 	default:
 		return PlayerEvent{}, fmt.Errorf("unsupported event type: %s", envelope.Type)
 	}
