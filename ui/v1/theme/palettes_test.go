@@ -70,6 +70,19 @@ func TestDarkThemesOffered(t *testing.T) {
 	}
 }
 
+func TestMinecraftThemesOffered(t *testing.T) {
+	want := []string{"overworld", "nether", "the-end", "deep-dark", "cherry-grove"}
+	names := utils.ThemeNames()
+	if got := names[len(names)-len(want):]; !slices.Equal(got, want) {
+		t.Fatalf("last names are %v, want %v", got, want)
+	}
+	for _, name := range want {
+		if light := Builtin(name).Light(); light != (name == "cherry-grove") {
+			t.Errorf("%s: Light() is %v", name, light)
+		}
+	}
+}
+
 // Each light theme follows its dark partner in the , menu.
 func TestLightThemesOffered(t *testing.T) {
 	names := utils.ThemeNames()

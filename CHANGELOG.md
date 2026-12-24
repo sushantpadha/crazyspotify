@@ -4,8 +4,13 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- Five themes inspired by Minecraft: `overworld`, `nether`, `the-end`, `deep-dark` and `cherry-grove`.
+
 ### Changed
 
+- The website has a night sky background with stars that move away from the cursor, a new heading font, new colours and slightly larger text.
 - The website has a simpler browser-tab icon.
 
 ### Fixed

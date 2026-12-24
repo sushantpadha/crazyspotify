@@ -42,7 +42,7 @@ What it does:
 - Add a run of recently played songs to a playlist, or add autoplayed songs as you hear them.
 - Show synced lyrics and an audio visualizer.
 - Open a full-screen two-column view with a pinned playlist.
-- Pick one of 12 themes, a cassette style and a panel width in a settings menu, with changes saved to
+- Pick one of 17 themes, a cassette style and a panel width in a settings menu, with changes saved to
   your config.
 - Show the album cover, or a picture of your own, in place of the cassette.
 - Run a command on every track change and write the current track to a file for status bars.
@@ -123,7 +123,8 @@ on.
 
 **Make it yours.** `,` opens settings. Changes apply at once and get saved to your config. Pick a
 theme (default, gruvbox, mono, catppuccin, catppuccin-latte, nord, dracula, tokyo-night,
-rose-pine, rose-pine-dawn, solarized-dark or solarized-light), a cassette style (classic, minimal
+rose-pine, rose-pine-dawn, solarized-dark, solarized-light, overworld, nether, the-end, deep-dark
+or cherry-grove), a cassette style (classic, minimal
 or art) or a panel width, set how lyrics are laid out (truncate, wrap or wide), and turn
 lyrics, the visualizer and its colours, resume and history on or off.
 
