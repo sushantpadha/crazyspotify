@@ -22,27 +22,57 @@ type File struct {
 // ReadFile loads a .png, .jpg, .txt or .ans file; a leading ~ is the home
 // directory. Images have the same size limits as covers.
 func ReadFile(path string) (file File, err error) {
-	if path == "~" || strings.HasPrefix(path, "~/") {
-		home, err := os.UserHomeDir()
-		if err != nil {
-			return File{}, fmt.Errorf("art: %w", err)
-		}
-		path = filepath.Join(home, path[1:])
-	}
-	limit := maxTextBytes
-	picture := false
-	switch strings.ToLower(filepath.Ext(path)) {
-	case ".txt", ".ans":
-	case ".png", ".jpg", ".jpeg":
-		limit, picture = maxBytes, true
-	default:
-		return File{}, errors.New("art: the file must be .png, .jpg, .txt or .ans")
-	}
-	body, err := readRegular(path, limit)
+	path, err = ExpandHome(path)
 	if err != nil {
 		return File{}, err
 	}
-	if picture {
+	ext := strings.ToLower(filepath.Ext(path))
+	limit, ok := Limit(ext)
+	if !ok {
+		return File{}, errors.New("art: the file must be .png, .jpg, .txt or .ans")
+	}
+	body, err := ReadRegular(path, limit)
+	if err != nil {
+		return File{}, fmt.Errorf("art: %w", err)
+	}
+	return Decode(ext, body)
+}
+
+// ExpandHome turns a leading ~ into the home directory.
+func ExpandHome(path string) (string, error) {
+	if path != "~" && !strings.HasPrefix(path, "~/") {
+		return path, nil
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", fmt.Errorf("art: %w", err)
+	}
+	return filepath.Join(home, path[1:]), nil
+}
+
+// Limit is the most bytes a file with this extension (".png") may hold, and
+// whether the extension is one art accepts.
+func Limit(ext string) (int, bool) {
+	switch ext {
+	case ".txt", ".ans":
+		return maxTextBytes, true
+	case ".png", ".jpg", ".jpeg":
+		return maxBytes, true
+	}
+	return 0, false
+}
+
+// Decode turns the bytes of a .png, .jpg, .txt or .ans file into art, with
+// the same limits as ReadFile.
+func Decode(ext string, body []byte) (file File, err error) {
+	limit, ok := Limit(ext)
+	if !ok {
+		return File{}, errors.New("art: the file must be .png, .jpg, .txt or .ans")
+	}
+	if len(body) > limit {
+		return File{}, fmt.Errorf("art: larger than %d bytes", limit)
+	}
+	if limit == maxBytes {
 		// A bad image must not take the app down.
 		defer func() {
 			if p := recover(); p != nil {
@@ -62,17 +92,17 @@ func ReadFile(path string) (file File, err error) {
 	return File{Text: text}, nil
 }
 
-// readRegular reads at most limit bytes of a regular file. A FIFO or a device
-// is refused without waiting on it.
-func readRegular(path string, limit int) ([]byte, error) {
+// ReadRegular reads at most limit bytes of a regular file, following
+// symlinks. A FIFO or a device is refused without waiting on it.
+func ReadRegular(path string, limit int) ([]byte, error) {
 	regular := func(info os.FileInfo, err error) error {
 		switch {
 		case err != nil:
-			return fmt.Errorf("art: %w", err)
+			return err
 		case !info.Mode().IsRegular():
-			return fmt.Errorf("art: %s is not a regular file", path)
+			return fmt.Errorf("%s is not a regular file", path)
 		case info.Size() > int64(limit):
-			return fmt.Errorf("art: %s is larger than %d bytes", path, limit)
+			return fmt.Errorf("%s is larger than %d bytes", path, limit)
 		}
 		return nil
 	}
@@ -83,7 +113,7 @@ func readRegular(path string, limit int) ([]byte, error) {
 	// Non-blocking in case the path changed into a FIFO in between.
 	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK|syscall.O_NOCTTY, 0)
 	if err != nil {
-		return nil, fmt.Errorf("art: %w", err)
+		return nil, err
 	}
 	defer f.Close()
 	if err := regular(f.Stat()); err != nil {
@@ -91,10 +121,10 @@ func readRegular(path string, limit int) ([]byte, error) {
 	}
 	body, err := io.ReadAll(io.LimitReader(f, int64(limit)+1))
 	if err != nil {
-		return nil, fmt.Errorf("art: %w", err)
+		return nil, err
 	}
 	if len(body) > limit { // it grew, or its size was not the truth
-		return nil, fmt.Errorf("art: %s is larger than %d bytes", path, limit)
+		return nil, fmt.Errorf("%s is larger than %d bytes", path, limit)
 	}
 	return body, nil
 }

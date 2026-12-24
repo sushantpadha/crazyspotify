@@ -1,0 +1,316 @@
+package skins
+
+import (
+	"embed"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
+	"sync"
+
+	"github.com/sushantpadha/crazyspotify/core/art"
+	"github.com/sushantpadha/crazyspotify/core/utils"
+)
+
+//go:embed builtin/*.yml
+var builtinFS embed.FS
+
+// builtinOrder is the order of the built-in skins in the menu and in list.
+var builtinOrder = []string{"default"}
+
+var builtins = sync.OnceValue(func() map[string]Skin {
+	out := map[string]Skin{}
+	for _, name := range builtinOrder {
+		data, err := builtinFS.ReadFile("builtin/" + name + ".yml")
+		if err == nil {
+			var l Look
+			var skipped []string
+			if l, skipped, err = Parse(data); err == nil && len(skipped) > 0 {
+				err = fmt.Errorf("skipped %v", skipped)
+			}
+			out[name] = Skin{Name: name, Builtin: true, Look: l}
+		}
+		if err != nil {
+			panic("skins: built-in " + name + ": " + err.Error()) // a test keeps this from shipping
+		}
+	}
+	return out
+})
+
+// Builtins lists the built-in skin names in menu order.
+func Builtins() []string { return slices.Clone(builtinOrder) }
+
+// Info is a row of List.
+type Info struct {
+	Name    string
+	Builtin bool
+	Linked  bool   // the file is a symlink, or so is its art file
+	Err     string // why the file can't be used; "" when fine
+}
+
+// Dir is the skins directory, which may not exist yet.
+func Dir() string { return utils.SkinsDir() }
+
+func path(name string) string { return filepath.Join(Dir(), name+".yml") }
+
+// List gives the built-in skins, then the user's by name. A broken file is
+// listed with its error and hides no other.
+func List() []Info {
+	out := make([]Info, 0, len(builtinOrder))
+	for _, n := range builtinOrder {
+		out = append(out, Info{Name: n, Builtin: true})
+	}
+	entries, _ := os.ReadDir(Dir())
+	var own []Info
+	for _, e := range entries {
+		name, ok := strings.CutSuffix(e.Name(), ".yml")
+		if !ok || !nameRe.MatchString(name) || builtins()[name].Builtin || name == "your-look" {
+			continue
+		}
+		info := Info{Name: name}
+		if s, err := Load(name); err != nil {
+			info.Err = err.Error()
+			info.Linked = isLink(path(name))
+		} else {
+			info.Linked = s.Linked
+		}
+		own = append(own, info)
+	}
+	sort.Slice(own, func(i, j int) bool { return own[i].Name < own[j].Name })
+	return append(out, own...)
+}
+
+func isLink(p string) bool {
+	fi, err := os.Lstat(p)
+	return err == nil && fi.Mode()&os.ModeSymlink != 0
+}
+
+// Exists reports whether name is a built-in skin or a file in the skins
+// directory, even a broken one.
+func Exists(name string) bool {
+	name, err := NormalizeName(name)
+	if err != nil {
+		return false
+	}
+	if _, ok := builtins()[name]; ok {
+		return true
+	}
+	_, err = os.Lstat(path(name))
+	return err == nil
+}
+
+// Load reads a built-in skin, or the file of that name, following symlinks.
+func Load(name string) (Skin, error) {
+	name, err := NormalizeName(name)
+	if err != nil {
+		return Skin{}, err
+	}
+	if s, ok := builtins()[name]; ok {
+		return s, nil
+	}
+	p := path(name)
+	data, err := art.ReadRegular(p, MaxBytes)
+	if err != nil {
+		return Skin{}, fmt.Errorf("skin %s: %w", name, err)
+	}
+	l, skipped, err := Parse(data)
+	if err != nil {
+		return Skin{}, fmt.Errorf("skin %s: %w", name, err)
+	}
+	s := Skin{Name: name, Linked: isLink(p), Skipped: skipped, Look: l}
+	if f := s.fileArt(); f != "" && isLink(filepath.Join(Dir(), f)) {
+		s.Linked = true
+	}
+	return s, nil
+}
+
+// fileArt is the art file the skin names in the skins directory, or "".
+func (l Look) fileArt() string {
+	if l.Art != nil || l.ArtFile == nil || isBuiltinArt(*l.ArtFile) {
+		return ""
+	}
+	return *l.ArtFile
+}
+
+// Save writes l as <name>.yml, atomically. A symlink at that name is replaced
+// and its target left alone. With the art cassette, own art is packed in.
+func Save(name string, l Look) error {
+	name, err := NormalizeName(name)
+	if err != nil {
+		return err
+	}
+	if _, ok := builtins()[name]; ok {
+		return fmt.Errorf("%s is a built-in skin", name)
+	}
+	if l, err = packArt(l); err != nil {
+		return err
+	}
+	data, err := Encode(l)
+	if err != nil {
+		return err
+	}
+	return writeFile(path(name), data)
+}
+
+func writeFile(p string, data []byte) error {
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(p), ".skin-*.tmp")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	if _, err := tmp.Write(data); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Chmod(0o644); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), p) // replaces a symlink, not its target
+}
+
+// Remove deletes a skin file. For a symlink only the link goes.
+func Remove(name string) error {
+	name, err := NormalizeName(name)
+	if err != nil {
+		return err
+	}
+	if _, ok := builtins()[name]; ok {
+		return fmt.Errorf("%s is a built-in skin", name)
+	}
+	if err := os.Remove(path(name)); errors.Is(err, fs.ErrNotExist) {
+		return fmt.Errorf("no skin named %s", name)
+	} else if err != nil {
+		return err
+	}
+	return nil
+}
+
+// Import checks the file at src and saves a clean copy as name. An art file
+// name is dropped, since the file did not come along. skipped names what was
+// left out.
+func Import(src, name string) (skipped []string, err error) {
+	data, err := art.ReadRegular(src, MaxBytes)
+	if err != nil {
+		return nil, err
+	}
+	l, skipped, err := Parse(data)
+	if err != nil {
+		return nil, err
+	}
+	if f := l.fileArt(); f != "" {
+		skipped = append(skipped, fmt.Sprintf("ui.art_file %s: the file did not come along", f))
+		l.ArtFile = nil
+	}
+	return skipped, Save(name, l)
+}
+
+// Export is the file to hand to someone else. Linked art is packed as it is
+// now; linked reports that links were used, which break on another computer.
+// It fails if the art can't be read.
+func Export(name string) (data []byte, linked bool, err error) {
+	s, err := Load(name)
+	if err != nil {
+		return nil, false, err
+	}
+	linked = s.Linked
+	if f := s.fileArt(); f != "" {
+		a, err := readArt(filepath.Join(Dir(), f))
+		if err != nil {
+			return nil, linked, fmt.Errorf("ui.art_file %s: %w", f, err)
+		}
+		s.Art, s.ArtFile = a, nil
+	}
+	data, err = Encode(s.Look)
+	return data, linked, err
+}
+
+// readArt reads an art file from disk, checks it and packs it.
+func readArt(p string) (*Art, error) {
+	p, err := art.ExpandHome(p)
+	if err != nil {
+		return nil, err
+	}
+	ext := strings.ToLower(filepath.Ext(p))
+	limit, ok := art.Limit(ext)
+	if !ok {
+		return nil, errors.New("the file must be .png, .jpg, .txt or .ans")
+	}
+	body, err := art.ReadRegular(p, limit)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := art.Decode(ext, body); err != nil {
+		return nil, err
+	}
+	return &Art{Type: strings.Replace(ext[1:], "jpeg", "jpg", 1), Data: body}, nil
+}
+
+// packArt turns the look's own art (a path, a skin: reference or a file in the
+// skins directory) into packed art. Without the art cassette it drops it.
+// Art that can't be read is an error.
+func packArt(l Look) (Look, error) {
+	if l.Art != nil || l.ArtFile == nil || isBuiltinArt(*l.ArtFile) {
+		return l, nil
+	}
+	v := *l.ArtFile
+	l.ArtFile = nil
+	if l.Cassette == nil || *l.Cassette != utils.CassetteArt {
+		return l, nil
+	}
+	var a *Art
+	var err error
+	switch {
+	case strings.HasPrefix(v, refPrefix):
+		a, err = skinArt(strings.TrimPrefix(v, refPrefix))
+	case bareArtName(v):
+		a, err = readArt(filepath.Join(Dir(), v))
+	default:
+		a, err = readArt(v)
+	}
+	if err != nil {
+		return l, fmt.Errorf("ui.art_file %s: %w", v, err)
+	}
+	l.Art = a
+	return l, nil
+}
+
+const refPrefix = "skin:"
+
+// skinArt is the packed art of a skin, or the bytes of the linked file.
+func skinArt(name string) (*Art, error) {
+	s, err := Load(name)
+	if err != nil {
+		return nil, err
+	}
+	if s.Art != nil {
+		return s.Art, nil
+	}
+	if f := s.fileArt(); f != "" {
+		return readArt(filepath.Join(Dir(), f))
+	}
+	return nil, fmt.Errorf("skin %s has no own art", s.Name)
+}
+
+// ResolveArt is the art for a `ui.art_file: skin:<name>` value.
+func ResolveArt(value string) (art.File, error) {
+	name, ok := strings.CutPrefix(value, refPrefix)
+	if !ok {
+		return art.File{}, fmt.Errorf("%q is not a skin: reference", value)
+	}
+	a, err := skinArt(name)
+	if err != nil {
+		return art.File{}, err
+	}
+	return art.Decode("."+a.Type, a.Data)
+}
