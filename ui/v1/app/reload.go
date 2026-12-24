@@ -28,6 +28,10 @@ import (
 //     an error yet. The daemon may have died with it, so the wait ends after
 //     pickTimeout.
 //   - job: the reload in flight, until its track is heard.
+//   - owed: a reload left the track out because of pendingUntil; tick runs
+//     one again once the wait is over.
+//   - forgot: a reload started and the daemon's shuffle, which restarts off,
+//     may not match the app's yet.
 //
 // A track is owed only when it is empty, not away and not pending.
 type reloadState struct {
@@ -35,6 +39,8 @@ type reloadState struct {
 	away         bool
 	pendingUntil time.Time
 	job          *reloadJob
+	owed         bool
+	forgot       bool
 	first        *session.Snapshot // the startup resume, until its track is heard
 }
 
@@ -42,13 +48,15 @@ type reloadState struct {
 const pickTimeout = 30 * time.Second
 
 // reloadJob is one reload: wait for the daemon, restore its settings, then
-// load the track (when there is one to load).
+// load the track (when there is one to load). sent is set once the restore and
+// load cmds are out; until then the load can be dropped on its own.
 type reloadJob struct {
 	ctx     context.Context
 	cancel  context.CancelFunc
 	restore []tea.Cmd
 	snap    session.Snapshot
 	load    bool
+	sent    bool
 }
 
 // readiness says how a reload gets to a daemon that can take commands.
@@ -79,18 +87,28 @@ func (r *reloadState) event(m *Model, ev models.PlayerEvent) tea.Cmd {
 	switch ev.Type {
 	case models.EventTypeDisconnected:
 		r.done()
+		r.owed = false
 	case models.EventTypeMetadata:
-		r.done()
+		if r.job == nil || !r.job.sent || !r.job.load { // not the reload's own track
+			r.forgetShuffle(m)
+		}
+		r.forgot = false
+		cmd := r.loadUnneeded(m)
 		r.heard()
+		return cmd
 	case models.EventTypeActive:
 		r.away = false
 	case models.EventTypeInactive:
 		r.away = true
 		r.cancelInFlight(m)
+		r.owed = false
 		r.holdTrack(m)
 		return m.followResync(models.PlayerEvent{Type: models.EventTypePaused})
 	case models.EventTypePlaybackError:
 		r.pendingUntil = time.Time{}
+		if ev.PlaybackError != nil && ev.PlaybackError.Stage != "session" {
+			r.owed = false
+		}
 	}
 	return nil
 }
@@ -98,6 +116,36 @@ func (r *reloadState) event(m *Model, ev models.PlayerEvent) tea.Cmd {
 // heard: a track is loaded here.
 func (r *reloadState) heard() {
 	r.empty, r.away, r.pendingUntil, r.first = false, false, time.Time{}, nil
+	r.owed = false
+}
+
+// forgetShuffle shows shuffle off when the restarted daemon did not get it back.
+func (r *reloadState) forgetShuffle(m *Model) {
+	if r.forgot && m.player != nil {
+		m.player.ForgetShuffle()
+		m.updatePlayerStatus()
+	}
+	r.forgot = false
+}
+
+// dropLoad takes the track out of the reload. Settings not yet sent are still
+// restored once the daemon is ready.
+func (r *reloadState) dropLoad() {
+	if r.job == nil || r.job.sent {
+		r.done()
+		return
+	}
+	r.job.load = false
+}
+
+// loadUnneeded: the daemon has a track, so it is ready for the settings now.
+func (r *reloadState) loadUnneeded(m *Model) tea.Cmd {
+	job := r.job
+	r.dropLoad()
+	if job == nil || job.sent {
+		return nil
+	}
+	return r.proceed(m, job)
 }
 
 // pending: the user's play request is waiting for its track or error.
@@ -111,10 +159,10 @@ func (r *reloadState) done() {
 	}
 }
 
-// cancelInFlight drops the reload and its pending seek, so the old song cannot
-// load over what the user starts.
+// cancelInFlight drops the reload's track and its pending seek, so the old song
+// cannot load over what the user starts.
 func (r *reloadState) cancelInFlight(m *Model) {
-	r.done()
+	r.dropLoad()
 	r.first = nil
 	m.session.CancelLoading()
 	m.playbackErrors().resumeLoading("")
@@ -135,7 +183,7 @@ func (r *reloadState) playBlocked(m *Model, playing bool) bool {
 	if !r.empty || !playing {
 		return false
 	}
-	if r.job == nil && !r.pending(m) {
+	if (r.job == nil || !r.job.load) && !r.pending(m) {
 		m.showNotice(queueNothingPlaying)
 	}
 	return true
@@ -147,7 +195,7 @@ func (r *reloadState) restoring() bool { return r.job != nil }
 // crashed: the daemon is gone, so it has nothing once it is back.
 func (r *reloadState) crashed(m *Model) {
 	r.done()
-	r.pendingUntil = time.Time{}
+	r.pendingUntil, r.owed = time.Time{}, false
 	r.holdTrack(m)
 }
 
@@ -156,6 +204,7 @@ func (r *reloadState) crashed(m *Model) {
 // socket drops next, which cancels this reload for the restart's own.
 func (r *reloadState) sessionLost(m *Model) tea.Cmd {
 	r.holdTrack(m)
+	r.done() // a reload in flight goes down with the old session
 	return r.start(m, waitRebuilt)
 }
 
@@ -187,10 +236,11 @@ func (r *reloadState) onStatus(m *Model, st *models.Status, err error) tea.Cmd {
 // swallowed: the reload's load finished without it, so its seek and shuffle
 // still owe.
 func (r *reloadState) statusTrack(m *Model, uri string) tea.Cmd {
-	r.done()
+	restore := r.loadUnneeded(m)
+	r.forgot = false
 	r.heard()
 	m.playbackErrors().resumeLoading("")
-	return m.finishResume(models.PlayerEvent{Type: models.EventTypeMetadata, Metadata: &models.MetadataEventData{URI: uri}})
+	return tea.Batch(restore, m.finishResume(models.PlayerEvent{Type: models.EventTypeMetadata, Metadata: &models.MetadataEventData{URI: uri}}))
 }
 
 // target is the track to load: the one the saver follows, or the startup
@@ -232,7 +282,8 @@ func (r *reloadState) start(m *Model, wait readiness) tea.Cmd {
 		}
 		m.playbackErrors().resumeLoading(job.snap.URI)
 	}
-	r.job = job
+	r.job, r.forgot = job, true
+	r.owed = !job.load && r.pending(m) && !r.away && utils.GetConfig().Session.Resume
 	if wait == isReady {
 		return r.proceed(m, job)
 	}
@@ -257,7 +308,7 @@ func (r *reloadState) start(m *Model, wait readiness) tea.Cmd {
 
 // ready: the daemon can take commands.
 func (r *reloadState) ready(m *Model, msg reloadReadyMsg) tea.Cmd {
-	if msg.job != r.job { // cancelled or replaced while waiting
+	if msg.job != r.job || msg.job.sent { // cancelled, replaced or already sent
 		return nil
 	}
 	return r.proceed(m, msg.job)
@@ -266,6 +317,10 @@ func (r *reloadState) ready(m *Model, msg reloadReadyMsg) tea.Cmd {
 // proceed restores the settings, then loads the track, in this order: the
 // daemon applies the output and repeat mode to the track it loads.
 func (r *reloadState) proceed(m *Model, job *reloadJob) tea.Cmd {
+	job.sent = true
+	if !job.load && !r.pending(m) {
+		r.forgetShuffle(m)
+	}
 	cmds := slices.Clone(job.restore)
 	p := m.player
 	return tea.Sequence(append(cmds, func() tea.Msg {
@@ -286,4 +341,13 @@ func (r *reloadState) ended(msg reloadEndedMsg) {
 	if msg.job == r.job {
 		r.done()
 	}
+}
+
+// tick reloads the track a pending play request held back.
+func (r *reloadState) tick(m *Model) tea.Cmd {
+	if !r.owed || r.job != nil || r.pending(m) {
+		return nil
+	}
+	r.owed = false
+	return r.start(m, waitReady)
 }

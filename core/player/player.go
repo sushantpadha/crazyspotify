@@ -170,6 +170,13 @@ func (p *Player) Shuffle(ctx context.Context, shuffle bool) error {
 	return nil
 }
 
+// ForgetShuffle drops the cached shuffle state: a restarted daemon has it off.
+func (p *Player) ForgetShuffle() {
+	p.mu.Lock()
+	p.shuffled = false
+	p.mu.Unlock()
+}
+
 func (p *Player) Shuffled() bool {
 	if p == nil {
 		return false
