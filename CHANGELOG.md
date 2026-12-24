@@ -29,12 +29,18 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 - Changing the theme also recolours the song line and the info strip at once. (#31)
 - Opening the filter again shows every page of the list at once. (#29)
 - Adding songs to a playlist is no longer retried after a dropped connection, which could add them twice. (#23)
+- Creating a playlist is no longer retried after a dropped connection, which could create it twice. (#38)
 - Adding a song to the pinned playlist through the `+` picker refreshes the pinned column. (#24)
 - After a lost connection to the daemon, history and resume pick up the song that is playing now, and the gap does not count as listening. (#29)
 - History, Recent contexts, resume and the queue header know which album or playlist is playing. (#18)
 - The player timer and synced lyrics catch up after the app stalls or loses its connection to the daemon. (#16)
 - Filtering a playlist after removing or moving a song shows the current songs. (#19)
 - A library page dropped from the cache is no longer written back by a refresh already running. (#13)
+- When the daemon closes the event connection cleanly, for example on shutdown, the app reconnects. Before, it got no more events and history kept counting. (#39)
+- After a reconnect the app keeps asking the daemon until it knows which song is playing. With no session it stops the timer. (#40)
+- Pressing enter or `y` twice quickly no longer creates a playlist or deletes one twice. A late add question no longer covers another prompt. (#41)
+- Auto-add and `+` on the same song no longer add it twice. After a failed create, the playlist shows if it was made. (#41)
+- A bad `ui.art_file` error no longer hides the title of the next song you play. (#41)
 
 ## [0.2.0] - 2026-12-17
 

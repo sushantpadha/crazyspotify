@@ -169,12 +169,13 @@ func (l *LibrespotApiClient) PlaylistContains(ctx context.Context, playlistURI s
 }
 
 // PlaylistCreate makes an empty private playlist at the top of the library and
-// returns its URI. Like the other playlist writes it is never retried on 5xx.
+// returns its URI. It is sent once and never retried, on any failure: a request
+// whose answer was lost may already have created the playlist.
 func (l *LibrespotApiClient) PlaylistCreate(ctx context.Context, name string) (string, int) {
 	raw, _ := json.Marshal(models.PlaylistCreateRequest{Name: name})
-	resp, err := l.doRequestRetry(ctx, http.MethodPost, playlistCreatePath, raw, false)
-	if err != nil {
-		return "", http.StatusInternalServerError
+	resp, code := l.doOnceResponse(ctx, playlistCreatePath, raw)
+	if resp == nil {
+		return "", code
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode >= http.StatusBadRequest || resp.StatusCode == http.StatusNoContent {

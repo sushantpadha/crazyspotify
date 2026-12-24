@@ -50,6 +50,7 @@ v0.3.0 work is tracked in issue #17. Lanes run in this order, each merged into `
 | K Known limits | `limits` | #27, #28, #9, #29 | #29 beside #27; #9 after #28 (both touch song moves) | in `next` |
 | T Themes | `themes` | #15, #30, #31 | none; do not ship #30 without #31 | in `next` |
 | V Album art | `art` | #32, #33, #34, #35 | #34 and #35 after #33 | in `next` |
+| K Leftovers | `leftovers` | #38, #39, #40, #41 | #38 beside #39; #40 beside #41 | in `next` |
 
 #14 closed with #27 and #28.
 

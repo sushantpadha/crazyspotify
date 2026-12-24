@@ -198,7 +198,7 @@ Press `?` in the app for the same list.
 | `t` | pin a playlist in full screen |
 | `A` | auto-add autoplayed songs to the pinned playlist, on or off |
 | `R` | in the Recent tab, switch songs / playlists / every play |
-| `m` | in Played, start or end a run of songs |
+| `m` | in Played, start or end a run of songs; then `x` drops or restores a row and `esc` clears the run |
 | `y` / `v` / `z` | lyrics / visualizer / zen mode |
 | `o` | output device |
 | `,` | settings |
