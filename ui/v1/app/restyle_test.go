@@ -11,7 +11,7 @@ import (
 // switchTheme picks name in the , menu and closes it.
 func (h *harness) switchTheme(name string) {
 	h.t.Helper()
-	h.Key(",")
+	h.openSettings()
 	for i := 0; utils.GetConfig().Theme.Name != name; i++ {
 		if i == len(utils.ThemeNames()) {
 			h.t.Fatalf("theme %q not reached from the menu", name)
