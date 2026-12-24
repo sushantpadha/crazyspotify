@@ -111,6 +111,7 @@ func configFields(c *AppConfig) []configField {
 		strField("ui.panel_width", &c.UI.PanelWidth),
 		strField("ui.art_mode", &c.UI.ArtMode),
 		strField("ui.art_file", &c.UI.ArtFile),
+		strField("skins.dir", &c.Skins.Dir),
 	}
 }
 

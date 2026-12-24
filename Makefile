@@ -3,7 +3,7 @@ DAEMON := $(CURDIR)/target/crazyspotify-librespot
 LDFLAGS := $(if $(wildcard $(DAEMON)),-ldflags "-X github.com/sushantpadha/crazyspotify/buildinfo.PackagedDaemonPath=$(DAEMON)")
 
 run:
-	go run $(LDFLAGS) ./cmd/crazyspotify/main.go
+	SKINS_DIR=$(CURDIR)/.skins go run $(LDFLAGS) ./cmd/crazyspotify/main.go
 
 build:
 	mkdir -p target

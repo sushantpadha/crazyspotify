@@ -59,6 +59,9 @@ type ThemeConfig struct {
 
 var hexColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 
+// IsHexColor reports whether s is "#rrggbb".
+func IsHexColor(s string) bool { return hexColor.MatchString(s) }
+
 // normalizeThemeConfig falls back to the default theme for an unknown name and
 // drops overrides that are not #rrggbb, recording a warning for each.
 func normalizeThemeConfig(tc ThemeConfig) ThemeConfig {
