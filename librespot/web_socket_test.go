@@ -2,6 +2,7 @@ package librespot
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"sync/atomic"
@@ -235,5 +236,44 @@ func TestEventSocketRetriesAfterAConnectionAtTheBaseDelay(t *testing.T) {
 	// 200 ms apart gives about 15; doubling to 3 s gives 5
 	if n := conns.Load(); n < 10 {
 		t.Fatalf("%d connections in 3 s, want at least 10", n)
+	}
+}
+
+// active and inactive reach the app and leave the context tracker alone.
+func TestEventSocketForwardsActiveAndInactive(t *testing.T) {
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		conn, err := websocket.Accept(w, r, nil)
+		if err != nil {
+			t.Errorf("websocket.Accept() error = %v", err)
+			return
+		}
+		defer conn.Close(websocket.StatusNormalClosure, "done")
+		for _, env := range []models.EventEnvelope{
+			{Type: models.EventTypePlaying, Data: rawJSON(t, `{"context_uri":"spotify:album:a","uri":"spotify:track:t"}`)},
+			{Type: models.EventTypeInactive},
+			{Type: models.EventTypeActive},
+			{Type: models.EventTypeMetadata, Data: rawJSON(t, `{"uri":"spotify:track:t"}`)},
+		} {
+			if err := wsjson.Write(r.Context(), conn, env); err != nil {
+				t.Errorf("wsjson.Write(%s) error = %v", env.Type, err)
+			}
+		}
+	})
+	server := httptest.NewServer(handler)
+	defer server.Close()
+
+	socket := newEventSocket(server.URL)
+	_ = socket.connectAndRead()
+	var got []models.EventType
+	for range 4 {
+		ev := readBufferedEvent(t, socket)
+		got = append(got, ev.Type)
+		if ev.Type == models.EventTypeMetadata && ev.Metadata.ContextURI != "spotify:album:a" {
+			t.Fatalf("context after active/inactive = %q", ev.Metadata.ContextURI)
+		}
+	}
+	want := []models.EventType{models.EventTypePlaying, models.EventTypeInactive, models.EventTypeActive, models.EventTypeMetadata}
+	if fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Fatalf("events = %v, want %v", got, want)
 	}
 }
