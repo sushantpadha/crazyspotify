@@ -82,13 +82,18 @@ they are heard.
   comments. "Reset all" removes the keys instead of writing defaults. Auth, ports, daemon command,
   hooks and log level stay file-only.
 - Themes: `default`, `gruvbox`, `mono`, plus `catppuccin`, `catppuccin-latte`, `nord`, `dracula`,
-  `tokyo-night`, `rose-pine`, `rose-pine-dawn`, `solarized-dark` and `solarized-light`. The first
-  three keep the terminal's background; the other nine paint their own while the app runs. `default`
+  `tokyo-night`, `rose-pine`, `rose-pine-dawn`, `solarized-dark` and `solarized-light`, then
+  `overworld`, `nether`, `the-end`, `deep-dark` and `cherry-grove`. The first three keep the
+  terminal's background; the others paint their own while the app runs. `default`
   renders byte-identical to upstream except for failed-action messages. Bad theme config warns and
   falls back; it never fails startup.
 - Text is at least 5:1 against a painted background and every other colour at least 3:1. The
   `solarized-light` text is one step darker than the published colour for this, and visualizer
   gradients are adjusted to 3:1. *(orchestrator)*
+- The last five themes are inspired by Minecraft and change colours only. Their names and the website
+  don't use the word as a title, and nothing is copied from the game: Mojang's guidelines count its
+  textures and font as brand assets. The website uses Monocraft, an open-licensed font. The look
+  should make sense to someone who has never played.
 - Failed actions show in the error colour in every theme. `mono` shows errors in reverse video.
   Refusals such as "Can't move there" stay plain. *(orchestrator)*
 - Cassette style `classic`, `minimal` or `art`. Panel width narrow 22 columns, medium 30, wide

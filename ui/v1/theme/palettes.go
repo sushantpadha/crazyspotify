@@ -72,4 +72,26 @@ var palettes = []palette{
 		"#657b83", "#576d74", "#002b36", "#1f7a73", "#1a6ea8", "#8a6800", "#b84312",
 		"#637200", "#c62a27", "#1a6ea8", "#b12c6c", "#eee8d5", "#637200",
 	}},
+	// Inspired by places in Minecraft. The colours start from its blocks and are
+	// adjusted for contrast.
+	{utils.ThemeOverworld, "#1f1710", [13]string{
+		"#a08a70", "#e6d9c3", "#ffffff", "#7fc24a", "#5b9a3a", "#fce448", "#bd985f",
+		"#80ff20", "#ff6a55", "#65d5ec", "#c9a06a", "#2f2217", "#6fae3e",
+	}},
+	{utils.ThemeNether, "#210b0b", [13]string{
+		"#a87870", "#f3d9c4", "#fff4e0", "#ff9a3c", "#d9621e", "#fcdc74", "#d04c0d",
+		"#4fd0b8", "#ff5c5c", "#3cc4c0", "#e0787a", "#3a1212", "#2fb0a8",
+	}},
+	{utils.ThemeTheEnd, "#150f1f", [13]string{
+		"#8a7c9e", "#e6e4c2", "#fbfbdc", "#dce4a4", "#b48ab4", "#e79cf0", "#c09a6a",
+		"#7fd6a8", "#ff6f7f", "#5fc9b4", "#c58ad0", "#2a1c38", "#b57fd0",
+	}},
+	{utils.ThemeDeepDark, "#0a1216", [13]string{
+		"#5f7f88", "#c5d8d8", "#f2fff9", "#29dfeb", "#11a0a8", "#d4d4b4", "#0f8a92",
+		"#4be3b0", "#ff6b6b", "#5fb8ff", "#7fd6d0", "#06262c", "#11b6b9",
+	}},
+	{utils.ThemeCherryGrove, "#fdeef3", [13]string{
+		"#85606c", "#4a2c36", "#2a141c", "#b03a78", "#a84070", "#54701c", "#9a5a48",
+		"#3f7a2a", "#c0202c", "#2b6a94", "#8f4468", "#f9dbe6", "#c4588f",
+	}},
 }
