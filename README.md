@@ -256,6 +256,14 @@ make daemon build
 ./target/crazyspotify
 ```
 
+`make try` does all of this in one step and starts the app. To try a branch, clone it into its own
+folder:
+
+```sh
+git clone -b <branch> https://github.com/sushantpadha/crazyspotify.git crazyspotify-try
+cd crazyspotify-try && make try
+```
+
 `make demo` runs the app against a fake Spotify with a made-up library, so you can try it
 without an account. Every option is in [docs/configuration.md](docs/configuration.md).
 
