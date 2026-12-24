@@ -208,6 +208,7 @@ func (m *Model) handlePlayTrackRequest(request common.MediaRequest) tea.Cmd {
 		return m.mediaCenter.SetStatus(request.PanelKind, "Player not ready")
 	}
 	m.mediaCenter.SetDisplay("Loading...")
+	m.noticeHeld = false // the new song's title may draw
 	m.playerReady = false
 	m.playing = false
 	m.mediaCenter.CloseLibrary()

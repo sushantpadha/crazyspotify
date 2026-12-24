@@ -9,6 +9,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/sushantpadha/crazyspotify/core/library"
 	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/playedrun"
 	"github.com/sushantpadha/crazyspotify/core/playlistedit"
 	"github.com/sushantpadha/crazyspotify/ui/v1/overlay"
 )
@@ -62,6 +63,7 @@ type playlistAddedMsg struct {
 	uri, name string
 	err       error
 	created   bool // the playlist was made for this add
+	already   bool // the re-check found the song there
 }
 
 func (f *playlistFeature) key(m *Model, msg tea.KeyPressMsg) (tea.Cmd, bool) {
@@ -164,6 +166,8 @@ func (f *playlistFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 			m.showError(fmt.Sprintf("Created %s, but couldn't add the song", msg.name))
 		} else if msg.err != nil {
 			m.showActionError("Add to playlist", msg.err)
+		} else if msg.already {
+			m.showNotice("Already in " + msg.name)
 		} else {
 			m.showNotice("Added to " + msg.name)
 			return m.reloadPinned(msg.uri), true
@@ -192,7 +196,7 @@ func (f *playlistFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 			m.overlay.Ask(fmt.Sprintf("Already in %s, add again?", msg.Row.Label), msg.Row)
 			return nil, true
 		}
-		return f.add(m, msg.Row), true
+		return f.add(m, msg.Row, true), true
 	case overlay.InputMsg:
 		if msg.Overlay != newPlaylistOverlayID {
 			return nil, false
@@ -212,7 +216,7 @@ func (f *playlistFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 			return nil, false
 		}
 		if msg.Yes && m.overlayOpen(playlistOverlayID) { // not a second y
-			return f.add(m, msg.Row), true
+			return f.add(m, msg.Row, false), true
 		}
 		return nil, true
 	default:
@@ -249,20 +253,21 @@ func (f *playlistFeature) create(m *Model, name string) tea.Cmd {
 		case pick != nil:
 			return pick(uri, name, true)
 		}
-		return addSongCmd(m, uri, name, track, true)
+		return addSongCmd(m, uri, name, track, true, false)
 	})
 }
 
-func (f *playlistFeature) add(m *Model, row overlay.Row) tea.Cmd {
+// add sends the song; check re-asks the daemon under the playedrun lock, unless
+// the user said yes to a duplicate or the playlist is new.
+func (f *playlistFeature) add(m *Model, row overlay.Row, check bool) tea.Cmd {
 	m.closeOverlay()
-	return addSongCmd(m, row.ID, row.Label, f.trackURI, false)
+	return addSongCmd(m, row.ID, row.Label, f.trackURI, false, check)
 }
 
-func addSongCmd(m *Model, uri, name, track string, created bool) tea.Cmd {
+func addSongCmd(m *Model, uri, name, track string, created, check bool) tea.Cmd {
 	p := m.player
 	return func() tea.Msg {
-		ctx, cancel := context.WithTimeout(context.Background(), playlistTimeout)
-		defer cancel()
-		return playlistAddedMsg{uri, name, p.PlaylistAddTracks(ctx, uri, []string{track}), created}
+		res := playedrun.Add(p, playlistTimeout, uri, []string{track}, check)
+		return playlistAddedMsg{uri, name, res.Err, created, res.Err == nil && res.ToAdd == 0}
 	}
 }

@@ -37,6 +37,9 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 - Filtering a playlist after removing or moving a song shows the current songs. (#19)
 - A library page dropped from the cache is no longer written back by a refresh already running. (#13)
 - When the daemon closes the event connection cleanly, for example on shutdown, the app reconnects. Before, it got no more events and history kept counting. (#39)
+- Pressing enter or `y` twice quickly no longer creates a playlist or deletes one twice. A late add question no longer covers another prompt. (#41)
+- Auto-add and `+` on the same song no longer add it twice. After a failed create, the playlist shows if it was made. (#41)
+- A bad `ui.art_file` error no longer hides the title of the next song you play. (#41)
 
 ## [0.2.0] - 2026-12-17
 
