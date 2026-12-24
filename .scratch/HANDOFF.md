@@ -10,7 +10,7 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 ## State (2026-12-23)
 
 - **v0.2.0 is released.** Daemon tag `v0.8.0-crazyspotify.2` (`ddd5f02`).
-- **v0.3.0 is built and waits for the user.** Lanes H, K, T and V are merged into the branch `v0.3.0` and
+- **v0.3.0 is built and waits for the user.** Lanes H, K, T and V are merged into the branch `next` and
   its tests pass. It is not on `main`. What it does is in `DECISIONS.md` and `CHANGELOG.md`.
 - It needs no daemon change, so the daemon pin stays.
 - `make qa-live` runs `qa/live/scenarios/` against the real daemon. Ask the user before every run.
@@ -18,12 +18,12 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 ## Next steps
 
 1. The user goes through "Try this" below. Fix what they find on `t/<lane><NN>-<slug>` branches from
-   `v0.3.0`.
+   `next`.
 2. Close #13, #16, #18 and #19 once the user has tried them. #16 also needs a `make qa-live S=02` run
    (ask first).
 3. The user decides on #36 (large now-playing view, colours from the cover) and #37 (autoplay stops when a
    station ends; needs a daemon change). #4 is parked.
-4. Release, only on an explicit yes: merge `v0.3.0` into `main`, then `docs/distribution.md`. Update
+4. Release, only on an explicit yes: merge `next` into `main`, then `docs/distribution.md`. Update
    `docs/index.html` and the screenshots first.
 
 ## The user's rules for v0.3.0
@@ -37,9 +37,9 @@ The user gave these for the build. The limits on `main`, tags, releases, workflo
 - Read every diff before merging it, and run the full tests after each merge.
 - When the lane's tickets are in: try the features in the demo build through tmux, run the `code-review`
   skill at medium on the lane, and do one fix round with Sonnet subagents.
-- Merge the lane into `v0.3.0` and push. Close its tickets with a comment naming the merge commit. Update
+- Merge the lane into `next` and push. Close its tickets with a comment naming the merge commit. Update
   #17, ROADMAP, DECISIONS, CHANGELOG and this file, and add to "Try this".
-- Pushing `v0.3.0`, `lane/*`, `t/*` and the session's own branch is allowed. So is commenting on, closing and
+- Pushing `next`, `lane/*`, `t/*` and the session's own branch is allowed. So is commenting on, closing and
   updating issues in this repo.
 - Never without asking first: merge or push to `main`, open a pull request, push to `upstream`, tag,
   release, run a GitHub Actions workflow, change the daemon repo, run `make qa-live`.
