@@ -7,29 +7,40 @@ Read this first in a fresh session, then `CLAUDE.md`. `.scratch/ROADMAP.md` has 
 
 You are the orchestrator. The user decides features and UX only. You own everything technical.
 
-## State (2026-12-23)
+## State (2026-12-24)
 
 - **v0.2.0 is released.** Daemon tag `v0.8.0-crazyspotify.2` (`ddd5f02`).
-- **v0.3.0 is built and waits for the user.** Lanes H, K, T and V are merged into the branch `next` and
-  its tests pass. It is not on `main`. What it does is in `DECISIONS.md` and `CHANGELOG.md`.
-- It needs no daemon change, so the daemon pin stays.
-- `make qa-live` runs `qa/live/scenarios/` against the real daemon. Ask the user before every run.
+- **v0.3.0 is built, not released.** Lanes H, K, T and V are on the branch `next` and its tests pass. It is
+  not on `main`. What it does is in `DECISIONS.md` and `CHANGELOG.md`.
+- The next session runs on the user's own computer, for the real daemon and account.
+- Work on `next`. Never use the name `v0.3.0` for a branch: it clashes with the tag. Local tags `v0.2.0` to
+  `v0.6.1` can come from lazyspotify (`docs/distribution.md`), so check `git ls-remote --tags origin`.
+
+## What the user decided (2026-12-24)
+
+- Finish everything below, then release v0.3.0. No v0.4.0 split and no new features.
+- #36 (large now-playing view, colours from the cover) is dropped. #4 stays parked.
+- #13 is closed on its tests.
+- #37 (autoplay stops when a station ends) is fixed only if it is seen to happen. The daemon repo may then be
+  changed, on a branch pushed to `fork`. A daemon tag still needs a yes.
+- `make qa-live` may run for #16. Ask right before each run, since it plays music.
 
 ## Next steps
 
-1. The user goes through "Try this" below. Fix what they find on `t/<lane><NN>-<slug>` branches from
-   `next`.
-2. Close #13, #16, #18 and #19 once the user has tried them. #16 also needs a `make qa-live S=02` run
-   (ask first).
-3. The user decides on #36 (large now-playing view, colours from the cover) and #37 (autoplay stops when a
-   station ends; needs a daemon change). #4 is parked.
-4. Release, only on an explicit yes: merge `next` into `main`, then `docs/distribution.md`. Update
-   `docs/index.html` and the screenshots first.
+1. Fix two leftovers that can harm data, as tickets: creating a playlist is retried on transport errors, so
+   it could create two; a normal socket close leaves history's clock running.
+2. Review the lanes' fix rounds (H07, H08, K05, K06, T04, V06), which no review covered.
+3. With the user, on the real account: #18, #19, #16 (`make qa-live S=02`), #37 (9 in "Try this"),
+   auto-add (4), and Ghostty (11). Fix what fails and close what passes.
+4. Prepare the release: themes in `docs/index.html`, new screenshots and an album art one
+   (`make demo-assets`, needs `vhs`), manifest version 0.3.0, `debian/changelog`, the date in
+   `CHANGELOG.md`. Run `/unslop` on the text. The daemon pin changes only if #37 did.
+5. Stop. Show the user the exact commands from `docs/distribution.md` and wait for a yes to merge into
+   `main` and release v0.3.0.
 
 ## The user's rules for v0.3.0
 
-The user gave these for the build. The limits on `main`, tags, releases, workflows, the daemon repo and
-`make qa-live` still hold.
+The user gave these for the build. Where "What the user decided" above differs, it wins.
 
 - Each ticket goes to its own Sonnet 5.6 subagent (`model: sonnet`) in its own worktree on
   `t/<lane><NN>-<slug>`. It gets the issue text, the spec path and the worktree path. It works test-first and
@@ -46,7 +57,7 @@ The user gave these for the build. The limits on `main`, tags, releases, workflo
 - Decide technical questions yourself. If a choice changes what the user sees and the spec does not cover it,
   take the simplest option and mark it "(orchestrator)" in DECISIONS. If a ticket fails twice, leave it out,
   say why on its issue, and go on with what does not depend on it.
-- Skip #4, #36 and #37. Leave #13, #16, #18 and #19 open until the user has tried the fixes.
+- Skip #4. Leave #16, #18 and #19 open until the user has tried the fixes.
 - At the end: a short summary of what is done, what is not and why, what was decided for the user, and what
   to try. Then stop.
 

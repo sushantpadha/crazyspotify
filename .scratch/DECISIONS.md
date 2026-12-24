@@ -112,7 +112,7 @@ they are heard.
 - A bad file shows one notice for 3 s, which a new song does not cover, and the record in place of the
   cover. *(orchestrator)*
 - An edited art file is read again when the style is switched off and on. *(orchestrator)*
-- Not done: the large now-playing view and colours from the cover (#36).
+- The user turned down a large now-playing view and theme colours taken from the cover (#36).
 
 ## Full screen
 
