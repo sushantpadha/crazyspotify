@@ -79,7 +79,8 @@ they are heard.
 ## Settings and look
 
 - The website and other publicity take their inspiration from Minecraft. The tool itself ships in a
-  neutral style, and Minecraft does not set its defaults.
+  neutral style, and Minecraft does not set its defaults. The five Minecraft-inspired themes ship in
+  v0.3.1 as optional themes.
 - A theme is colours only. A skin is a whole look: a theme plus cassette, art, visualizer and lyrics
   style. Minecraft, Catppuccin and other styled looks come later as skins that the user picks (#43).
 - `,` opens a settings overlay. Changes apply at once and are written to `config.yml`, keeping
