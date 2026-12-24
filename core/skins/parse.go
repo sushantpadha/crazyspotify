@@ -10,8 +10,11 @@ import (
 
 	"github.com/sushantpadha/crazyspotify/core/art"
 	"github.com/sushantpadha/crazyspotify/core/utils"
+	"github.com/sushantpadha/crazyspotify/core/textutil"
 	"go.yaml.in/yaml/v3"
 )
+
+var errNoVersion = errors.New("not a skin file: it has no `skin: 1` line")
 
 var artTypes = []string{"png", "jpg", "txt", "ans"}
 
@@ -21,13 +24,19 @@ type parser struct {
 }
 
 func (p *parser) skip(format string, a ...any) {
-	p.skipped = append(p.skipped, fmt.Sprintf(format, a...))
+	p.skipped = append(p.skipped, textutil.StripControl(fmt.Sprintf(format, a...)))
 }
 
 // Parse reads a skin file. Only known keys with valid values are taken; the
-// rest is named in skipped. A newer format version or a file that is not a
-// YAML map is an error. It never panics on hostile input.
+// rest is named in skipped. A missing, non-integer or newer `skin:` version,
+// or a file that is not a YAML map, is an error. Skipped items and errors
+// carry no control characters. It never panics on hostile input.
 func Parse(data []byte) (l Look, skipped []string, err error) {
+	defer func() {
+		if err != nil {
+			err = errors.New(textutil.StripControl(err.Error()))
+		}
+	}()
 	defer func() {
 		if r := recover(); r != nil {
 			l, skipped, err = Look{}, nil, fmt.Errorf("not a skin file: %v", r)
@@ -41,7 +50,7 @@ func Parse(data []byte) (l Look, skipped []string, err error) {
 		return Look{}, nil, fmt.Errorf("not valid YAML: %w", err)
 	}
 	if doc.Kind == 0 || len(doc.Content) == 0 {
-		return Look{}, nil, nil
+		return Look{}, nil, errNoVersion
 	}
 	root := doc.Content[0]
 	if hasAlias(root) {
@@ -51,14 +60,16 @@ func Parse(data []byte) (l Look, skipped []string, err error) {
 		return Look{}, nil, errors.New("not a YAML map")
 	}
 	p := &parser{}
-	var newer error
+	var verErr error
+	seen := false
 	p.section("", root, map[string]func(*yaml.Node){
 		"skin": func(n *yaml.Node) {
 			var v int
-			if n.ShortTag() != "!!int" || n.Decode(&v) != nil || v < 1 {
-				p.skip("skin: the format version must be a number")
+			seen = true
+			if n.Kind != yaml.ScalarNode || n.ShortTag() != "!!int" || n.Decode(&v) != nil || v < 1 {
+				verErr = errors.New("not a skin file: `skin:` must be a whole number, the format version")
 			} else if v > Version {
-				newer = fmt.Errorf("format version %d is newer than this build reads (%d)", v, Version)
+				verErr = fmt.Errorf("format version %d is newer than this build reads (%d)", v, Version)
 			}
 		},
 		"theme": func(n *yaml.Node) {
@@ -101,8 +112,11 @@ func Parse(data []byte) (l Look, skipped []string, err error) {
 			})
 		},
 	})
-	if newer != nil {
-		return Look{}, nil, newer
+	if !seen {
+		return Look{}, nil, errNoVersion
+	}
+	if verErr != nil {
+		return Look{}, nil, verErr
 	}
 	return p.l, p.skipped, nil
 }

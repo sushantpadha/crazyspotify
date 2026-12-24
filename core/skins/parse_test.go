@@ -3,6 +3,8 @@ package skins
 import (
 	"strings"
 	"testing"
+
+	"github.com/sushantpadha/crazyspotify/core/textutil"
 )
 
 func TestParseFull(t *testing.T) {
@@ -35,8 +37,8 @@ func TestParseAbsentIsNil(t *testing.T) {
 	if err != nil || l.Cassette != nil || l.VizEnabled != nil || l.LyricsMaxLines != nil || l.ThemeColors != nil || l.Art != nil {
 		t.Fatalf("%+v %v", l, err)
 	}
-	if l, _, err := Parse(nil); err != nil || l.ThemeName != nil {
-		t.Fatalf("empty file: %+v %v", l, err)
+	if _, _, err := Parse(nil); err == nil {
+		t.Fatal("an empty file is not a skin")
 	}
 }
 
@@ -82,7 +84,7 @@ lyrics: {layout: sideways, max_lines: 51}
 }
 
 func TestParseUnquotedHexIsSkipped(t *testing.T) {
-	l, skipped, err := Parse([]byte("theme:\n  colors:\n    accent: #8ec07c\n"))
+	l, skipped, err := Parse([]byte("skin: 1\ntheme:\n  colors:\n    accent: #8ec07c\n"))
 	if err != nil || len(l.ThemeColors) != 0 || len(skipped) != 1 {
 		t.Fatalf("%+v %q %v", l, skipped, err)
 	}
@@ -95,7 +97,7 @@ func TestParseArtFile(t *testing.T) {
 		".hidden.png": false, "x.exe": false, "noext": false, "skin:other": false, "~/x.png": false, "a..b.png": false,
 		`c:\x.png`: false, "": false,
 	} {
-		l, skipped, err := Parse([]byte("ui:\n  art_file: '" + v + "'\n"))
+		l, skipped, err := Parse([]byte("skin: 1\nui:\n  art_file: '" + v + "'\n"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -109,9 +111,37 @@ func TestParseNewerVersion(t *testing.T) {
 	if _, _, err := Parse([]byte("skin: 2\n")); err == nil || !strings.Contains(err.Error(), "newer") {
 		t.Fatalf("err %v", err)
 	}
-	_, skipped, err := Parse([]byte("skin: soon\n"))
-	if err != nil || len(skipped) != 1 {
-		t.Fatalf("%v %v", skipped, err)
+}
+
+func TestParseNeedsAVersion(t *testing.T) {
+	for name, in := range map[string]string{
+		"missing": "theme: {name: nord}\n", "word": "skin: soon\n", "float": "skin: 1.5\n",
+		"zero": "skin: 0\n", "map": "skin: {a: b}\n", "empty": "", "comment": "# nothing\n",
+	} {
+		if l, _, err := Parse([]byte(in)); err == nil || !strings.Contains(err.Error(), "not a skin file") || l.ThemeName != nil {
+			t.Errorf("%s: %+v %v", name, l, err)
+		}
+	}
+}
+
+func TestParseCleansControlCharacters(t *testing.T) {
+	in := "skin: 1\n\"bo\\e[31mgus\\a\": 1\ntheme: {name: \"x\\e]0;pwn\\a\"}\nlyrics: {\"l\\e[2Jay\": 1}\n"
+	_, skipped, err := Parse([]byte(in))
+	if err != nil || len(skipped) < 3 {
+		t.Fatalf("%q %v", skipped, err)
+	}
+	for _, sk := range skipped {
+		if clean(sk) != sk {
+			t.Errorf("control characters in %q", sk)
+		}
+	}
+	_, _, err = Parse([]byte("skin: \"9\\e[2J\"\n"))
+	if err == nil || clean(err.Error()) != err.Error() {
+		t.Fatalf("%q", err)
+	}
+	_, _, err = Parse([]byte("a: \"x\\e[2J\"\n\tb"))
+	if err == nil || clean(err.Error()) != err.Error() {
+		t.Fatalf("%q", err)
 	}
 }
 
@@ -155,14 +185,14 @@ func TestParseBadArt(t *testing.T) {
 		"oversized":      "{type: png, data: " + b64(make([]byte, 2<<20+1)) + "}",
 		"not a map":      "[1, 2]",
 	} {
-		l, skipped, err := Parse([]byte("art: " + a + "\n"))
+		l, skipped, err := Parse([]byte("skin: 1\nart: " + a + "\n"))
 		if err != nil || l.Art != nil || len(skipped) != 1 {
 			t.Errorf("%s: art %v skipped %q err %v", name, l.Art, skipped, err)
 		}
 	}
 	// Text art, wrapped base64 across lines.
 	enc := b64([]byte("hello\nworld\n"))
-	l, _, err := Parse([]byte("art:\n  type: txt\n  data: |\n    " + enc[:8] + "\n    " + enc[8:] + "\n"))
+	l, _, err := Parse([]byte("skin: 1\nart:\n  type: txt\n  data: |\n    " + enc[:8] + "\n    " + enc[8:] + "\n"))
 	if err != nil || l.Art == nil || l.Art.Type != "txt" {
 		t.Fatalf("%+v %v", l.Art, err)
 	}
@@ -189,5 +219,7 @@ func TestEncodeRoundTrip(t *testing.T) {
 		t.Fatalf("empty look: %q", data)
 	}
 }
+
+func clean(s string) string { return textutil.StripControl(s) }
 
 func bytesEqual(a, b []byte) bool { return string(a) == string(b) }

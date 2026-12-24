@@ -401,3 +401,28 @@ func (h *harness) openSettings() {
 	h.Key(",")
 	h.Key("down")
 }
+
+func TestSkinNoticeHasNoControlCharacters(t *testing.T) {
+	h := newHarness(t, 120, 40)
+	if err := os.MkdirAll(skins.Dir(), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	body := "skin: 1\ntheme: {name: gruvbox}\n\"bo\\e]0;pwn\\a\\e[2Jgus\": 1\n"
+	if err := os.WriteFile(filepath.Join(skins.Dir(), "evil.yml"), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	h.Key(",")
+	stepTo(t, h, "l", "evil")
+	n := h.m.mediaCenter.Notice()
+	if !strings.Contains(n, "Skipped") || !strings.Contains(n, "bogus") && !strings.Contains(n, "bo") {
+		t.Fatalf("notice = %q", n)
+	}
+	for _, r := range n {
+		if r < ' ' || r == 0x7f {
+			t.Fatalf("control character in notice %q", n)
+		}
+	}
+	if strings.Contains(n, "\x1b") || strings.Contains(h.rawView(), "pwn\x07") {
+		t.Fatalf("escape reached the screen: %q", n)
+	}
+}

@@ -13,6 +13,7 @@ import (
 	"sync"
 
 	"github.com/sushantpadha/crazyspotify/core/art"
+	"github.com/sushantpadha/crazyspotify/core/textutil"
 	"github.com/sushantpadha/crazyspotify/core/utils"
 )
 
@@ -115,7 +116,7 @@ func Load(name string) (Skin, error) {
 	p := path(name)
 	data, err := art.ReadRegular(p, MaxBytes)
 	if err != nil {
-		return Skin{}, fmt.Errorf("skin %s: %w", name, err)
+		return Skin{}, cleanErr{fmt.Errorf("skin %s: %w", name, err)}
 	}
 	l, skipped, err := Parse(data)
 	if err != nil {
@@ -127,6 +128,12 @@ func Load(name string) (Skin, error) {
 	}
 	return s, nil
 }
+
+// cleanErr shows its error without control characters and still unwraps.
+type cleanErr struct{ error }
+
+func (e cleanErr) Error() string { return textutil.StripControl(e.error.Error()) }
+func (e cleanErr) Unwrap() error { return e.error }
 
 // fileArt is the art file the skin names in the skins directory, or "".
 func (l Look) fileArt() string {

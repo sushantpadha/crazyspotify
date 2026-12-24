@@ -43,8 +43,12 @@ func pngBytes(t *testing.T, w, h int) []byte {
 
 func b64(b []byte) string { return base64.StdEncoding.EncodeToString(b) }
 
+// writeSkin writes a skin file; a body without a `skin:` line gets `skin: 1`.
 func writeSkin(t *testing.T, name, body string) string {
 	t.Helper()
+	if !strings.HasPrefix(body, "skin:") {
+		body = "skin: 1\n" + body
+	}
 	p := filepath.Join(Dir(), name+".yml")
 	if err := os.MkdirAll(Dir(), 0o755); err != nil {
 		t.Fatal(err)
