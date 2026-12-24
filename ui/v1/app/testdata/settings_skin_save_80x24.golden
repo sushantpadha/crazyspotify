@@ -1,0 +1,24 @@
+
+          ╭──────────────────────────────────────────────────────────╮
+          │ Settings                                                 │
+          │                                                          │
+          │     Lyrics                 off                           │
+          │     Lyrics layout          ‹ truncate ›                  │
+          │     Lyrics lines (0 = all) ‹ 0 ›                         │
+          │     Visualizer             on                            │
+          │     Visualizer colours     ‹ solid ›                     │
+          │     Cassette style         ‹ classic ›                   │
+          │     Cover images           ‹ auto ›                      │
+          │     Side panel width       ‹ medium ›                    │
+          │     Resume last session    on                            │
+          │     Listening history      on                            │
+          │     Seek step (ms)         ‹ 5000 ›                      │
+          │     Volume step            ‹ 20 ›                        │
+          │     Clear cache                                          │
+          │ >   Save as skin                                         │
+          │     Reset all to defaults                                │
+          │                                                          │
+          │ Saves to ~/.config/crazyspotify/skins                    │
+          │ h/l change  enter toggle  esc close                      │
+          ╰──────────────────────────────────────────────────────────╯
+                  ? toggle help • ctrl+c quit • P cycle panel

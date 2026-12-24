@@ -6,10 +6,15 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/sushantpadha/crazyspotify/core/art"
 	"github.com/sushantpadha/crazyspotify/core/logger"
+	"github.com/sushantpadha/crazyspotify/core/skins"
 	"github.com/sushantpadha/crazyspotify/ui/v1/player"
 )
 
-const artFileNotice = "Couldn't load ui.art_file, see the log"
+const (
+	artFileNotice = "Couldn't load ui.art_file, see the log"
+	skinArtNotice = "Couldn't load the skin's art, see the log"
+	skinArtPrefix = "skin:"
+)
 
 // The built-in pieces ui.art_file can name in place of a path.
 var builtinArt = map[string]player.Picture{"vinyl": player.Vinyl{}, "cd": player.CD{}}
@@ -42,7 +47,13 @@ func (o *ownArt) set(value string, gen int) tea.Cmd {
 		return nil
 	}
 	return func() tea.Msg {
-		file, err := art.ReadFile(value)
+		var file art.File
+		var err error
+		if strings.HasPrefix(value, skinArtPrefix) {
+			file, err = skins.ResolveArt(value)
+		} else {
+			file, err = art.ReadFile(value)
+		}
 		switch {
 		case err != nil:
 			return ownArtMsg{gen: gen, err: err}
@@ -53,6 +64,10 @@ func (o *ownArt) set(value string, gen int) tea.Cmd {
 	}
 }
 
+// forget drops the loaded picture, so that the next set reads the value again
+// even when it is the same: a skin saved again keeps its name.
+func (o *ownArt) forget() { o.value, o.picture, o.warned = "", nil, "" }
+
 // warn reports a bad file once; the vinyl stays.
 func (o *ownArt) warn(m *Model, err error) {
 	if o.warned == o.value {
@@ -61,5 +76,9 @@ func (o *ownArt) warn(m *Model, err error) {
 	o.warned = o.value
 	// Error, so that it is in the log at the default level.
 	logger.Log.Error().Err(err).Str("ui.art_file", o.value).Msg("loading the art file failed")
+	if strings.HasPrefix(o.value, skinArtPrefix) {
+		m.holdError(skinArtNotice)
+		return
+	}
 	m.holdError(artFileNotice)
 }

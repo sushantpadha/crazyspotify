@@ -54,7 +54,7 @@ func TestSettingsNotOpenedWhileTyping(t *testing.T) {
 
 func TestSettingsRowKinds(t *testing.T) {
 	h := newHarness(t, 120, 40)
-	h.Key(",")
+	h.openSettings()
 	h.Key("down") // lyrics
 	h.Key("down") // lyrics layout
 	h.Key("down") // lyrics lines
@@ -98,7 +98,7 @@ func TestSettingsRowKinds(t *testing.T) {
 func TestSettingsStepsApplyToTransport(t *testing.T) {
 	h := newHarness(t, 120, 40)
 	h.Emit(testSongEvent())
-	h.Key(",")
+	h.openSettings()
 	for range 12 {
 		h.Key("down")
 	}
@@ -114,14 +114,14 @@ func TestSettingsThemeAppliesLive(t *testing.T) {
 	h.Emit(testSongEvent())
 	h.Key("P") // panel open: lists and search get restyled too
 	before := h.rawView()
-	h.Key(",")
+	h.openSettings()
 	h.Key("l") // theme: default -> gruvbox
 	h.Key("esc")
 	assertGolden(t, "settings_theme_gruvbox_120x40.ansi", h.rawView())
 	if h.rawView() == before {
 		t.Fatal("screen did not change")
 	}
-	h.Key(",")
+	h.openSettings()
 	h.Key("h") // back to default: byte-identical to before
 	h.Key("esc")
 	if h.rawView() != before {
@@ -140,7 +140,7 @@ func TestSettingsChoosesEveryTheme(t *testing.T) {
 			h := newHarness(t, 80, 24)
 			h.Emit(testSongEvent())
 			h.Key("P")
-			h.Key(",")
+			h.openSettings()
 			names := utils.ThemeNames()
 			for i := 1; i <= len(names); i++ {
 				h.Key("l")
@@ -177,7 +177,7 @@ func TestSettingsKeepComments(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := newHarnessIn(t, dir, 120, 40)
-	h.Key(",")
+	h.openSettings()
 	for range 10 {
 		h.Key("down")
 	}
@@ -187,14 +187,14 @@ func TestSettingsKeepComments(t *testing.T) {
 
 func TestSettingsResetAll(t *testing.T) {
 	h := newHarness(t, 120, 40)
-	h.Key(",")
+	h.openSettings()
 	h.Key("l") // theme gruvbox
 	h.Key("down")
 	h.Key("enter") // lyrics on
 	if !utils.GetConfig().Lyrics.Enabled {
 		t.Fatal("lyrics not on")
 	}
-	for range 13 {
+	for range 14 {
 		h.Key("down")
 	}
 	h.Key("enter") // reset row asks
@@ -222,7 +222,7 @@ func TestSettingsActionRowHook(t *testing.T) {
 	settings.RegisterAction(settings.Action{ID: "test", Label: "Run test action", Run: func() (string, bool) { ran = true; return "done", false }})
 	t.Cleanup(settings.ResetActions)
 	h := newHarness(t, 120, 40)
-	h.Key(",")
+	h.openSettings()
 	for range 13 {
 		h.Key("down")
 	}
@@ -277,7 +277,7 @@ func TestSettingsMigrateLegacyOnStart(t *testing.T) {
 
 func TestSettingsLyricsNoteShown(t *testing.T) {
 	h := newHarness(t, 120, 40)
-	h.Key(",")
+	h.openSettings()
 	h.Key("down")
 	if !strings.Contains(h.View(), "lrclib.net") {
 		t.Fatalf("lyrics note missing:\n%s", h.View())

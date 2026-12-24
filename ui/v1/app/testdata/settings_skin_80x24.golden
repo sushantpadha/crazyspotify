@@ -1,0 +1,24 @@
+
+          ╭──────────────────────────────────────────────────────────╮
+          │ Settings                                                 │
+          │                                                          │
+          │ >   Skin                   ‹ default ›                   │
+          │     Theme                  ‹ default ›                   │
+          │     Lyrics                 off                           │
+          │     Lyrics layout          ‹ truncate ›                  │
+          │     Lyrics lines (0 = all) ‹ 0 ›                         │
+          │     Visualizer             on                            │
+          │     Visualizer colours     ‹ solid ›                     │
+          │     Cassette style         ‹ classic ›                   │
+          │     Cover images           ‹ auto ›                      │
+          │     Side panel width       ‹ medium ›                    │
+          │     Resume last session    on                            │
+          │     Listening history      on                            │
+          │     Seek step (ms)         ‹ 5000 ›                      │
+          │     Volume step            ‹ 20 ›                        │
+          │     Clear cache                                          │
+          │                                                          │
+          │ A whole look: theme, cassette, art, visualizer, lyrics   │
+          │ h/l change  enter toggle  esc close                      │
+          ╰──────────────────────────────────────────────────────────╯
+                  ? toggle help • ctrl+c quit • P cycle panel

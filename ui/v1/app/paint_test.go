@@ -68,7 +68,7 @@ func TestSwitchingToDefaultClearsViewColours(t *testing.T) {
 	if h.m.View().BackgroundColor == nil {
 		t.Fatal("latte does not paint")
 	}
-	h.Key(",")
+	h.openSettings()
 	for range slices.Index(utils.ThemeNames(), "catppuccin-latte") {
 		h.Key("h")
 	}
