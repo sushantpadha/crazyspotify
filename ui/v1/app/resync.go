@@ -76,11 +76,12 @@ func (r *resyncFeature) settle() {
 }
 
 func (r *resyncFeature) tick(m *Model) tea.Cmd {
+	reload := m.reload.tick(m)
 	if r.due.IsZero() || m.clock().Before(r.due) {
-		return nil
+		return reload
 	}
 	r.due = time.Time{}
-	return r.read(m)
+	return tea.Batch(reload, r.read(m))
 }
 
 func (r *resyncFeature) read(m *Model) tea.Cmd {

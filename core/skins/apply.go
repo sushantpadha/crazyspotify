@@ -5,6 +5,7 @@ import (
 	"maps"
 	"reflect"
 	"sort"
+	"strings"
 
 	"github.com/sushantpadha/crazyspotify/core/settings"
 	"github.com/sushantpadha/crazyspotify/core/state"
@@ -167,10 +168,20 @@ func write(t Look) error {
 	})
 }
 
+// unheldArt reports a hand-written ui.art_file path that no skin holds (Save
+// packs it for the art cassette only) and that your look does not have either.
+func unheldArt(st *saved) bool {
+	v := utils.GetConfig().UI.ArtFile
+	if v == "" || isBuiltinArt(v) || strings.HasPrefix(v, refPrefix) {
+		return false
+	}
+	return st.Yours == nil || st.Yours.ArtFile == nil || *st.Yours.ArtFile != v
+}
+
 // leave stores the current look as your look when it is not a clean saved
-// skin, with the record of the colours a skin wrote.
+// skin, or has art no skin holds, with the record of the colours a skin wrote.
 func leave(st *saved) {
-	if cur := Current(); cur.Yours || cur.Changed {
+	if cur := Current(); cur.Yours || cur.Changed || unheldArt(st) {
 		l := FromConfig(utils.GetConfig())
 		st.Yours, st.YoursColors = &l, cloneMap(st.Colors)
 	}
