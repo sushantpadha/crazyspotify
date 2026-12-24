@@ -143,6 +143,15 @@ func (f *outputFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 // ready re-applies a saved non-default device if it is still listed, else
 // forgets it. Errors are only logged.
 func (f *outputFeature) ready(m *Model) tea.Cmd {
+	if m.reload.restoring() { // a reload re-applies it
+		return nil
+	}
+	return f.restore(m)
+}
+
+// restore re-applies the saved output, as ready does at start, and puts it
+// back on a restarted daemon before the reload loads its track.
+func (f *outputFeature) restore(m *Model) tea.Cmd {
 	f.load()
 	dev, list := f.current, f.lister()
 	if dev == "" {

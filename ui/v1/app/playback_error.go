@@ -90,7 +90,11 @@ func (f *playbackErrorFeature) event(m *Model, ev models.PlayerEvent) tea.Cmd {
 		// playing state playTrackOkMsg set when it came first.
 		m.playing = false
 		m.updatePlayerStatus()
-		return m.followResync(models.PlayerEvent{Type: models.EventTypePaused})
+		cmd := m.followResync(models.PlayerEvent{Type: models.EventTypePaused})
+		if pe.Stage == "session" {
+			cmd = tea.Batch(cmd, m.reload.sessionLost(m))
+		}
+		return cmd
 	}
 	return nil
 }

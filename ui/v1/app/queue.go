@@ -234,6 +234,7 @@ func (f *queueFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		}
 		r := msg.Row.Data.(queueRow)
 		f.acting = true
+		m.reload.cancelInFlight(m) // a reload landing later must not replace the skip
 		return queueAction("skip to that track", func(ctx context.Context) error { return m.player.SkipTo(ctx, r.Index, r.URI) }), true
 	case overlay.RemoveMsg:
 		if msg.Overlay != queueOverlayID {

@@ -182,3 +182,15 @@ func TestDecodePlayerEventPlaybackErrorBadPayload(t *testing.T) {
 		t.Fatal("want an error for a payload that is not an object")
 	}
 }
+
+// active and inactive carry no payload.
+func TestDecodePlayerEventActiveInactive(t *testing.T) {
+	for _, typ := range []EventType{EventTypeActive, EventTypeInactive} {
+		for _, raw := range []string{`{"type":"` + string(typ) + `"}`, `{"type":"` + string(typ) + `","data":null}`} {
+			event, err := DecodePlayerEvent([]byte(raw))
+			if err != nil || event.Type != typ {
+				t.Fatalf("DecodePlayerEvent(%s) = %+v, %v", raw, event, err)
+			}
+		}
+	}
+}

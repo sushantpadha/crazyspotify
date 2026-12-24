@@ -53,6 +53,13 @@ const (
 	// PlaybackErrorEventData.
 	EventTypePlaybackError EventType = "playback_error"
 
+	// EventTypeActive says playback is here: Spotify transferred it to the
+	// daemon. The daemon sends none for a play request through its API.
+	// EventTypeInactive says it went to another device (or was stopped through
+	// the API). Neither has a payload.
+	EventTypeActive   EventType = "active"
+	EventTypeInactive EventType = "inactive"
+
 	// EventTypeDisconnected and EventTypeReconnected are made by the app, not
 	// the daemon: the event socket dropped, and it is back.
 	EventTypeDisconnected EventType = "disconnected"

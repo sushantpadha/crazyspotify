@@ -24,14 +24,15 @@ var mu sync.Mutex
 // for the daemon, and nothing else is taken or waited on under it.
 var startMu sync.Mutex
 
-// autoRestartHook is a test seam, called where StopDaemon could land.
+// autoRestartHook is a test seam, called where StopDaemon could land during a
+// restart.
 var autoRestartHook func(stage string)
 
 type DaemonManager struct {
 	daemonProcess           DaemonProcess
 	cmd                     []string
 	restartCount            int
-	stopped                 bool // StopDaemon was called: no automatic restart follows
+	stopped                 bool // StopDaemon was called: no restart follows, automatic or manual
 	RestartFailErrorChannel chan error
 }
 
@@ -74,12 +75,12 @@ func (d *DaemonManager) watch(proc DaemonProcess) {
 
 // RestartDaemon stops the current process, waits for it to exit so the port is
 // free, then starts a new one.
-func (d *DaemonManager) RestartDaemon() error { return d.restart(false) }
+func (d *DaemonManager) RestartDaemon() error { return d.restart() }
 
-// restart is RestartDaemon; auto says the watcher asked, which StopDaemon
-// ends for good.
-func (d *DaemonManager) restart(auto bool) error {
-	if auto && d.isStopped() {
+// restart serves the watcher and the user's restart alike; StopDaemon ends
+// both for good.
+func (d *DaemonManager) restart() error {
+	if d.isStopped() {
 		return nil
 	}
 	old := d.stop()
@@ -95,12 +96,12 @@ func (d *DaemonManager) restart(auto bool) error {
 	if err != nil {
 		return err
 	}
-	if auto && autoRestartHook != nil {
+	if autoRestartHook != nil {
 		autoRestartHook("before start")
 	}
 	startMu.Lock()
 	defer startMu.Unlock()
-	if auto && d.isStopped() {
+	if d.isStopped() {
 		return nil
 	}
 	mu.Lock()
@@ -115,8 +116,8 @@ func (d *DaemonManager) isStopped() bool {
 	return d.stopped
 }
 
-// StopDaemon is for closing the app. After it, no automatic restart starts a
-// process, and one that already started is the one stopped here.
+// StopDaemon is for closing the app. After it, no restart (automatic or the
+// user's) starts a process, and one that already started is the one stopped here.
 func (d *DaemonManager) StopDaemon() {
 	startMu.Lock() // waits out a start that began before this call
 	mu.Lock()
@@ -161,7 +162,7 @@ func (d *DaemonManager) handleExit(err error) {
 	}
 	d.restartCount++
 	mu.Unlock()
-	if err := d.restart(true); err != nil {
+	if err := d.restart(); err != nil {
 		d.reportRestartFailure(fmt.Errorf("failed to restart daemon: %w", err))
 	}
 }

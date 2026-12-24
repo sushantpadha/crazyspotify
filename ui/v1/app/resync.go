@@ -44,7 +44,10 @@ type resyncMsg struct {
 }
 
 func (r *resyncFeature) event(m *Model, ev models.PlayerEvent) tea.Cmd {
-	m.reload.event(ev)
+	return tea.Batch(m.reload.event(m, ev), r.follow(m, ev))
+}
+
+func (r *resyncFeature) follow(m *Model, ev models.PlayerEvent) tea.Cmd {
 	switch ev.Type {
 	case models.EventTypeDisconnected:
 		r.gen++
