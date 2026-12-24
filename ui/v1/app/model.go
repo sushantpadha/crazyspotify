@@ -55,6 +55,7 @@ type Model struct {
 	requestHandlers    map[common.MediaRequestKind]func(common.MediaRequest) tea.Cmd
 	history            *history.Tracker
 	session            *session.Saver
+	reload             reloadState // the last track after a daemon restart
 	hooks              *hooks.Runner
 	visualizer         *visualizer.Model
 	lyrics             *lyrics.Model

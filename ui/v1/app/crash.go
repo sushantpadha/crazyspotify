@@ -14,6 +14,7 @@ type daemonRestartedMsg struct{ err error }
 func (m *Model) daemonCrashed(msg daemonRestartErrMsg) tea.Cmd {
 	logger.Log.Error().Err(msg.err).Msg("daemon exited and could not be restarted")
 	m.playerReady = false
+	m.reload.crashed(m)
 	m.startup.Crash(msg.err, msg.lines)
 	// nothing is heard until the events come back
 	ev := models.PlayerEvent{Type: models.EventTypeDisconnected}

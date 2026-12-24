@@ -64,6 +64,13 @@ func (s *Saver) TakeResume() (Snapshot, bool) {
 	return *r, true
 }
 
+// Current returns the track the saver follows, with the position it holds now,
+// for reloading it into a restarted daemon. False before any track was heard.
+func (s *Saver) Current() (Snapshot, bool) {
+	s.anchor()
+	return s.cur, s.cur.URI != ""
+}
+
 // Loading records that snap's track was asked to load, so Loaded can hand it
 // back once the daemon has loaded it: the daemon drops seeks sent before that.
 func (s *Saver) Loading(snap Snapshot) { s.loading = &snap }
