@@ -36,6 +36,7 @@ All notable changes to crazyspotify. The format follows [Keep a Changelog](https
 - The player timer and synced lyrics catch up after the app stalls or loses its connection to the daemon. (#16)
 - Filtering a playlist after removing or moving a song shows the current songs. (#19)
 - A library page dropped from the cache is no longer written back by a refresh already running. (#13)
+- When the daemon closes the event connection cleanly, for example on shutdown, the app treats it as a lost connection and reconnects, instead of going deaf. (#39)
 
 ## [0.2.0] - 2026-12-17
 

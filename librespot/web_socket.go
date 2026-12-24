@@ -62,9 +62,6 @@ func (s *eventSocket) run() {
 		err := s.connectAndRead()
 		if err != nil {
 			logger.Log.Warn().Err(err).Msg("event websocket disconnected")
-			if closeStatus := websocket.CloseStatus(err); closeStatus == websocket.StatusNormalClosure || closeStatus == websocket.StatusGoingAway {
-				return
-			}
 		}
 
 		select {
@@ -115,13 +112,12 @@ func (s *eventSocket) connectAndRead() error {
 
 		var envelope models.EventEnvelope
 		if err := wsjson.Read(context.Background(), conn, &envelope); err != nil {
-			// A dropped connection, not a deliberate close (that ends the
-			// stream): what plays is unknown until the reconnect.
-			if st := websocket.CloseStatus(err); st != websocket.StatusNormalClosure && st != websocket.StatusGoingAway {
-				select {
-				case s.events <- models.PlayerEvent{Type: models.EventTypeDisconnected}:
-				case <-s.done:
-				}
+			// Any drop, a normal close included (the daemon sends GoingAway
+			// when it shuts down): what plays is unknown until the reconnect.
+			// Only Close() ends the stream.
+			select {
+			case s.events <- models.PlayerEvent{Type: models.EventTypeDisconnected}:
+			case <-s.done:
 			}
 			return err
 		}
