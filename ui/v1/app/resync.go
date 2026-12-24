@@ -32,6 +32,8 @@ type resyncFeature struct {
 	due     time.Time // of the next read; zero when none is scheduled
 }
 
+var errOutdated = errors.New("the track changed during the read")
+
 // resyncMsg is the answer to one read: status, or the error.
 type resyncMsg struct {
 	gen    int
@@ -52,13 +54,21 @@ func (r *resyncFeature) event(m *Model, ev models.PlayerEvent) tea.Cmd {
 		return r.read(m)
 	case models.EventTypeMetadata:
 		r.meta++
-		r.retry, r.waiting, r.due = false, false, time.Time{}
+		r.retry = false
+		r.settle()
 	case models.EventTypePlaying, models.EventTypePaused, models.EventTypeStopped:
-		// The clocks follow this event, but it names no track: the reads go on.
 		r.state++
-		r.waiting = false
+		r.waiting = false // the clocks follow this event
+		r.settle()
 	}
 	return nil
+}
+
+// settle ends the reads once events have told both the track and the state.
+func (r *resyncFeature) settle() {
+	if !r.retry && !r.waiting {
+		r.due = time.Time{}
+	}
 }
 
 func (r *resyncFeature) tick(m *Model) tea.Cmd {
@@ -92,8 +102,11 @@ func (r *resyncFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 	if !ok {
 		return nil, false
 	}
+	if done.meta != r.meta { // an event named the track since
+		done.err = errOutdated
+	}
 	switch {
-	case done.gen != r.gen, done.meta != r.meta: // an event named the track since
+	case done.gen != r.gen:
 		return nil, true
 	case done.err == nil:
 		r.retry, r.waiting, r.due = false, false, time.Time{}
@@ -101,7 +114,7 @@ func (r *resyncFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 	}
 	logger.Log.Warn().Err(done.err).Int("try", r.tries).Msg("reading status after reconnect failed")
 	switch {
-	case !r.retry:
+	case !r.retry && !r.waiting:
 	case r.tries < resyncTries:
 		r.due = m.clock().Add(resyncPause)
 	default:

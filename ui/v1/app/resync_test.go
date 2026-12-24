@@ -145,8 +145,7 @@ func TestReconnectWithNoSessionDoesNotRestartTheClocks(t *testing.T) {
 	}
 }
 
-// The play-state events do not name the track, so the reads go on; a metadata
-// event does name it.
+// The play-state events do not name the track, so the reads go on.
 func TestPlayerStateEventKeepsTheStatusRetries(t *testing.T) {
 	for name, ev := range map[string]models.PlayerEvent{"playing": playingEvent, "paused": pausedEvent} {
 		t.Run(name, func(t *testing.T) {
@@ -167,13 +166,25 @@ func TestPlayerStateEventKeepsTheStatusRetries(t *testing.T) {
 	}
 }
 
-func TestMetadataEventEndsTheStatusRetries(t *testing.T) {
+func TestMetadataAndPlayingEventsEndTheStatusRetries(t *testing.T) {
 	h, c := failedResync(t, http.StatusBadRequest)
 	h.daemon.Reset()
 	h.Emit(metaAt("spotify:track:two", 0))
+	h.Emit(playingEvent)
 	h.pass(c, time.Minute)
 	if n := statusReads(h); n != 0 {
 		t.Fatalf("/status read %d times", n)
+	}
+}
+
+// The daemon can send metadata again in the middle of a song, with no playing
+// event after it. The clocks still need to be started.
+func TestMetadataEventAloneKeepsTheStatusRetries(t *testing.T) {
+	h, c := failedResync(t, http.StatusBadRequest)
+	h.Emit(metaAt("spotify:track:one", 60000))
+	h.pass(c, time.Minute)
+	if n := statusReads(h); n != resyncTries {
+		t.Fatalf("/status read %d times, want %d", n, resyncTries)
 	}
 }
 
