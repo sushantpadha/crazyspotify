@@ -17,6 +17,7 @@ type Model struct {
 	mode          workspace.Mode // closed, side or full; see workspace.go
 	pinned        fullscreen.Pinned
 	rightFocused  bool // full screen: keys go to the pinned column
+	autoAdd       bool // the pinned column's title says auto-add is on
 	np            fullscreen.NowPlaying
 	zenMode       bool
 	keys          common.AppKeyMap
@@ -33,8 +34,17 @@ func NewModel(keys common.AppKeyMap) Model {
 
 func (m *Model) SetDisplay(text string) {
 	m.displayScreen.SetDisplay(text)
-	m.np.Notice = text
+	m.np.Notice, m.np.Failed = text, false
 }
+
+// SetError is SetDisplay for a failed action.
+func (m *Model) SetError(text string) {
+	m.displayScreen.SetError(text)
+	m.np.Notice, m.np.Failed = text, true
+}
+
+// Notice is the notice on screen, "" when the song is shown.
+func (m *Model) Notice() string { return m.np.Notice }
 
 func (m *Model) ResetDisplay() {
 	m.displayScreen.ResetDisplay()
@@ -45,7 +55,7 @@ func (m *Model) ResetDisplay() {
 func (m *Model) SetDisplayFromSong(song common.SongInfo) {
 	m.displayScreen.SetDisplayFromSong(song)
 	m.player.SetTitle(song.Title)
-	m.np.Title, m.np.Artist, m.np.Notice = song.Title, song.Artist, ""
+	m.np.Title, m.np.Artist, m.np.Notice, m.np.Failed = song.Title, song.Artist, "", false
 }
 
 func (m *Model) UpdatePlayerStatus(status player.Status) {
@@ -85,6 +95,16 @@ func (m *Model) SetContent(entities []common.Entity, kind common.ListKind, pagin
 	return m.mediaPanel.SetContent(entities, kind, pagination, request)
 }
 
+// SongsChanged reloads the browser's list of playlist's songs: now if it is on
+// screen, else when it next is.
+func (m *Model) SongsChanged(playlist string) tea.Cmd {
+	m.mediaPanel.MarkStale(playlist)
+	if !m.IsOpen() {
+		return nil
+	}
+	return m.mediaPanel.ReloadStale()
+}
+
 // RefreshRequest is the page on screen as a reload request; see mediapanel.
 func (m *Model) RefreshRequest() (common.MediaRequest, bool) {
 	if !m.IsOpen() {
@@ -116,6 +136,7 @@ func (m *Model) RefreshRecent() tea.Cmd {
 func (m *Model) CloseLibrary() {
 	if m.mode == workspace.Side {
 		m.mode = workspace.Closed
+		m.mediaPanel.ClearRun()
 	}
 	m.mediaPanel.CloseInfo()
 }

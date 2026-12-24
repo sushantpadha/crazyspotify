@@ -128,27 +128,42 @@ const StatusTimeout = http.StatusGatewayTimeout
 func (l *LibrespotApiClient) doTransport(ctx context.Context, path string, body []byte) int {
 	ctx, cancel := context.WithTimeout(ctx, TransportTimeout)
 	defer cancel()
+	return l.doOnce(ctx, path, body)
+}
+
+// doOnce POSTs once, with no retry of any kind.
+func (l *LibrespotApiClient) doOnce(ctx context.Context, path string, body []byte) int {
+	resp, code := l.doOnceResponse(ctx, path, body)
+	if resp == nil {
+		return code
+	}
+	defer resp.Body.Close()
+	return resp.StatusCode
+}
+
+// doOnceResponse is doOnce for callers that need the body. On failure the
+// response is nil and the code is 500, or StatusTimeout on a deadline.
+func (l *LibrespotApiClient) doOnceResponse(ctx context.Context, path string, body []byte) (*http.Response, int) {
 	var rd io.Reader
 	if body != nil {
 		rd = bytes.NewReader(body)
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, l.server.GetServerUrl()+path, rd)
 	if err != nil {
-		return http.StatusInternalServerError
+		return nil, http.StatusInternalServerError
 	}
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
 	resp, err := l.client.Do(req)
 	if err != nil {
-		logger.Log.Error().Err(err).Str("path", path).Msg("transport request failed")
+		logger.Log.Error().Err(err).Str("path", path).Msg("request failed")
 		if errors.Is(err, context.DeadlineExceeded) {
-			return StatusTimeout
+			return nil, StatusTimeout
 		}
-		return http.StatusInternalServerError
+		return nil, http.StatusInternalServerError
 	}
-	defer resp.Body.Close()
-	return resp.StatusCode
+	return resp, resp.StatusCode
 }
 
 func (l *LibrespotApiClient) doPost(ctx context.Context, path string, body []byte, retry5xx bool) int {

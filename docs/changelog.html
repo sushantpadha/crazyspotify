@@ -155,6 +155,54 @@ footer p { margin: 0 0 8px; }
 <section>
   <h2>changelog</h2>
   <p class="sub">Newest first. The source is <a href="https://github.com/sushantpadha/crazyspotify/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+  <section class="cl px" id="v0.3.0">
+    <h3>0.3.0</h3>
+    <p class="meta">2026-12-24 · <a href="https://github.com/sushantpadha/crazyspotify/releases/tag/v0.3.0">release</a></p>
+    <p>This release bundles the daemon tag <code>v0.8.0-crazyspotify.3</code>.</p>
+    <h4>Added</h4>
+    <ul>
+      <li><code>R</code> in the Recent tab has a third view, Played. It lists every play, newest first, with <code>~</code> on autoplayed songs.</li>
+      <li><code>m</code> in Played selects a run of plays and <code>x</code> drops or restores one. <code>+</code> adds the run to a playlist, oldest first, and skips songs already there.</li>
+      <li>The <code>+</code> picker has a "+ New playlist" row that creates a playlist and adds to it.</li>
+      <li><code>A</code> turns auto-add on or off. While it is on, each autoplayed song goes to the pinned playlist once half of it has been heard.</li>
+      <li>Nine themes: <code>catppuccin</code>, <code>catppuccin-latte</code>, <code>nord</code>, <code>dracula</code>, <code>tokyo-night</code>, <code>rose-pine</code>, <code>rose-pine-dawn</code>, <code>solarized-dark</code> and <code>solarized-light</code>. They set the terminal's background while the app runs.</li>
+      <li><code>ui.cassette: art</code> shows the album cover in place of the cassette, in coloured blocks, or in ASCII on terminals with 16 colours or fewer.</li>
+      <li>kitty (0.28 or newer) and Ghostty show the real cover picture. <code>ui.art_mode: blocks</code> turns it off.</li>
+      <li><code>ui.art_file</code> shows a <code>.png</code>, <code>.jpg</code>, <code>.txt</code> or <code>.ans</code> file, or the built-in <code>vinyl</code> or <code>cd</code>, in place of the cover.</li>
+    </ul>
+    <h4>Changed</h4>
+    <ul>
+      <li>Failed actions show in the theme's error colour. The <code>mono</code> theme shows errors in reverse video.</li>
+      <li><code>J</code> and <code>K</code> move a song across page edges in the side panel.</li>
+      <li>The pinned column loads more songs as you scroll, past the first 100.</li>
+    </ul>
+    <h4>Fixed</h4>
+    <ul>
+      <li>Autoplay goes on after its first 100 songs. Before, the music stopped there.</li>
+      <li><code>J</code> moves a song down in a playlist. Before, the list showed the move but Spotify kept the old order.</li>
+      <li>A playlist created with <code>c</code> has its name on Spotify. Before, it had none.</li>
+      <li>An empty playlist opens as an empty list instead of an error.</li>
+      <li>Playlist songs load in batches. 100 songs take about 1 second instead of 17, and long pinned playlists no longer time out.</li>
+      <li>Playlists past the first 500 can be picked, pinned, renamed and edited.</li>
+      <li>Moving songs quickly with <code>J</code>/<code>K</code> no longer makes the list jump back while it reloads.</li>
+      <li>A song removed just before switching tabs is gone from the list when you return.</li>
+      <li>Changing the theme also recolours the song line and the info strip at once.</li>
+      <li>Opening the filter again shows every page of the list at once.</li>
+      <li>Adding songs to a playlist is no longer retried after a dropped connection, which could add them twice.</li>
+      <li>Creating a playlist is no longer retried after a dropped connection, which could create it twice.</li>
+      <li>Adding a song to the pinned playlist through the <code>+</code> picker refreshes the pinned column.</li>
+      <li>After a lost connection to the daemon, history and resume pick up the song that is playing now, and the gap does not count as listening.</li>
+      <li>History, Recent contexts, resume and the queue header know which album or playlist is playing.</li>
+      <li>The player timer and synced lyrics catch up after the app stalls or loses its connection to the daemon.</li>
+      <li>Filtering a playlist after removing or moving a song shows the current songs.</li>
+      <li>A library page dropped from the cache is no longer written back by a refresh already running.</li>
+      <li>When the daemon closes the event connection cleanly, for example on shutdown, the app reconnects. Before, it got no more events and history kept counting.</li>
+      <li>After a reconnect the app keeps asking the daemon until it knows which song is playing. With no session it stops the timer.</li>
+      <li>Pressing enter or <code>y</code> twice quickly no longer creates a playlist or deletes one twice. A late add question no longer covers another prompt.</li>
+      <li>Auto-add and <code>+</code> on the same song no longer add it twice. After a failed create, the playlist shows if it was made.</li>
+      <li>A bad <code>ui.art_file</code> error no longer hides the title of the next song you play.</li>
+    </ul>
+  </section>
   <section class="cl px" id="v0.2.0">
     <h3>0.2.0</h3>
     <p class="meta">2026-12-17 · <a href="https://github.com/sushantpadha/crazyspotify/releases/tag/v0.2.0">release</a></p>

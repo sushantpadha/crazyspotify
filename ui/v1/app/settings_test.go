@@ -6,9 +6,11 @@ import (
 	"strings"
 	"testing"
 
+	"charm.land/lipgloss/v2"
 	"github.com/sushantpadha/crazyspotify/core/settings"
 	"github.com/sushantpadha/crazyspotify/core/state"
 	"github.com/sushantpadha/crazyspotify/core/utils"
+	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 )
 
 func readConfigYML(t *testing.T) string {
@@ -59,6 +61,7 @@ func TestSettingsRowKinds(t *testing.T) {
 	h.Key("down") // visualizer
 	h.Key("down") // visualizer colours
 	h.Key("down") // cassette
+	h.Key("down") // cover images
 	h.Key("down") // panel width
 	h.Key("down") // resume
 	h.Key("down") // history
@@ -96,7 +99,7 @@ func TestSettingsStepsApplyToTransport(t *testing.T) {
 	h := newHarness(t, 120, 40)
 	h.Emit(testSongEvent())
 	h.Key(",")
-	for range 11 {
+	for range 12 {
 		h.Key("down")
 	}
 	h.Key("l") // volume step 20 -> 25
@@ -129,6 +132,41 @@ func TestSettingsThemeAppliesLive(t *testing.T) {
 	}
 }
 
+// Every theme can be reached with , and l, and its name fits the row at 80x24.
+func TestSettingsChoosesEveryTheme(t *testing.T) {
+	for _, wd := range []string{utils.PanelNarrow, utils.PanelWide} {
+		t.Run(wd, func(t *testing.T) {
+			withUI(t, utils.CassetteClassic, wd)
+			h := newHarness(t, 80, 24)
+			h.Emit(testSongEvent())
+			h.Key("P")
+			h.Key(",")
+			names := utils.ThemeNames()
+			for i := 1; i <= len(names); i++ {
+				h.Key("l")
+				want := names[i%len(names)] // the last step wraps to default
+				v := h.View()
+				if !strings.Contains(v, "‹ "+want+" ›") {
+					t.Fatalf("row does not show %q in full:\n%s", want, v)
+				}
+				if lipgloss.Width(v) > 80 || lipgloss.Height(v) > 24 {
+					t.Fatalf("%s: %dx%d", want, lipgloss.Width(v), lipgloss.Height(v))
+				}
+				if got := theme.Current().Name; got != want {
+					t.Fatalf("applied theme %q, want %q", got, want)
+				}
+				if !strings.Contains(readConfigYML(t), "name: "+want) {
+					t.Fatalf("%q not saved:\n%s", want, readConfigYML(t))
+				}
+			}
+			h.Key("h") // backwards wraps too
+			if got := theme.Current().Name; got != names[len(names)-1] {
+				t.Fatalf("h from default gave %q", got)
+			}
+		})
+	}
+}
+
 func TestSettingsKeepComments(t *testing.T) {
 	dir := t.TempDir()
 	cfgPath := filepath.Join(dir, "config", "crazyspotify", "config.yml")
@@ -140,7 +178,7 @@ func TestSettingsKeepComments(t *testing.T) {
 	}
 	h := newHarnessIn(t, dir, 120, 40)
 	h.Key(",")
-	for range 9 {
+	for range 10 {
 		h.Key("down")
 	}
 	h.Key("enter") // history off
@@ -156,7 +194,7 @@ func TestSettingsResetAll(t *testing.T) {
 	if !utils.GetConfig().Lyrics.Enabled {
 		t.Fatal("lyrics not on")
 	}
-	for range 12 {
+	for range 13 {
 		h.Key("down")
 	}
 	h.Key("enter") // reset row asks
@@ -181,11 +219,11 @@ func TestSettingsResetAll(t *testing.T) {
 func TestSettingsActionRowHook(t *testing.T) {
 	ran := false
 	settings.ResetActions() // the app adds its own rows (Clear cache) after this test's
-	settings.RegisterAction(settings.Action{ID: "test", Label: "Run test action", Run: func() string { ran = true; return "done" }})
+	settings.RegisterAction(settings.Action{ID: "test", Label: "Run test action", Run: func() (string, bool) { ran = true; return "done", false }})
 	t.Cleanup(settings.ResetActions)
 	h := newHarness(t, 120, 40)
 	h.Key(",")
-	for range 12 {
+	for range 13 {
 		h.Key("down")
 	}
 	if !strings.Contains(h.View(), "Run test action") {

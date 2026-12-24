@@ -37,6 +37,12 @@ func DecodePlayerEvent(data []byte) (PlayerEvent, error) {
 
 	event := PlayerEvent{Type: envelope.Type}
 	switch envelope.Type {
+	case EventTypeWillPlay:
+		var payload WillPlayEventData
+		if err := json.Unmarshal(envelope.Data, &payload); err != nil {
+			return PlayerEvent{}, err
+		}
+		event.WillPlay = &payload
 	case EventTypeMetadata:
 		var payload MetadataEventData
 		if err := json.Unmarshal(envelope.Data, &payload); err != nil {

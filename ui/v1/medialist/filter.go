@@ -24,6 +24,7 @@ type filterState struct {
 	focused bool
 	loading bool   // fetching the remaining pages
 	full    bool   // src holds every page
+	reload  bool   // the run replaces src after an edit: keep the old rows until it ends
 	token   uint64 // the full-load run whose pages are accepted
 	src     []common.Entity
 	acc     []common.Entity // pages fetched so far by the run
@@ -87,7 +88,9 @@ func rankEntities(query string, src []common.Entity) []common.Entity {
 	return out
 }
 
-func sameEntity(a, b common.Entity) bool { return a.ID == b.ID && a.ContextURI == b.ContextURI }
+func sameEntity(a, b common.Entity) bool {
+	return a.ID == b.ID && a.ContextURI == b.ContextURI && a.Key == b.Key
+}
 
 func (m *Model) FilterActive() bool  { return m.filter.on }
 func (m *Model) FilterFocused() bool { return m.filter.focused }
@@ -112,7 +115,11 @@ func (m *Model) BeginFilter() tea.Cmd {
 		}
 	}
 	m.filter.focused = true
-	return m.filter.input.Focus()
+	var show tea.Cmd
+	if m.filter.full { // all pages are at hand: show them before any typing
+		show = m.applyFilter(true)
+	}
+	return tea.Batch(show, m.filter.input.Focus())
 }
 
 // NeedsFullLoad is true when other pages exist and the list is small enough to
@@ -127,7 +134,7 @@ func (m *Model) NeedsFullLoad() bool {
 // FullLoadRequest starts fetching every page from the first, for the filter.
 // Rows already loaded stay filterable until the first page of the run arrives.
 func (m *Model) FullLoadRequest() common.MediaRequest {
-	m.filter.loading = true
+	m.filter.loading, m.filter.reload = true, false
 	m.filter.acc = nil
 	m.filter.token = filterTokens.Add(1)
 	r := m.request
@@ -147,8 +154,11 @@ func (m *Model) AddFilterPage(entities []common.Entity, info common.PaginationIn
 		return common.MediaRequest{}, false
 	}
 	m.filter.acc = append(m.filter.acc, entities...)
-	m.filter.src = m.filter.acc
-	if info.HasNext && info.NextCursor != "" {
+	more := info.HasNext && info.NextCursor != ""
+	if !more || !m.filter.reload {
+		m.filter.src = m.filter.acc
+	}
+	if more {
 		m.applyFilter(true)
 		req.Cursor, req.Page = info.NextCursor, req.Page+1
 		return req, true
@@ -159,10 +169,32 @@ func (m *Model) AddFilterPage(entities []common.Entity, info common.PaginationIn
 	return common.MediaRequest{}, false
 }
 
+// Refresh is SetContent for a reload of the page on screen: the pages kept for
+// the filter are stale and dropped. Under a filter it returns a request when the
+// other pages have to be fetched again. Call it after ApplyPagination.
+func (m *Model) Refresh() (common.MediaRequest, bool) {
+	m.fullSrc = nil
+	if !m.filter.on {
+		return common.MediaRequest{}, false
+	}
+	m.filter.full, m.filter.loading = false, false // a run in flight is stale too
+	if m.NeedsFullLoad() {
+		req := m.FullLoadRequest()
+		m.filter.reload = true
+		return req, true
+	}
+	m.filter.src = m.items
+	m.applyFilter(true)
+	return common.MediaRequest{}, false
+}
+
 // FilterLoadFailed ends a full-load run that hit an error and filters what arrived.
 func (m *Model) FilterLoadFailed(req common.MediaRequest) {
 	if m.OwnsFilterRequest(req) {
 		m.filter.loading = false
+		if m.filter.reload { // the old rows are stale; the reloaded page is not
+			m.filter.src = m.items
+		}
 		m.applyFilter(true)
 	}
 }
@@ -194,16 +226,18 @@ func (m *Model) ClearFilter() tea.Cmd {
 }
 
 // applyFilter shows the rows of src that match. keep leaves the cursor on the
-// selected row when it still matches; otherwise it goes to the top.
+// selected row when it still matches at its position; otherwise it stays at the
+// same index. Without keep it goes to the top.
 func (m *Model) applyFilter(keep bool) tea.Cmd {
 	if !m.filter.on {
 		return nil
 	}
 	cur, hadCur := m.SelectedEntity()
+	index := m.list.Index()
 	cmd := m.setEntities(rankEntities(m.filter.input.Value(), m.filter.src))
 	m.list.Select(0)
 	if keep && hadCur {
-		m.Reselect(func(e common.Entity) bool { return sameEntity(e, cur) }, 0)
+		m.Reselect(func(e common.Entity) bool { return sameEntity(e, cur) && e.Pos == cur.Pos }, index)
 	}
 	return cmd
 }

@@ -15,13 +15,17 @@ const (
 	plLocked = "spotify:playlist:locked"
 )
 
-func playlistHarness(t *testing.T) *harness {
-	h := newHarness(t, 120, 40)
-	h.daemon.SetPlaylists([]models.LibraryPlaylist{
+func testPlaylists() []models.LibraryPlaylist {
+	return []models.LibraryPlaylist{
 		{URI: plMine, Name: "Road Trip", CanEdit: true},
 		{URI: plCollab, Name: "Party Mix", Collaborative: true, CanEdit: true},
 		{URI: plLocked, Name: "Spotify Hits", OwnerUsername: "spotify"},
-	})
+	}
+}
+
+func playlistHarness(t *testing.T) *harness {
+	h := newHarness(t, 120, 40)
+	h.daemon.SetPlaylists(testPlaylists())
 	h.daemon.SetPlaylistTracks(plCollab, "spotify:track:test")
 	h.Emit(testSongEvent())
 	h.daemon.Reset()

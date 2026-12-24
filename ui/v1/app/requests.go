@@ -146,6 +146,7 @@ func (m *Model) handleGetPlaylistTracks(request common.MediaRequest) tea.Cmd {
 	if m.player == nil {
 		return nil
 	}
+	request.Moved = m.editing().reloads.finished[request.EntityURI]
 	return func() tea.Msg {
 		const pageSize = 10
 		offset := decodeOffsetCursor(request.Cursor)
@@ -207,6 +208,7 @@ func (m *Model) handlePlayTrackRequest(request common.MediaRequest) tea.Cmd {
 		return m.mediaCenter.SetStatus(request.PanelKind, "Player not ready")
 	}
 	m.mediaCenter.SetDisplay("Loading...")
+	m.noticeHeld = false // the new song's title may draw
 	m.playerReady = false
 	m.playing = false
 	m.mediaCenter.CloseLibrary()

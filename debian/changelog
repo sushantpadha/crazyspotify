@@ -1,3 +1,16 @@
+crazyspotify (0.3.0-1) unstable; urgency=medium
+
+  * Played view with every play, runs of songs added to a playlist, and
+    auto-add of autoplayed songs.
+  * Album covers in place of the cassette, and nine more themes.
+  * Autoplay goes on after 100 songs, moving a song down works, new playlists
+    keep their name and long playlists load faster (daemon
+    v0.8.0-crazyspotify.3).
+  * The app reconnects to the daemon after a clean shutdown and picks up the
+    song that is playing.
+
+ -- Sushant Padha <sushant.padha@gmail.com>  Thu, 24 Dec 2026 00:00:00 +0000
+
 crazyspotify (0.2.0-1) unstable; urgency=medium
 
   * Lyrics layout and max lines, visualizer colours, and the time shown while

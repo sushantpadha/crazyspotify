@@ -127,3 +127,22 @@ func TestPaletteIsCached(t *testing.T) {
 		}
 	}
 }
+
+// Blends and rainbow hues stay readable on a theme's own background.
+func TestComputedColoursReadable(t *testing.T) {
+	for _, name := range utils.ThemeNames() {
+		th := theme.Builtin(name)
+		if th.Background == nil {
+			continue
+		}
+		for _, mode := range []string{utils.VizHeight, utils.VizGradient, utils.VizRainbow} {
+			p := paletteFor(nil, mode, th, maxBars)
+			for i := range maxBars {
+				h := i % (maxLevel + 1)
+				if r := theme.Contrast(p.style(i, h).GetForeground(), th.Background); r < 3 {
+					t.Fatalf("%s %s: bar %d height %d is %.2f:1", name, mode, i, h, r)
+				}
+			}
+		}
+	}
+}

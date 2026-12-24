@@ -36,6 +36,7 @@ func paletteFor(p *palette, mode string, th theme.Theme, bars int) *palette {
 	}
 	p = &palette{mode: mode, th: th, bars: bars}
 	fg := func(c color.Color) lipgloss.Style { return lipgloss.NewStyle().Foreground(c) }
+	computed := func(c color.Color) lipgloss.Style { return fg(th.Readable(c)) }
 	switch mode {
 	case utils.VizAccent:
 		s := fg(th.Accent)
@@ -45,20 +46,20 @@ func paletteFor(p *palette, mode string, th theme.Theme, bars int) *palette {
 		for h := range p.level {
 			t := float64(h) / maxLevel
 			if t <= 0.5 {
-				p.level[h] = fg(blend(th.OK, th.Title, t*2))
+				p.level[h] = computed(blend(th.OK, th.Title, t*2))
 			} else {
-				p.level[h] = fg(blend(th.Title, th.Error, (t-0.5)*2))
+				p.level[h] = computed(blend(th.Title, th.Error, (t-0.5)*2))
 			}
 		}
 	case utils.VizGradient:
 		p.pos = make([]lipgloss.Style, bars)
 		for i := range p.pos {
-			p.pos[i] = fg(blend(th.Accent, th.Title, frac(i, bars)))
+			p.pos[i] = computed(blend(th.Accent, th.Title, frac(i, bars)))
 		}
 	case utils.VizRainbow:
 		p.pos = make([]lipgloss.Style, bars)
 		for i := range p.pos {
-			p.pos[i] = fg(hue(360 * float64(i) / float64(max(bars, 1))))
+			p.pos[i] = computed(hue(360 * float64(i) / float64(max(bars, 1))))
 		}
 	default:
 		s := fg(th.Viz)

@@ -2,6 +2,7 @@ package app
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -380,7 +381,7 @@ func TestRenameDropsPlaylistCache(t *testing.T) {
 func TestRemoveWaitsForMovesInFlight(t *testing.T) {
 	h := editHarness(t)
 	openSongs(h)
-	h.m.features[4].(*editFeature).moves.Add(playlistedit.Move{Playlist: pl01, URI: trR1, From: 0, To: 1}) // in flight
+	h.m.features[5].(*editFeature).moves.Add(playlistedit.Move{Playlist: pl01, URI: trR1, From: 0, To: 1}) // in flight
 	h.Key("x")
 	if len(writes(h)) != 0 || !strings.Contains(h.View(), "Still saving moves") {
 		t.Fatalf("x sent while a move was in flight: %+v", h.daemon.Requests())
@@ -416,7 +417,7 @@ func TestFailedMoveDropsQueuedMoves(t *testing.T) {
 	h := editHarness(t)
 	openSongs(h)
 	before := songRows(h.View())
-	f := h.m.features[4].(*editFeature)
+	f := h.m.features[5].(*editFeature)
 	f.moves.Add(playlistedit.Move{Playlist: pl01, URI: trR1, From: 0, To: 1}) // in flight
 	h.Key("J")                                                                // queued behind it
 	if len(writes(h)) != 0 {
@@ -431,5 +432,129 @@ func TestFailedMoveDropsQueuedMoves(t *testing.T) {
 	}
 	if got := songRows(h.View()); !slices.Equal(got, before) {
 		t.Fatalf("list = %v, daemon order = %v", got, before)
+	}
+}
+
+// longHarness has pl01 with 13 songs "Track 01".."Track 13" (two pages), open on page one.
+func longHarness(t *testing.T) *harness {
+	t.Helper()
+	h := newHarnessWith(t, t.TempDir(), 120, 60, func(h *harness) {
+		wsDaemon(h)
+		var tracks []models.ResolvedTrack
+		var uris []string
+		for i := 1; i <= 13; i++ {
+			uri := fmt.Sprintf("spotify:track:l%02d", i)
+			tracks = append(tracks, models.ResolvedTrack{URI: uri, Name: fmt.Sprintf("Track %02d", i)})
+			uris = append(uris, uri)
+		}
+		h.daemon.SetResolvedTracks(tracks)
+		h.daemon.SetPlaylistTracks(pl01, uris...)
+	})
+	h.Emit(testSongEvent())
+	h.Key("P")
+	openSongs(h)
+	return h
+}
+
+// filterRows walks down from the cursor and returns each row as "name@pos".
+func filterRows(h *harness) []string {
+	var out []string
+	for {
+		e, _, ok := h.m.mediaCenter.Selection()
+		if !ok {
+			return out
+		}
+		row := fmt.Sprintf("%s@%d", strings.TrimPrefix(e.Name, "Track "), e.Pos)
+		if slices.Contains(out, row) {
+			return out
+		}
+		out = append(out, row)
+		h.Key("down")
+	}
+}
+
+func rows(nums ...int) []string {
+	out := make([]string, len(nums))
+	for pos, n := range nums {
+		out[pos] = fmt.Sprintf("%02d@%d", n, pos)
+	}
+	return out
+}
+
+func checkRows(t *testing.T, h *harness, want []string) {
+	t.Helper()
+	if got := filterRows(h); !slices.Equal(got, want) {
+		t.Fatalf("rows = %v, want %v", got, want)
+	}
+}
+
+func selected(h *harness) string {
+	e, _, _ := h.m.mediaCenter.Selection()
+	return fmt.Sprintf("%s@%d", strings.TrimPrefix(e.Name, "Track "), e.Pos)
+}
+
+func TestFilterAfterRemove(t *testing.T) {
+	h := longHarness(t)
+	h.Key("f")
+	h.Key("esc")
+	h.Key("down")
+	h.Key("x")
+	h.Key("f")
+	typeText(h, "Track") // matches every song, in order
+	checkRows(t, h, rows(1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13))
+}
+
+func TestFilterAfterMove(t *testing.T) {
+	h := longHarness(t)
+	h.Key("f")
+	h.Key("esc")
+	h.Key("J")
+	h.Key("f")
+	typeText(h, "Track") // matches every song, in order
+	checkRows(t, h, rows(2, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13))
+}
+
+// Clearing a filter right after a move, before the refetch, keeps the moved order.
+func TestClearFilterAfterMoveKeepsOrder(t *testing.T) {
+	h := longHarness(t)
+	h.m.mediaCenter.MoveSelected(1) // no request, so no refetch to repair the list
+	h.Key("f")
+	h.Key("esc")
+	v := h.View()
+	if i, j := strings.Index(v, "Track 02"), strings.Index(v, "Track 01"); i < 0 || j < i {
+		t.Fatalf("moved order lost:\n%s", v)
+	}
+}
+
+func TestRemoveInsideFilter(t *testing.T) {
+	h := longHarness(t)
+	h.Key("f")
+	typeText(h, "Track 1")  // 10-13 rank first
+	h.Key("enter")          // keep the filter, leave the input
+	h.Emit(testSongEvent()) // enter also plays the row and closes the panel
+	h.Key("P")
+	h.Key("down") // Track 11
+	h.Key("x")
+	if got := selected(h); got != "12@10" {
+		t.Fatalf("selected = %s, want the next row", got)
+	}
+	if !strings.Contains(h.View(), "Filter: Track 1") {
+		t.Fatalf("filter text lost:\n%s", h.View())
+	}
+	// of the songs left, only 10, 12, 13 and 01 match; positions are the new ones
+	checkRows(t, h, []string{"12@10", "13@11", "01@0", "10@9"})
+}
+
+func TestRemoveInsideFilterOnePage(t *testing.T) {
+	h := editHarness(t)
+	openSongs(h)
+	h.Key("f")
+	typeText(h, "Song One") // the two copies, at 0 and 2
+	h.Key("enter")
+	h.Emit(testSongEvent())
+	h.Key("P")
+	h.Key("x") // the first copy
+	if e, _, _ := h.m.mediaCenter.Selection(); e.ID != trR1 || e.Pos != 1 {
+		t.Fatalf("selected = %+v, want the copy that moved up", e)
 	}
 }

@@ -2,6 +2,55 @@
 
 All notable changes to crazyspotify. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+## [0.3.0] - 2026-12-24
+
+This release bundles the daemon tag `v0.8.0-crazyspotify.3`.
+
+### Added
+
+- `R` in the Recent tab has a third view, Played. It lists every play, newest first, with `~` on autoplayed songs. (#20, #21)
+- `m` in Played selects a run of plays and `x` drops or restores one. `+` adds the run to a playlist, oldest first, and skips songs already there. (#22, #23)
+- The `+` picker has a "+ New playlist" row that creates a playlist and adds to it. (#24)
+- `A` turns auto-add on or off. While it is on, each autoplayed song goes to the pinned playlist once half of it has been heard. (#25)
+- Nine themes: `catppuccin`, `catppuccin-latte`, `nord`, `dracula`, `tokyo-night`, `rose-pine`, `rose-pine-dawn`, `solarized-dark` and `solarized-light`. They set the terminal's background while the app runs. (#30, #31)
+- `ui.cassette: art` shows the album cover in place of the cassette, in coloured blocks, or in ASCII on terminals with 16 colours or fewer. (#32, #33)
+- kitty (0.28 or newer) and Ghostty show the real cover picture. `ui.art_mode: blocks` turns it off. (#35)
+- `ui.art_file` shows a `.png`, `.jpg`, `.txt` or `.ans` file, or the built-in `vinyl` or `cd`, in place of the cover. (#34)
+
+### Changed
+
+- Failed actions show in the theme's error colour. The `mono` theme shows errors in reverse video. (#15)
+- `J` and `K` move a song across page edges in the side panel. (#9)
+- The pinned column loads more songs as you scroll, past the first 100. (#28)
+
+### Fixed
+
+- Autoplay goes on after its first 100 songs. Before, the music stopped there. (#37)
+- `J` moves a song down in a playlist. Before, the list showed the move but Spotify kept the old order. (#42)
+- A playlist created with `c` has its name on Spotify. Before, it had none. (#42)
+- An empty playlist opens as an empty list instead of an error. (#42)
+- Playlist songs load in batches. 100 songs take about 1 second instead of 17, and long pinned playlists no longer time out. (#42)
+- Playlists past the first 500 can be picked, pinned, renamed and edited. (#27)
+- Moving songs quickly with `J`/`K` no longer makes the list jump back while it reloads. (#9)
+- A song removed just before switching tabs is gone from the list when you return. (#29)
+- Changing the theme also recolours the song line and the info strip at once. (#31)
+- Opening the filter again shows every page of the list at once. (#29)
+- Adding songs to a playlist is no longer retried after a dropped connection, which could add them twice. (#23)
+- Creating a playlist is no longer retried after a dropped connection, which could create it twice. (#38)
+- Adding a song to the pinned playlist through the `+` picker refreshes the pinned column. (#24)
+- After a lost connection to the daemon, history and resume pick up the song that is playing now, and the gap does not count as listening. (#29)
+- History, Recent contexts, resume and the queue header know which album or playlist is playing. (#18)
+- The player timer and synced lyrics catch up after the app stalls or loses its connection to the daemon. (#16)
+- Filtering a playlist after removing or moving a song shows the current songs. (#19)
+- A library page dropped from the cache is no longer written back by a refresh already running. (#13)
+- When the daemon closes the event connection cleanly, for example on shutdown, the app reconnects. Before, it got no more events and history kept counting. (#39)
+- After a reconnect the app keeps asking the daemon until it knows which song is playing. With no session it stops the timer. (#40)
+- Pressing enter or `y` twice quickly no longer creates a playlist or deletes one twice. A late add question no longer covers another prompt. (#41)
+- Auto-add and `+` on the same song no longer add it twice. After a failed create, the playlist shows if it was made. (#41)
+- A bad `ui.art_file` error no longer hides the title of the next song you play. (#41)
+
 ## [0.2.0] - 2026-12-17
 
 This release bundles the daemon tag `v0.8.0-crazyspotify.2`.

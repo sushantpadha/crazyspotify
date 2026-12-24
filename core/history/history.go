@@ -32,6 +32,7 @@ type Entry struct {
 	ContextURI  string    `json:"context_uri,omitempty"`
 	ContextName string    `json:"context_name,omitempty"`
 	PlayedAt    time.Time `json:"played_at"`
+	Auto        bool      `json:"auto,omitempty"` // autoplayed
 }
 
 // Context is an album or playlist recently played from.
@@ -61,6 +62,7 @@ type Tracker struct {
 	since    time.Time // start of the unflushed playing interval
 	listened time.Duration
 	recorded bool
+	seq      int // counts play-throughs
 }
 
 // New loads history.json once. On a load error the tracker still works,
@@ -84,6 +86,17 @@ func (t *Tracker) SetContextName(contextURI, name string) {
 	t.names[contextURI] = name
 }
 
+// SetContext moves the current play of uri to contextURI, without starting a
+// new play-through: the change was seen late, after events were lost.
+func (t *Tracker) SetContext(uri, contextURI string) {
+	if t.cur == nil || t.cur.URI != uri {
+		return
+	}
+	cur := *t.cur // the event it came from is shared
+	cur.ContextURI = contextURI
+	t.cur = &cur
+}
+
 // ContextName is the display name known for a context, or "" when none is
 // (never the placeholder).
 func (t *Tracker) ContextName(contextURI, album string) string {
@@ -104,12 +117,14 @@ func (t *Tracker) OnEvent(ev models.PlayerEvent) (Entry, bool) {
 			// play-through; the daemon re-sending metadata mid-play is not.
 			if t.cur == nil || m.URI != t.cur.URI || m.Position < restartWindowMs {
 				t.listened, t.recorded = 0, false
+				t.seq++
 			}
 			t.cur = m
 		}
 	case models.EventTypePlaying:
 		t.playing = true
-	case models.EventTypePaused, models.EventTypeStopped:
+	case models.EventTypePaused, models.EventTypeStopped, models.EventTypeDisconnected:
+		// with events lost, nobody knows what is heard: the clock stops
 		t.playing = false
 	}
 	// Seeks need nothing: only elapsed playing time counts, never position.
@@ -140,7 +155,8 @@ func (t *Tracker) Tick() (Entry, bool) {
 
 func (t *Tracker) record(now time.Time) Entry {
 	m := t.cur
-	e := Entry{URI: m.URI, Name: m.Name, Artists: m.ArtistNames, Album: m.AlbumName, PlayedAt: now}
+	e := Entry{URI: m.URI, Name: m.Name, Artists: m.ArtistNames, Album: m.AlbumName, PlayedAt: now, Auto: models.IsAutoplayContext(m.ContextURI)}
+	t.makeKeyUnique(&e)
 	if models.IsReplayableContext(m.ContextURI) {
 		e.ContextURI, e.ContextName = m.ContextURI, t.contextName(m.ContextURI, m.AlbumName)
 	}

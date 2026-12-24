@@ -19,6 +19,8 @@ type eventSocket struct {
 	events    chan models.PlayerEvent
 	done      chan struct{}
 	startOnce sync.Once
+	connected bool // a dial has succeeded before; used by run's goroutine only
+	dialed    bool // this try reached the server; used by run's goroutine only
 }
 
 func newEventSocket(serverURL string) *eventSocket {
@@ -58,12 +60,13 @@ func (s *eventSocket) run() {
 		default:
 		}
 
+		s.dialed = false
 		err := s.connectAndRead()
+		if s.dialed { // it was up, so the next try is quick
+			backoff = 200 * time.Millisecond
+		}
 		if err != nil {
 			logger.Log.Warn().Err(err).Msg("event websocket disconnected")
-			if closeStatus := websocket.CloseStatus(err); closeStatus == websocket.StatusNormalClosure || closeStatus == websocket.StatusGoingAway {
-				return
-			}
 		}
 
 		select {
@@ -90,7 +93,21 @@ func (s *eventSocket) connectAndRead() error {
 		return err
 	}
 	defer conn.Close(websocket.StatusNormalClosure, "")
+	s.dialed = true
 	logger.Log.Info().Str("url", wsURL).Msg("connected to event websocket")
+
+	// Per connection: after a reconnect or a daemon restart the old context may
+	// be wrong, and no context is better than a stale one.
+	var tracker contextTracker
+
+	if s.connected { // events sent while the socket was down are lost
+		select {
+		case s.events <- models.PlayerEvent{Type: models.EventTypeReconnected}:
+		case <-s.done:
+			return nil
+		}
+	}
+	s.connected = true
 
 	for {
 		select {
@@ -101,6 +118,13 @@ func (s *eventSocket) connectAndRead() error {
 
 		var envelope models.EventEnvelope
 		if err := wsjson.Read(context.Background(), conn, &envelope); err != nil {
+			// Any drop, a normal close included (the daemon sends GoingAway
+			// when it shuts down): what plays is unknown until the reconnect.
+			// Only Close() ends the stream.
+			select {
+			case s.events <- models.PlayerEvent{Type: models.EventTypeDisconnected}:
+			case <-s.done:
+			}
 			return err
 		}
 
@@ -116,12 +140,41 @@ func (s *eventSocket) connectAndRead() error {
 			continue
 		}
 
+		if !tracker.apply(&event) {
+			continue
+		}
+
 		select {
 		case s.events <- event:
 		case <-s.done:
 			return nil
 		}
 	}
+}
+
+// contextTracker supplies the context of metadata events, which the daemon
+// sends without one. Every other event naming a context_uri reports the context
+// in force, so the last one seen wins, empty included (nothing to carry over).
+// It is not matched by track URI: Spotify relinks tracks.
+type contextTracker struct{ uri string }
+
+// apply updates the context from ev or fills it in, and reports whether ev is
+// to be passed on.
+func (c *contextTracker) apply(ev *models.PlayerEvent) bool {
+	switch {
+	case ev.WillPlay != nil:
+		c.uri = ev.WillPlay.ContextURI
+		return false
+	case ev.Playing != nil:
+		c.uri = ev.Playing.ContextURI
+	case ev.Paused != nil:
+		c.uri = ev.Paused.ContextURI
+	case ev.Seek != nil:
+		c.uri = ev.Seek.ContextURI
+	case ev.Metadata != nil && ev.Metadata.ContextURI == "":
+		ev.Metadata.ContextURI = c.uri
+	}
+	return true
 }
 
 func toWebSocketURL(serverURL string) string {

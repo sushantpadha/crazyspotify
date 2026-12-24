@@ -39,6 +39,9 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 				return nil
 			}
 		}
+		if cmd, ok := m.runKey(msg); ok {
+			return cmd
+		}
 		if key.Matches(msg, m.keys.Filter) {
 			return m.startFilter()
 		}
@@ -66,6 +69,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 		beforeSelection = m.selectionSignature(entity)
 	}
 	cmd := m.activePanel().Update(msg, m.keys)
+	m.syncRun() // a live run follows the cursor
 	if m.infoOpen {
 		afterSelection := ""
 		if entity, ok := m.selectedEntity(); ok {
@@ -91,6 +95,7 @@ func (m *Model) SetContent(entities []common.Entity, kind common.ListKind, pagin
 	if request.PanelKind == m.activePanel().kind {
 		m.syncInfoContent(request.PanelKind != common.Recent) // Recent refreshes live: keep the info scroll
 	}
+	m.runAfterContent(request)
 	return cmd
 }
 
@@ -104,9 +109,10 @@ func (m *Model) RefreshRecent() tea.Cmd {
 }
 
 func (m *Model) activateNextPanel() tea.Cmd {
+	m.ClearRun()
 	m.active = (m.active + 1) % len(m.panels)
 	m.syncInfoContent(true)
-	return m.activePanel().Prepare(m.searchQuery)
+	return tea.Batch(m.activePanel().Prepare(m.searchQuery), m.ReloadStale())
 }
 
 func (m *Model) updateSearchInput(msg tea.KeyPressMsg) tea.Cmd {
@@ -208,10 +214,13 @@ func (p *panel) recentRequest(kind common.MediaRequestKind) tea.Cmd {
 }
 
 func (p *panel) toggleRecentView() tea.Cmd {
-	if p.activeList().Request().Kind == common.GetRecentContexts {
-		return p.recentRequest(common.GetRecentTracks)
+	switch p.activeList().Request().Kind {
+	case common.GetRecentTracks:
+		return p.recentRequest(common.GetRecentContexts)
+	case common.GetRecentContexts:
+		return p.recentRequest(common.GetRecentPlayed)
 	}
-	return p.recentRequest(common.GetRecentContexts)
+	return p.recentRequest(common.GetRecentTracks)
 }
 
 func (p *panel) SetStatus(message string) tea.Cmd {
@@ -228,26 +237,42 @@ func (p *panel) SetContent(entities []common.Entity, kind common.ListKind, pagin
 		}
 		return nil
 	}
+	// A reload that answers after the user moved on is dropped.
+	if request.Refresh && !p.activeList().Shows(request) {
+		return nil
+	}
 	// A Recent refresh of the view on screen keeps the user's place in it.
 	prev, hadPrev := p.activeList().SelectedEntity()
-	keepPlace := hadPrev && (request.Refresh || p.kind == common.Recent && request.Kind == p.activeList().Request().Kind)
+	// Under a filter, Refresh below places the cursor itself.
+	keepPlace := hadPrev && (request.Refresh && !p.activeList().FilterActive() || p.kind == common.Recent && request.Kind == p.activeList().Request().Kind)
 	prevIndex := p.activeList().Index()
 	cmd := p.activeList().SetContent(entities, kind)
 	if keepPlace {
-		p.activeList().Reselect(func(e common.Entity) bool {
+		same := func(e common.Entity) bool {
 			if request.Kind == common.GetRecentContexts {
 				return e.ContextURI == prev.ContextURI // ID is the context's last track, which moves
 			}
-			return e.ID == prev.ID
-		}, prevIndex)
+			return e.ID == prev.ID && e.Key == prev.Key
+		}
+		// A playlist can hold a song twice: the copy at the same position wins.
+		if !p.activeList().Reselect(func(e common.Entity) bool { return same(e) && e.Pos == prev.Pos }, prevIndex) {
+			p.activeList().Reselect(same, prevIndex)
+		}
 	}
 	p.activeList().ApplyPagination(pagination, request)
+	if request.Refresh {
+		if next, ok := p.activeList().Refresh(); ok {
+			cmd = tea.Batch(cmd, func() tea.Msg { return next })
+		}
+	}
 	p.activeList().SetTitle(stackTitle(p.lists.Items))
 	switch request.Kind {
 	case common.GetRecentTracks:
 		p.activeList().SetTitle("Recent tracks")
 	case common.GetRecentContexts:
 		p.activeList().SetTitle("Recent contexts")
+	case common.GetRecentPlayed:
+		p.activeList().SetTitle("Played")
 	}
 	return cmd
 }

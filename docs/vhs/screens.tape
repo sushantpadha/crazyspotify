@@ -93,6 +93,19 @@ Sleep 1s
 Screenshot "docs/assets/screens/recent.png"
 Sleep 400ms
 
+# Played (R twice): a run of four plays (m, Down, m), one dropped (x)
+Type "RR"
+Sleep 600ms
+Down
+Type "m"
+Down 4
+Type "m"
+Up 2
+Type "x"
+Sleep 600ms
+Screenshot "docs/assets/screens/played.png"
+Sleep 400ms
+
 # Full screen (P twice) with a pinned playlist (t); Tab switches column
 Source "docs/vhs/lib/relaunch.tape"
 Type "P"
@@ -127,4 +140,23 @@ Sleep 500ms
 Escape
 Sleep 1500ms
 Screenshot "docs/assets/screens/visualizer-gradient.png"
+Sleep 400ms
+
+# Album art: settings (,), row 7 "Cassette style", l x2 = art. Last, as the style is saved.
+Source "docs/vhs/lib/relaunch.tape"
+Type ","
+Sleep 800ms
+Down 6
+Type "l"
+Type "l"
+Sleep 500ms
+Escape
+Type "P"
+Sleep 800ms
+Enter
+Sleep 1200ms
+Down
+Enter
+Sleep 5s
+Screenshot "docs/assets/screens/art.png"
 Sleep 400ms

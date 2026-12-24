@@ -14,6 +14,9 @@ import (
 	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
+// maxPlaylistLimit is the largest page GET /library/playlists accepts.
+const maxPlaylistLimit = 500
+
 type libState struct {
 	status         models.Status
 	queue          []models.QueueTrack
@@ -207,6 +210,10 @@ func (s *Server) serveLibrary(w http.ResponseWriter, r *http.Request, raw []byte
 		limit, err := strconv.Atoi(q.Get("limit"))
 		if err != nil {
 			limit = 50
+		}
+		if limit > maxPlaylistLimit { // as the real daemon does
+			w.WriteHeader(http.StatusBadRequest)
+			return true
 		}
 		offset = min(max(offset, 0), len(s.lib.playlists))
 		items := s.lib.playlists[offset:min(offset+limit, len(s.lib.playlists))]

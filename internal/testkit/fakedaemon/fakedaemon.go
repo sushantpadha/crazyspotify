@@ -36,6 +36,8 @@ type Server struct {
 	mu     sync.Mutex
 	reqs   []Request
 	status map[string]int
+	later  map[string]laterStatus // see SetStatusAfter
+	drops  map[string]bool        // see DropConnection
 	stalls map[string]chan struct{}
 	conns  map[*websocket.Conn]struct{}
 	tracks []models.ResolvedTrack
@@ -59,7 +61,8 @@ func New(t testing.TB) *Server {
 
 func (s *Server) URL() string { return s.srv.URL }
 
-// SetResolvedTracks makes /resolver/tracks return tracks (one page) for any uri.
+// SetResolvedTracks makes /resolver/tracks return tracks for any uri, paged by
+// offset and limit (no limit: all of them).
 func (s *Server) SetResolvedTracks(tracks []models.ResolvedTrack) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -99,6 +102,7 @@ func (s *Server) Reset() {
 	defer s.mu.Unlock()
 	s.reqs = nil
 	s.status = map[string]int{}
+	s.later, s.drops = nil, nil
 }
 
 // SetStatus makes every request to path answer with code and an empty body.
@@ -106,6 +110,30 @@ func (s *Server) SetStatus(path string, code int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.status[path] = code
+}
+
+type laterStatus struct{ ok, code int }
+
+// SetStatusAfter lets the next ok requests to path through, then answers every
+// later one with code. Reset clears it.
+func (s *Server) SetStatusAfter(path string, ok, code int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.later == nil {
+		s.later = map[string]laterStatus{}
+	}
+	s.later[path] = laterStatus{ok, code}
+}
+
+// DropConnection makes requests to path be read and recorded, then cut without
+// an answer. Reset clears it.
+func (s *Server) DropConnection(path string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.drops == nil {
+		s.drops = map[string]bool{}
+	}
+	s.drops[path] = true
 }
 
 // Stall makes requests to path hang, after they are recorded, until the
@@ -145,19 +173,51 @@ func (s *Server) WaitConnected(ctx context.Context) error {
 	}
 }
 
-// Emit sends ev to every connected /events client.
+// DropEvents cuts every /events connection; clients may connect again.
+func (s *Server) DropEvents() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for c := range s.conns {
+		delete(s.conns, c)
+		go c.CloseNow()
+	}
+}
+
+// Emit sends ev to every connected /events client, shaped as the real daemon
+// sends it. A metadata event goes out as two: will_play with its ContextURI
+// (empty for none), then metadata without a context_uri.
 func (s *Server) Emit(ev models.PlayerEvent) {
 	s.t.Helper()
-	data, err := json.Marshal(eventData(ev))
-	if err != nil {
-		s.t.Errorf("fakedaemon: marshal %s event: %v", ev.Type, err)
+	if m := ev.Metadata; ev.Type == models.EventTypeMetadata && m != nil {
+		s.write(models.EventTypeWillPlay, &models.WillPlayEventData{ContextURI: m.ContextURI, URI: m.URI})
+		s.mu.Lock()
+		s.loading = false
+		s.mu.Unlock()
+		var data map[string]any
+		raw, err := json.Marshal(m)
+		if err == nil {
+			err = json.Unmarshal(raw, &data)
+		}
+		if err != nil {
+			s.t.Errorf("fakedaemon: marshal metadata event: %v", err)
+			return
+		}
+		delete(data, "context_uri")
+		s.write(ev.Type, data)
 		return
 	}
-	env := models.EventEnvelope{Type: ev.Type, Data: data}
-	s.mu.Lock()
-	if ev.Type == models.EventTypeMetadata {
-		s.loading = false
+	s.write(ev.Type, eventData(ev))
+}
+
+func (s *Server) write(typ models.EventType, payload any) {
+	s.t.Helper()
+	data, err := json.Marshal(payload)
+	if err != nil {
+		s.t.Errorf("fakedaemon: marshal %s event: %v", typ, err)
+		return
 	}
+	env := models.EventEnvelope{Type: typ, Data: data}
+	s.mu.Lock()
 	conns := make([]*websocket.Conn, 0, len(s.conns))
 	for c := range s.conns {
 		conns = append(conns, c)
@@ -166,7 +226,7 @@ func (s *Server) Emit(ev models.PlayerEvent) {
 	for _, c := range conns {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		if err := wsjson.Write(ctx, c, env); err != nil {
-			s.t.Errorf("fakedaemon: emit %s event: %v", ev.Type, err)
+			s.t.Errorf("fakedaemon: emit %s event: %v", typ, err)
 		}
 		cancel()
 	}
@@ -174,8 +234,8 @@ func (s *Server) Emit(ev models.PlayerEvent) {
 
 func eventData(ev models.PlayerEvent) any {
 	switch ev.Type {
-	case models.EventTypeMetadata:
-		return ev.Metadata
+	case models.EventTypeWillPlay:
+		return ev.WillPlay
 	case models.EventTypePlaying:
 		return ev.Playing
 	case models.EventTypePaused:
@@ -209,6 +269,15 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	s.reqs = append(s.reqs, req)
 	code, forced := s.status[r.URL.Path]
+	if l, set := s.later[r.URL.Path]; set {
+		if l.ok > 0 {
+			l.ok--
+			s.later[r.URL.Path] = l
+		} else {
+			code, forced = l.code, true
+		}
+	}
+	drop := s.drops[r.URL.Path]
 	if s.async && !forced {
 		switch r.URL.Path {
 		case "/player/play", "/player/next", "/player/prev", "/player/skip_to":
@@ -227,6 +296,9 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		case <-s.done:
 		case <-r.Context().Done():
 		}
+	}
+	if drop {
+		panic(http.ErrAbortHandler) // net/http closes the connection, quietly
 	}
 	if forced {
 		w.WriteHeader(code)
@@ -264,7 +336,13 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 			tracks = ordered
 		}
 		s.mu.Unlock()
-		writeJSON(w, models.ResolveTracksResponse{URI: q.Get("uri"), Offset: offset, Limit: limit, Total: len(tracks), Tracks: tracks})
+		total := len(tracks)
+		tracks = tracks[min(max(offset, 0), total):]
+		hasNext := limit > 0 && limit < len(tracks)
+		if hasNext {
+			tracks = tracks[:limit]
+		}
+		writeJSON(w, models.ResolveTracksResponse{URI: q.Get("uri"), Offset: offset, Limit: limit, Total: total, HasNext: hasNext, Tracks: tracks})
 	default:
 		if !s.serveLibrary(w, r, raw) {
 			http.NotFound(w, r)

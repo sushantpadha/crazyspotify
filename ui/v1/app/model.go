@@ -21,6 +21,7 @@ import (
 	"github.com/sushantpadha/crazyspotify/ui/v1/visualizer"
 	"github.com/sushantpadha/crazyspotify/ui/v1/workspace"
 
+	"github.com/sushantpadha/crazyspotify/core/autoadd"
 	"github.com/sushantpadha/crazyspotify/core/cache"
 	"github.com/sushantpadha/crazyspotify/core/history"
 	"github.com/sushantpadha/crazyspotify/core/hooks"
@@ -59,10 +60,15 @@ type Model struct {
 	lyrics             *lyrics.Model
 	overlay            *overlay.Model // open overlay, nil when closed; see overlay.go
 	features           []feature      // lane C features; see features.go
+	autoAdd            autoadd.State  // see autoadd.go
+	pinPages           pinPages       // see pinpages.go
+	edge               *edgeMove      // a song move waiting for the next page; see edgemove.go
 	now                func() time.Time
 	noticeUntil        time.Time       // when the current notice ends; see notice.go
+	noticeHeld         bool            // a new track leaves the notice up
 	wsSaved            workspace.Saved // last panel state written; see workspace.go
 	startup            startup.Status  // daemon wait and crash screen; see crash.go
+	positionAt         time.Time       // when the position was last synced; see playclock.go
 }
 
 type mediaLoadedMsg struct {
@@ -156,6 +162,7 @@ func NewModel() *Model {
 		common.PlayTrack:          model.handlePlayTrackRequest,
 		common.GetRecentTracks:    model.handleGetRecent,
 		common.GetRecentContexts:  model.handleGetRecent,
+		common.GetRecentPlayed:    model.handleGetRecent,
 	}
 	model.restoreWorkspace()
 	return model
@@ -171,6 +178,7 @@ func newHelpModel() help.Model {
 func Run() error {
 	model := NewModel()
 	_, err := tea.NewProgram(model).Run()
+	model.releaseImage(os.Stdout)
 	model.shutdown()
 	return err
 }
@@ -321,13 +329,13 @@ func (m *Model) showActionError(action string, err error) {
 		return
 	}
 	if errors.Is(err, coreplayer.ErrDaemonTimeout) { // the full "action: error" text would not fit
-		m.showNotice("Daemon not responding")
+		m.showError("Daemon not responding")
 		return
 	}
 	if action == "" {
 		action = "Error"
 	}
-	m.showNotice(fmt.Sprintf("%s: %v", action, err))
+	m.showError(fmt.Sprintf("%s: %v", action, err))
 }
 
 func (m *Model) applyPlayerEvent(ev models.PlayerEvent) {
@@ -345,7 +353,9 @@ func (m *Model) applyPlayerEvent(ev models.PlayerEvent) {
 			Position: ev.Metadata.Position,
 			Duration: ev.Metadata.Duration,
 		}
-		m.mediaCenter.SetDisplayFromSong(m.songInfo)
+		if !m.noticeHeld { // expireNotice draws it
+			m.mediaCenter.SetDisplayFromSong(m.songInfo)
+		}
 	case models.EventTypePlaying:
 		m.playing = true
 	case models.EventTypePaused, models.EventTypeStopped:

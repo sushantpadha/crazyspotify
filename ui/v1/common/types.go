@@ -17,6 +17,12 @@ type Entity struct {
 	// Pos is the row's position in the playlist, for rows of a playlist's
 	// song list (the playlist editing keys send it with the song's URI).
 	Pos int
+	// Key identifies a row where ID does not: Recent's Played view lists the
+	// same track more than once. Empty elsewhere.
+	Key string
+	// Mark is drawn before Name and is not part of it: filtering and the names
+	// used by actions never see it. The second line is indented to match.
+	Mark string
 }
 
 func NewEntity(name, desc, uri, img string) Entity {
@@ -45,6 +51,7 @@ const (
 	PlayTrack
 	GetRecentTracks
 	GetRecentContexts
+	GetRecentPlayed
 )
 
 type MediaRequest struct {
@@ -63,6 +70,9 @@ type MediaRequest struct {
 	// ContextName is the display name of the playlist/album the request is
 	// about (EntityURI when opening one, ContextURI when playing from one).
 	ContextName string
+	// Moved is how many J/K moves of the playlist were over when its songs were
+	// asked for.
+	Moved int
 	// Refresh marks a reload of the page on screen after a background cache
 	// refetch: the list keeps the cursor on the same row.
 	Refresh bool
@@ -161,7 +171,7 @@ func KindForRequestKind(kind MediaRequestKind) ListKind {
 		return Artists
 	case SearchPlaylists:
 		return Playlists
-	case GetRecentTracks, GetRecentContexts:
+	case GetRecentTracks, GetRecentContexts, GetRecentPlayed:
 		return Recent
 	default:
 		return Playlists

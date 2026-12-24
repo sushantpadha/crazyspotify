@@ -9,6 +9,9 @@ import (
 	"github.com/sushantpadha/crazyspotify/librespot/models"
 )
 
+// autoplayFirst is a 150 s song, so half of it is soon heard.
+const autoplayFirst = 40
+
 // sim is a tiny stand-in for the daemon's player: it watches the requests the
 // app sends to the fake daemon and answers with the events a real one would.
 type sim struct {
@@ -41,7 +44,7 @@ func (s *sim) run() {
 		}
 		s.seen = len(reqs)
 		if s.playing && s.cur != nil && s.pos() >= s.cur.DurMs {
-			s.next()
+			s.ended()
 		}
 		s.publishQueue()
 	}
@@ -105,11 +108,8 @@ func (s *sim) start(uri, skipTo string, paused bool) {
 	s.ctxURI, s.list = uri, nil
 	switch {
 	case strings.HasPrefix(uri, "spotify:playlist:"):
-		for _, p := range s.c.Playlists {
-			if "spotify:playlist:"+p.ID == uri {
-				s.list = p.Tracks
-			}
-		}
+		// the daemon's copy, which has the edits made through the app
+		s.list = s.c.tracks(s.d.PlaylistTracks(uri))
 	case strings.HasPrefix(uri, "spotify:album:"):
 		for _, a := range s.c.Albums {
 			if "spotify:album:"+a.ID == uri {
@@ -141,8 +141,42 @@ func (s *sim) next() {
 		s.play(t, false)
 		return
 	}
-	s.idx = (s.idx + 1) % len(s.list)
+	switch {
+	case len(s.list) == 0:
+		return
+	case s.idx+1 < len(s.list):
+		s.idx++
+	case s.d.PlayerStatus().RepeatContext || models.IsAutoplayContext(s.ctxURI):
+		s.idx = 0
+	default:
+		s.autoplay()
+	}
 	s.play(s.list[s.idx], false)
+}
+
+// ended is the song running out, as opposed to the next key.
+func (s *sim) ended() {
+	if s.d.PlayerStatus().RepeatTrack {
+		s.play(s.cur, false)
+		return
+	}
+	s.next()
+}
+
+// autoplay replaces a context that ran out with a station of the other songs.
+// The order is fixed: every seventh song of the catalog, from a short one.
+func (s *sim) autoplay() {
+	from := s.ctxURI
+	if from == "" {
+		from = s.cur.URI
+	}
+	var list []*track
+	for i := range s.c.Tracks {
+		if t := s.c.Tracks[(autoplayFirst+i*7)%len(s.c.Tracks)]; !slices.Contains(s.list, t) {
+			list = append(list, t)
+		}
+	}
+	s.ctxURI, s.list, s.idx = "spotify:station:"+strings.TrimPrefix(from, "spotify:"), list, 0
 }
 
 func (s *sim) play(t *track, _ bool) {
@@ -159,8 +193,9 @@ func (s *sim) seek(ms int) {
 
 func (s *sim) emitTrack() {
 	t := s.cur
+	cover := coverScheme + t.albumID
 	s.d.Emit(models.PlayerEvent{Type: models.EventTypeMetadata, Metadata: &models.MetadataEventData{
-		ContextURI: s.ctxURI, URI: t.URI, Name: t.Name, ArtistNames: []string{t.Artist}, AlbumName: t.Album, Duration: t.DurMs}})
+		ContextURI: s.ctxURI, URI: t.URI, Name: t.Name, ArtistNames: []string{t.Artist}, AlbumName: t.Album, Duration: t.DurMs, AlbumCoverURL: &cover}})
 }
 
 func (s *sim) emitState() {

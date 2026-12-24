@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -15,6 +16,7 @@ import (
 	"github.com/sushantpadha/crazyspotify/core/logger"
 	"github.com/sushantpadha/crazyspotify/core/utils"
 	"github.com/sushantpadha/crazyspotify/internal/testkit/fakewebapi"
+	zspotify "github.com/zmb3/spotify/v2"
 )
 
 var t0 = time.Date(2026, 12, 12, 9, 0, 0, 0, time.UTC)
@@ -216,6 +218,7 @@ func TestSameSnapshotKeepsOtherPages(t *testing.T) {
 	r.c.GetUserPlaylists(ctx, 0)
 	waitRefreshed(t, r.c)
 	before := r.calls("/me/playlists")
+	r.clk.t = t0 // page 2 reads as fresh: a call now means it was dropped
 	r.c.GetUserPlaylists(ctx, 10)
 	if n := r.calls("/me/playlists") - before; n != 0 {
 		t.Fatalf("page 2 refetched without a snapshot change (%d calls)", n)
@@ -319,5 +322,163 @@ func TestSearchIsNeverCached(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(os.Getenv("CRAZYSPOTIFY_STATE_DIR"), "cache")); err == nil {
 		t.Fatal("search wrote to the cache")
+	}
+}
+
+// hold serves /me/tracks with the first request blocked until release is
+// called and answering "old"; later requests answer "new" at once.
+func hold(t *testing.T, r *rig) (started chan struct{}, release func()) {
+	t.Helper()
+	started = make(chan struct{})
+	gate := make(chan struct{})
+	release = sync.OnceFunc(func() { close(gate) })
+	t.Cleanup(release)
+	var hits atomic.Int32
+	r.web.Handle("GET /me/tracks", func(w http.ResponseWriter, _ *http.Request) {
+		name := "new"
+		if hits.Add(1) == 1 {
+			name = "old"
+			close(started)
+			<-gate
+		}
+		fmt.Fprintf(w, `{"items":[{"track":{"name":%q}}],"total":1}`, name)
+	})
+	return started, release
+}
+
+// waitIdle waits for every background refetch to finish.
+func waitIdle(t *testing.T, c *Client) {
+	t.Helper()
+	deadline := time.Now().Add(3 * time.Second)
+	for {
+		c.mu.Lock()
+		n := len(c.inflight)
+		c.mu.Unlock()
+		if n == 0 {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("refetch still running")
+		}
+		time.Sleep(time.Millisecond)
+	}
+}
+
+func cachedTracks() []string {
+	files, _ := filepath.Glob(filepath.Join(os.Getenv("CRAZYSPOTIFY_STATE_DIR"), "cache", "savedtracks-*"))
+	return files
+}
+
+var drops = map[string]func() error{
+	"invalidate": func() error { return Invalidate(SavedTracks) },
+	"clear":      Clear,
+}
+
+func TestDropDuringRefetchWins(t *testing.T) {
+	for name, drop := range drops {
+		t.Run(name, func(t *testing.T) {
+			r := newRig(t)
+			ctx := context.Background()
+			if _, err := r.c.GetSavedTracks(ctx, 0); err != nil {
+				t.Fatal(err)
+			}
+			started, release := hold(t, r)
+			r.clk.t = t0.Add(7 * time.Hour)
+			if _, err := r.c.GetSavedTracks(ctx, 0); err != nil {
+				t.Fatal(err)
+			}
+			<-started
+			if err := drop(); err != nil {
+				t.Fatal(err)
+			}
+			release()
+			waitIdle(t, r.c)
+			if files := cachedTracks(); len(files) != 0 {
+				t.Fatalf("dropped page written back: %v", files)
+			}
+			select {
+			case m := <-r.c.Refreshed():
+				t.Fatalf("unexpected refresh %+v", m)
+			default:
+			}
+		})
+	}
+}
+
+func TestDropDuringFirstFetchWins(t *testing.T) {
+	for name, drop := range drops {
+		t.Run(name, func(t *testing.T) {
+			r := newRig(t)
+			started, release := hold(t, r)
+			got := make(chan *zspotify.SavedTrackPage, 1)
+			go func() {
+				page, _ := r.c.GetSavedTracks(context.Background(), 0)
+				got <- page
+			}()
+			<-started
+			if err := drop(); err != nil {
+				t.Fatal(err)
+			}
+			release()
+			if page := <-got; page == nil || len(page.Tracks) != 1 || page.Tracks[0].Name != "old" {
+				t.Fatalf("caller got %+v, want its fetched page", page)
+			}
+			if files := cachedTracks(); len(files) != 0 {
+				t.Fatalf("dropped page written: %v", files)
+			}
+		})
+	}
+}
+
+// After a drop, a new reader fetches and caches the page while the old refetch
+// is still running, and keeps it, also once stale again.
+func TestOldRefetchDoesNotOverwriteNewPage(t *testing.T) {
+	r := newRig(t)
+	ctx := context.Background()
+	r.c.GetSavedTracks(ctx, 0)
+	started, release := hold(t, r)
+	r.clk.t = t0.Add(7 * time.Hour)
+	r.c.GetSavedTracks(ctx, 0)
+	<-started
+	if err := Invalidate(SavedTracks); err != nil {
+		t.Fatal(err)
+	}
+	r.c.GetSavedTracks(ctx, 0) // caches "new"
+	r.clk.t = t0.Add(14 * time.Hour)
+	r.c.GetSavedTracks(ctx, 0) // stale: refetches although the old one is pending
+	waitRefreshed(t, r.c)
+	release()
+	waitIdle(t, r.c)
+	page, err := r.c.GetSavedTracks(ctx, 0)
+	if err != nil || page.Tracks[0].Name != "new" {
+		t.Fatalf("page=%+v err=%v, want new", page, err)
+	}
+}
+
+func TestDropDuringSnapshotRefetchWins(t *testing.T) {
+	r := newRig(t)
+	ctx := context.Background()
+	var snap atomic.Value
+	snap.Store("s1")
+	servePlaylists(r, &snap)
+	r.c.GetUserPlaylists(ctx, 0)
+	started := make(chan struct{})
+	gate := make(chan struct{})
+	r.web.Handle("GET /me/playlists", func(w http.ResponseWriter, _ *http.Request) {
+		close(started)
+		<-gate
+		fmt.Fprint(w, `{"items":[{"id":"a","uri":"spotify:playlist:a","name":"A","snapshot_id":"s2"}],"total":1}`)
+	})
+	r.clk.t = t0.Add(7 * time.Hour)
+	r.c.GetUserPlaylists(ctx, 0)
+	<-started
+	if err := Invalidate(Playlists); err != nil {
+		t.Fatal(err)
+	}
+	close(gate)
+	waitIdle(t, r.c)
+	files, _ := filepath.Glob(filepath.Join(os.Getenv("CRAZYSPOTIFY_STATE_DIR"), "cache", "playlists-*"))
+	if len(files) != 0 {
+		t.Fatalf("dropped page written back: %v", files)
 	}
 }

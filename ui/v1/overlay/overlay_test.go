@@ -261,3 +261,53 @@ func assertGolden(t *testing.T, name, got string) {
 		t.Errorf("%s mismatch (run with -update)\n--- got ---\n%s\n--- want ---\n%s", path, got, want)
 	}
 }
+
+func alwaysRows() Section {
+	return Section{Rows: []Row{
+		{ID: "new", Label: "+ New playlist", Always: true},
+		{ID: "p1", Label: "Road Trip"},
+		{ID: "p2", Label: "Workout"},
+	}}
+}
+
+func wantCursor(t *testing.T, m *Model, id string) {
+	t.Helper()
+	if row, _ := m.Selected(); row.ID != id {
+		t.Fatalf("cursor on %q, want %q", row.ID, id)
+	}
+}
+
+func TestAlwaysRowStaysUnderAnyFilter(t *testing.T) {
+	m := New(Config{ID: "o", Filter: true}) // rows arrive later
+	m.SetSections(alwaysRows())
+	wantCursor(t, m, "p1")
+	press(m, "up")
+	wantCursor(t, m, "new")
+	m.SetSections(alwaysRows()) // a refresh keeps it there
+	wantCursor(t, m, "new")
+
+	typeText(m, "work")
+	wantCursor(t, m, "p2")
+	typeText(m, "zzz")
+	wantCursor(t, m, "new")
+	if v := ansi.Strip(m.View(80, 24)); !strings.Contains(v, "+ New playlist") || strings.Contains(v, "Workout") {
+		t.Fatalf("view:\n%s", v)
+	}
+	press(m, "backspace")
+	press(m, "backspace")
+	press(m, "backspace")
+	wantCursor(t, m, "p2")
+}
+
+func TestAlwaysRowAloneIsSelected(t *testing.T) {
+	m := New(Config{ID: "o", Filter: true})
+	m.SetSections(Section{Rows: alwaysRows().Rows[:1]})
+	wantCursor(t, m, "new")
+}
+
+func TestFilterTypedBeforeTheRowsArrive(t *testing.T) {
+	m := New(Config{ID: "o", Filter: true})
+	typeText(m, "work")
+	m.SetSections(alwaysRows())
+	wantCursor(t, m, "p2")
+}

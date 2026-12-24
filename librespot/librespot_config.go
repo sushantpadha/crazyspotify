@@ -66,7 +66,7 @@ func makeLibrespotConfig(cfg utils.AppConfig) LibrespotConfig {
 	librespotConfig.Server.Address = cfg.Librespot.Host
 	librespotConfig.Server.Port = cfg.Librespot.Port
 	librespotConfig.Server.AllowOrigin = "*"
-	librespotConfig.Server.ImageSize = "small"
+	librespotConfig.Server.ImageSize = "default"
 
 	return librespotConfig
 }

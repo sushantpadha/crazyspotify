@@ -5,9 +5,11 @@ import (
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 	"github.com/sushantpadha/crazyspotify/ui/v1/fullscreen"
 	"github.com/sushantpadha/crazyspotify/ui/v1/mediapanel"
+	"github.com/sushantpadha/crazyspotify/ui/v1/theme"
 	"github.com/sushantpadha/crazyspotify/ui/v1/workspace"
 )
 
@@ -31,6 +33,19 @@ func (m *Model) Pinned() (uri, name string) { return m.pinned.URI, m.pinned.Name
 func (m *Model) SetPinnedContent(entities []common.Entity) tea.Cmd {
 	return m.pinned.SetContent(entities)
 }
+
+// AppendPinned adds the next page of the pin's tracks.
+func (m *Model) AppendPinned(entities []common.Entity) tea.Cmd { return m.pinned.Append(entities) }
+
+// SetPinnedWrap is off while the pin has tracks still to load: moving past the
+// last row must not jump to the top.
+func (m *Model) SetPinnedWrap(on bool) { m.pinned.SetWrap(on) }
+
+// PinnedRowsBelow is the number of loaded rows under the pin's selected one.
+func (m *Model) PinnedRowsBelow() int { return m.pinned.RowsBelow() }
+
+// PinnedKey reports whether k moves through the pinned column.
+func PinnedKey(k string) bool { return slices.Contains(pinnedKeys, k) }
 
 // rightActive: the pinned column has the keyboard.
 func (m *Model) rightActive() bool {
@@ -91,6 +106,13 @@ func (m *Model) fullView(w, h int) string {
 	if m.pinned.URI != "" {
 		title, body = m.pinned.Name, m.pinned.View(rw, bodyH-1)
 	}
+	if m.autoAdd && m.pinned.URI != "" {
+		style := lipgloss.NewStyle().Foreground(theme.Current().Muted)
+		if m.rightActive() {
+			style = style.Foreground(theme.Current().Accent).Bold(true)
+		}
+		title = fullscreen.AutoAdd(m.pinned.Name, rw-4, style)
+	}
 	right := fullscreen.Column(mediapanel.Shell(rw, bodyH), title, body, rw, m.rightActive())
 	return fullscreen.Compose(left, right, fullscreen.Bar(w, m.np))
 }
@@ -103,6 +125,9 @@ func (m *Model) Unpin() {
 	m.pinned.Set("", "")
 	m.rightFocused = false
 }
+
+// SetAutoAdd shows or hides the auto-add indicator on the pinned column.
+func (m *Model) SetAutoAdd(on bool) { m.autoAdd = on }
 
 // RenamePinned follows a rename of the target playlist.
 func (m *Model) RenamePinned(uri, name string) {
@@ -129,3 +154,8 @@ func (m *Model) MoveSelected(delta int) bool {
 
 // ReloadPlaylists refreshes the playlist list after the library changed.
 func (m *Model) ReloadPlaylists() tea.Cmd { return m.mediaPanel.ReloadPlaylists() }
+
+// Run, RunActive and ClearRun are the selection in Recent's Played view; see mediapanel.
+func (m *Model) Run() []common.Entity { return m.mediaPanel.Run() }
+func (m *Model) RunActive() bool      { return m.mediaPanel.RunActive() }
+func (m *Model) ClearRun()            { m.mediaPanel.ClearRun() }

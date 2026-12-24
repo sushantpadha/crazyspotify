@@ -13,20 +13,61 @@ when a decision changes; the old per-lane specs were removed after v0.2.0 (see g
 - A queued track that is also in the playing playlist shows a `+` marker and a divider. Playing it
   from the queue first is correct, not a skip.
 - The queue is not saved across restarts.
+- When an autoplay station ends, after about 100 songs, a new one starts. It can repeat songs.
+  *(orchestrator)*
 - `r` cycles repeat off, context, track. `o` picks the output device, applies at once and is saved.
   Both work only with the media panel closed, like shuffle `s`.
 - Audio backend: `pulseaudio` when `pactl info` works, else `alsa`. Config overrides it.
 - `L` and `+` act on the selected row while the panel is open, otherwise on the playing track.
 - The `+` picker lists only editable playlists, marks ones that already hold the track with ✓, and
-  asks y/n before adding a duplicate.
+  asks y/n before adding a duplicate of a single song. A run is handled differently, see below.
 - Transport keys (space, `p`, `n`, `N`, `s`) also work with the side panel open. *(orchestrator)*
 
 ## History and resume
 
 - A play counts after 30 s or half the track, whichever comes first. History keeps 500 plays.
-- `R` opens the Recent panel with a Tracks view and a Contexts view. No in-app clear.
+- `R` opens the Recent panel and cycles the Tracks, Contexts and Played views. No in-app clear.
 - Resume loads the last track paused at the saved position and never auto-plays. It restores
   shuffle, not volume, and fails quietly if the track is gone.
+
+## Played view, runs and auto-add
+
+The goal: add a good run of songs to a playlist in a few keys, or have autoplayed songs added as
+they are heard.
+
+- Played lists every play, newest first, repeats kept. A play is autoplayed when its context is a
+  station, and gets a `~`. A song you queued during autoplay counts too. Old entries have no mark.
+  `enter` plays the row.
+- `m` starts a run at the cursor, the cursor extends or shrinks it, `m` again fixes the end and a
+  third `m` starts a new run. *(orchestrator)*
+- `x` drops or restores a row, `+` adds the run, `esc` clears it. Leaving the view or closing the
+  panel clears it. Runs exist only in Played.
+- With a filter on, `m` says "Clear the filter to select". Opening a filter clears the run.
+  *(orchestrator)*
+- A run goes to the pin in full screen and to the picker otherwise. Songs are added oldest first,
+  each once. Songs already there are skipped without asking.
+- Adds go in batches of 50, one after another, and stop at the first failure. `add_tracks` is never
+  retried, so it cannot apply twice. If the check fails, the app asks whether to add anyway.
+- The picker shows no ✓ marks for a run. *(orchestrator)*
+- The picker's first row is "+ New playlist". The cursor starts on the first real playlist, not on
+  that row. *(orchestrator)*
+- A playlist made from the `+` picker is not pinned. *(orchestrator)* One made from the picker that
+  `A` opens is pinned, like any other choice there.
+- `A` turns auto-add on or off. It adds to the pin. With no pin it opens the picker and pins the
+  choice.
+- A song is added when it is autoplayed and half of it has been heard (playing time, not position;
+  30 s when the length is unknown). The current song counts when auto-add is turned on. If half of
+  it was already heard, it is added at once. *(orchestrator)* Earlier songs are not added.
+- A song already in the playlist is skipped silently.
+- Changing, removing, deleting or unfollowing the pin turns auto-add off with a notice. A rename
+  does not. It is off after a restart and works with history recording off.
+- Time during a lost daemon connection or a crash does not count as listening. *(orchestrator)*
+- One add at a time. A failed song is tried again with the next one. 403 or 404 turns auto-add off.
+  Three failures in a row give one notice. *(orchestrator)*
+- While on, `● auto-add: X` shows in the pinned column title in full screen and before the help
+  line otherwise. It is left out while the full help is open and in zen mode. *(orchestrator)*
+- Not done: stopping autoplay (needs a daemon change), runs in other lists, auto-add after a
+  restart, a separate auto-add playlist.
 
 ## Lyrics and visualizer
 
@@ -40,10 +81,40 @@ when a decision changes; the old per-lane specs were removed after v0.2.0 (see g
 - `,` opens a settings overlay. Changes apply at once and are written to `config.yml`, keeping
   comments. "Reset all" removes the keys instead of writing defaults. Auth, ports, daemon command,
   hooks and log level stay file-only.
-- Themes: `default`, `gruvbox`, `mono`. `default` renders byte-identical to upstream. Bad theme
-  config warns and falls back; it never fails startup.
-- Cassette style `classic` or `minimal`. Panel width narrow 22 columns, medium 30, wide
+- Themes: `default`, `gruvbox`, `mono`, plus `catppuccin`, `catppuccin-latte`, `nord`, `dracula`,
+  `tokyo-night`, `rose-pine`, `rose-pine-dawn`, `solarized-dark` and `solarized-light`. The first
+  three keep the terminal's background; the other nine paint their own while the app runs. `default`
+  renders byte-identical to upstream except for failed-action messages. Bad theme config warns and
+  falls back; it never fails startup.
+- Text is at least 5:1 against a painted background and every other colour at least 3:1. The
+  `solarized-light` text is one step darker than the published colour for this, and visualizer
+  gradients are adjusted to 3:1. *(orchestrator)*
+- Failed actions show in the error colour in every theme. `mono` shows errors in reverse video.
+  Refusals such as "Can't move there" stay plain. *(orchestrator)*
+- Cassette style `classic`, `minimal` or `art`. Panel width narrow 22 columns, medium 30, wide
   max(37, 50 %), capped so the cassette still fits at 80x24.
+
+## Album art
+
+- `ui.cassette: art` puts the album cover where the cassette is, at the same size, so no layout moves.
+  Covers come from Spotify's image servers and only while this style is on.
+- The cover is drawn in half blocks, or in ASCII with 16 colours or fewer. A record in theme colours
+  shows while a cover loads and when there is none. A failed cover is not announced; it is tried
+  again on the next track. *(orchestrator)*
+- kitty 0.28 or newer and Ghostty show the real picture. Everything else gets blocks, tmux and screen
+  included. No sixel or iTerm2. `ui.art_mode: blocks` turns the picture off, also in the settings menu.
+- Terminals are allowed by name, because some accept the picture but can't place it. One that is not
+  on the list gets blocks, which is safe.
+- The picture is deleted from the terminal on every exit except a forced kill.
+- `ui.art_file` shows your own `.png`, `.jpg`, `.txt` or `.ans` file, or the built-in `vinyl` or `cd`.
+  It takes the cover's place on every track, and then no covers are fetched. It is set only in the
+  config file. *(orchestrator)*
+- A text drawing is cut from its top left to 24 by 12 cells and centred when smaller. It keeps its
+  own colours in every theme. *(orchestrator)*
+- A bad file shows one notice for 3 s, which a new song does not cover, and the record in place of the
+  cover. *(orchestrator)*
+- An edited art file is read again when the style is switched off and on. *(orchestrator)*
+- The user turned down a large now-playing view and theme colours taken from the cover (#36).
 
 ## Full screen
 
@@ -52,12 +123,20 @@ when a decision changes; the old per-lane specs were removed after v0.2.0 (see g
 - `t` pins a playlist. With a pin, `tab` switches column and `shift+tab` cycles library tabs; without
   a pin, `tab` is unchanged. `+` adds straight to the pinned playlist. *(orchestrator)*
 - Panel state and pin are restored on restart. Zen inside full screen falls back to the side
-  layout. The pinned list shows the first 100 tracks, with no paging. *(orchestrator)*
+  layout. *(orchestrator)*
+- The pinned list loads 100 tracks at a time, the next 100 when the cursor is within 20 rows of the
+  end. Until all are loaded, down on the last row does not wrap. A song added to a partly loaded
+  playlist shows once you scroll there. *(orchestrator)*
 
 ## Playlist editing
 
 - `c` create (private), `e` rename, `x` remove a song (instant, no undo), `J`/`K` move a song,
   `D` delete or unfollow (asks y/n). The keys work wherever a playlist's songs are listed.
+- In the browser, `J` on the last row of a page moves the song to the next page and the cursor
+  follows. `K` on the first row does the reverse. If that page doesn't load, nothing moves and the
+  app says "Can't move there". A filter blocks moves. The pinned column stops at its last loaded row.
+- While moves are being saved, reloads of that playlist wait, so the list never jumps back.
+  *(orchestrator)*
 - Non-editable playlists say "Can't edit <name>". Collaborative playlists count as editable, and
   `D` on them says "Unfollow". *(orchestrator)*
 - Edits go through the daemon, not the Web API, to save the shared dev-mode quota.
@@ -86,12 +165,13 @@ when a decision changes; the old per-lane specs were removed after v0.2.0 (see g
 
 ## Known limits, accepted
 
-- `J`/`K` stop at the edge of the loaded page with "Can't move there". Moving across pages needs
-  its own design. **Open question for the user:** keep as is, or build it?
 - If the resume load fails, the pending seek stays until the next metadata event.
-- Mono theme shows errors in the same white as titles. Theme colours can't be set from env vars.
-- A cache refresh already in flight can rewrite a page that was just invalidated.
-- A failed `J`/`K` move leaves the local list out of order until the next refetch.
+- Theme colours can't be set from env vars.
+- A terminal that ignores background colour requests shows light-theme text on its own background.
+- `crazyspotify cache clear` run beside the app can't stop a refresh the app has in flight.
+- With more than 500 playlists the `+` picker still checks each editable one for the song, eight at a
+  time, so its ✓ marks take a while.
+- Quitting within about 9 s of a reconnect whose status reads fail saves the position at the drop.
 - Saving settings replaces `config.yml` atomically, which turns a symlinked config into a file.
 - Each launch makes one uncached `/me` call. `doctor --no-network` is accepted but changes nothing.
 - The lyrics cache is keyed by track only, so a provider switch keeps old results.

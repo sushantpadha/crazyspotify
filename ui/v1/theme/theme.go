@@ -31,6 +31,11 @@ type Theme struct {
 	Reel      color.Color // reel: cassette reels and label text
 	LabelBg   color.Color // label_bg: cassette label background
 	Viz       color.Color // visualizer: visualizer bars
+
+	// Background is the colour the palette is drawn for, nil for a theme that
+	// keeps the terminal's own. Paint sets it, with Text as the foreground. It
+	// is not a theme.colors key.
+	Background color.Color
 }
 
 // Keys lists the config keys accepted under theme.colors, in field order.
@@ -89,54 +94,17 @@ func Default() Theme {
 }
 
 // Gruvbox is the gruvbox dark palette.
-func Gruvbox() Theme {
-	c := lipgloss.Color
-	return Theme{
-		Name:      utils.ThemeGruvbox,
-		Muted:     c("#928374"),
-		Text:      c("#ebdbb2"),
-		Bright:    c("#fbf1c7"),
-		Accent:    c("#8ec07c"),
-		AccentDim: c("#689d6a"),
-		Title:     c("#fabd2f"),
-		Tape:      c("#d79921"),
-		OK:        c("#b8bb26"),
-		Error:     c("#fb4934"),
-		Link:      c("#83a598"),
-		Reel:      c("#d3869b"),
-		LabelBg:   c("#282828"),
-		Viz:       c("#98971a"),
-	}
-}
+func Gruvbox() Theme { return Builtin(utils.ThemeGruvbox) }
 
 // Mono is greyscale: structure comes from brightness and bold alone.
-func Mono() Theme {
-	c := lipgloss.Color
-	return Theme{
-		Name:      utils.ThemeMono,
-		Muted:     c("#808080"),
-		Text:      c("#c0c0c0"),
-		Bright:    c("#ffffff"),
-		Accent:    c("#ffffff"),
-		AccentDim: c("#a0a0a0"),
-		Title:     c("#ffffff"),
-		Tape:      c("#a0a0a0"),
-		OK:        c("#e0e0e0"),
-		Error:     c("#ffffff"),
-		Link:      c("#e0e0e0"),
-		Reel:      c("#c0c0c0"),
-		LabelBg:   c("#000000"),
-		Viz:       c("#c0c0c0"),
-	}
-}
+func Mono() Theme { return Builtin(utils.ThemeMono) }
 
 // Builtin returns the built-in theme called name, or Default when there is none.
 func Builtin(name string) Theme {
-	switch name {
-	case utils.ThemeGruvbox:
-		return Gruvbox()
-	case utils.ThemeMono:
-		return Mono()
+	for _, p := range palettes {
+		if p.name == name {
+			return p.theme()
+		}
 	}
 	return Default()
 }
@@ -173,6 +141,16 @@ func Current() Theme {
 		cached, cacheGen = &t, gen
 	}
 	return *cached
+}
+
+// ErrorStyle is how errors and failed actions look. Mono has no hue to set
+// them apart, so there they are also in reverse video.
+func (t Theme) ErrorStyle() lipgloss.Style {
+	s := lipgloss.NewStyle().Foreground(t.Error)
+	if t.Name == utils.ThemeMono {
+		s = s.Reverse(true)
+	}
+	return s
 }
 
 // StyleInput themes a text input's prompt, text, placeholder and cursor.

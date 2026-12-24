@@ -1,7 +1,8 @@
 package mediapanel
 
 // Restyle re-applies the current theme to everything built at construction:
-// panel styles, the search input and every list in every panel's stack.
+// panel styles, the search input, every list in every panel's stack and the
+// info strip.
 func (m *Model) Restyle() {
 	m.styles = defaultStyles()
 	in := newSearchInput()
@@ -16,6 +17,8 @@ func (m *Model) Restyle() {
 			m.panels[i].lists.Items[j].Restyle()
 		}
 	}
+	m.infoSelection = "" // the info strip holds rendered text; redo it, keeping its scroll
+	m.syncInfoContent(false)
 }
 
 // Shell is the empty bordered box of a w x h column, styled like the panel.

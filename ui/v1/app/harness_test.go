@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"flag"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -36,6 +37,8 @@ func TestMain(m *testing.M) {
 	// The logger opens its file under the real config dir at package init,
 	// before any t.Setenv can run; silence it so tests never write there.
 	logger.Log = zerolog.Nop()
+	// Also for tests that build a Model without the harness.
+	newArtFetcher = func() ArtFetcher { return &fakeArt{} }
 	os.Exit(m.Run())
 }
 
@@ -60,6 +63,8 @@ type harness struct {
 	refreshes chan tea.Msg
 	// startup holds the requests made during startup, before the harness's Reset.
 	startup []fakedaemon.Request
+	art     *fakeArt // stands in for the cover fetcher
+	log     []string // "raw:..." for bytes sent past the renderer, in order
 }
 
 func newHarness(t *testing.T, w, h int) *harness {
@@ -105,6 +110,8 @@ func newHarnessWith(t *testing.T, dir string, w, h int, setup func(*harness)) *h
 	t.Cleanup(utils.SetConfig(cfg))
 	hs := &harness{t: t, daemon: fakedaemon.New(t), web: fakewebapi.New(t), events: make(chan tea.Msg, 1), frames: make(chan tea.Msg, 8), refreshes: make(chan tea.Msg, 1)}
 	hs.m = NewModel()
+	hs.art = &fakeArt{}
+	hs.m.artFeature().fetcher = hs.art
 	hs.m.player = coreplayer.NewWithLibrespot(librespot.Connect(context.Background(), hs.daemon.URL()))
 	hs.m.spotifyClient = cache.New(hs.web.Client(), func() time.Time { return hs.m.now() })
 	t.Cleanup(hs.m.shutdown)
@@ -170,6 +177,8 @@ func (h *harness) run(cmd tea.Cmd) {
 	switch msg := msg.(type) {
 	case nil, tea.QuitMsg:
 		return
+	case tea.RawMsg:
+		h.log = append(h.log, "raw:"+fmt.Sprint(msg.Msg))
 	case tea.BatchMsg:
 		for _, c := range msg {
 			h.run(c)
@@ -192,7 +201,7 @@ func (h *harness) Key(k string) {
 	h.t.Helper()
 	named := map[string]rune{
 		"enter": tea.KeyEnter, "esc": tea.KeyEscape, "tab": tea.KeyTab, "space": tea.KeySpace,
-		"up": tea.KeyUp, "down": tea.KeyDown, "left": tea.KeyLeft, "right": tea.KeyRight,
+		"up": tea.KeyUp, "down": tea.KeyDown, "left": tea.KeyLeft, "right": tea.KeyRight, "backspace": tea.KeyBackspace,
 	}
 	var key tea.Key
 	switch rest, ctrl := strings.CutPrefix(k, "ctrl+"); {

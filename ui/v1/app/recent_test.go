@@ -50,6 +50,11 @@ func trackMeta(uri, name, ctx string) models.PlayerEvent {
 
 var playingEvent = models.PlayerEvent{Type: models.EventTypePlaying, Playing: &models.PlayingEventData{}}
 
+// playingIn is the playing event of a track in ctx.
+func playingIn(ctx string) models.PlayerEvent {
+	return models.PlayerEvent{Type: models.EventTypePlaying, Playing: &models.PlayingEventData{ContextURI: ctx}}
+}
+
 // openRecent opens the library and tabs from Playlists to Recent.
 func (h *harness) openRecent() {
 	h.t.Helper()
@@ -143,9 +148,10 @@ func TestRecentContextsShowStashedPlaylistName(t *testing.T) {
 	assertPlayBodies(t, h, [][2]string{{pl, "spotify:track:p1"}})
 
 	h.Key("P")
+	h.Key("R") // Played
 	h.Key("R")
 	if v := h.View(); !strings.Contains(v, "Recent tracks") {
-		t.Fatalf("R did not flip back to tracks:\n%s", v)
+		t.Fatalf("R did not cycle back to tracks:\n%s", v)
 	}
 }
 
