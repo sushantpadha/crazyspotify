@@ -19,5 +19,29 @@ deb="$(mktemp -d)/crazyspotify_${VERSION_ID}_amd64.deb"
 curl -fL "https://github.com/$repo/releases/latest/download/crazyspotify_${VERSION_ID}_amd64.deb" -o "$deb"
 sudo apt install -y "$deb"
 
+# Install desktop entry and icon for application launchers.
+icon_dir="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/512x512/apps"
+apps_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+mkdir -p "$icon_dir" "$apps_dir"
+script_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+if [ -f "$script_dir/docs/assets/logo.png" ]; then
+  cp "$script_dir/docs/assets/logo.png" "$icon_dir/crazyspotify.png"
+else
+  curl -fsSL "https://raw.githubusercontent.com/$repo/main/docs/assets/logo.png" -o "$icon_dir/crazyspotify.png"
+fi
+cat > "$apps_dir/crazyspotify.desktop" <<EOF
+[Desktop Entry]
+Name=CrazySpotify
+Comment=Terminal Spotify client
+Exec=crazyspotify
+Icon=crazyspotify
+Terminal=true
+Type=Application
+Categories=AudioVideo;Audio;Player;
+EOF
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database "$apps_dir" >/dev/null 2>&1 || true
+fi
+
 echo
 echo "Installed. Next: run 'crazyspotify doctor' to check your setup, then 'crazyspotify'."
