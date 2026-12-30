@@ -96,6 +96,13 @@ h2::before { content: "> "; color: var(--orange); }
 .shot h3 { font: 400 18px/1.4 var(--pixel); color: var(--green); margin: 0 0 12px; }
 .shot p { margin: 0; color: var(--dim); }
 .shot .px { padding: 6px; }
+.spotlight { padding: 22px 24px; }
+.spotlight h3 { font: 400 18px/1.4 var(--pixel); color: var(--green); margin: 0 0 10px; }
+.spotlight p { margin: 0 0 14px; color: var(--dim); }
+.spotlight .how { margin: 0 0 18px; padding-left: 20px; color: var(--dim); display: grid; gap: 6px; font-size: 14px; }
+.spotlight .how b { color: var(--fg); font-weight: 600; }
+.spotlight .note-line { margin: 14px 0 0; font-size: 13px; color: var(--dim); }
+.spotlight .term { margin: 18px auto 0; max-width: 100%; background: var(--bg); }
 .pair { display: grid; gap: 10px; }
 .pair.cols2 { grid-template-columns: 1fr 1fr; }
 
@@ -150,7 +157,7 @@ footer p { margin: 0 0 8px; }
 <header class="hero">
   <div class="badge">a fork of <a href="https://github.com/dubeyKartikay/lazyspotify">lazyspotify</a> by Kartikay Dubey</div>
   <h1>crazyspotify</h1>
-  <p class="tag"><b>A terminal Spotify client for Linux.</b> It has a play queue, synced lyrics, a visualizer, playlist editing and themes. It runs in a terminal and replaces the Spotify desktop app.<span class="cursor"></span></p>
+  <p class="tag"><b>A terminal Spotify client for Linux.</b> It has a play queue, synced lyrics, a visualizer, playlist editing and themes. It can also turn a run of autoplayed songs into a playlist. It runs in a terminal and replaces the Spotify desktop app.<span class="cursor"></span></p>
 
   <div class="install px">
     <pre id="cmd">curl -fsSL https://raw.githubusercontent.com/sushantpadha/crazyspotify/main/install.sh | sh</pre>
@@ -173,7 +180,8 @@ footer p { margin: 0 0 8px; }
     <div class="card px"><h3>Queue</h3><p>Add songs to the queue, jump to one, or remove one.</p></div>
     <div class="card px"><h3>Playlist editing</h3><p>Create, rename, reorder and delete playlists. Like a song or add it to a playlist. Auto-add saves autoplayed songs to a playlist as you hear them.</p></div>
     <div class="card px"><h3>Lyrics and visualizer</h3><p>Lyrics come from lrclib.net and the visualizer uses cava. Lyrics are off until you turn them on. The visualizer is on when cava is installed.</p></div>
-    <div class="card px"><h3>Resume and history</h3><p>It resumes your last track where you stopped and keeps a list of recent songs and playlists. You can add a run of recent songs to a playlist.</p></div>
+    <div class="card px"><h3>Autoplay runs</h3><p>This is my favourite feature in crazyspotify. Recent marks every song Spotify plays from an autoplay station with <code>~</code>. You can select the run, drop songs you do not want, and save the rest to a playlist.</p></div>
+    <div class="card px"><h3>Resume and history</h3><p>It resumes your last track where you stopped. It also keeps a local list of recent tracks, recent contexts, and every play in order.</p></div>
     <div class="card px"><h3>Album art</h3><p>Show the album cover, or a picture of your own, in place of the cassette.</p></div>
     <div class="card px"><h3>Settings and themes</h3><p>Pick one of 18 themes, a cassette style and a panel width from a menu. Changes are saved to your config.</p></div>
     <div class="card px"><h3>Hooks</h3><p>It can run a command on every track change and writes the current track to a JSON file for status bars.</p></div>
@@ -183,6 +191,23 @@ footer p { margin: 0 0 8px; }
 <section id="tour">
   <h2>the tour</h2>
   <div class="tour">
+    <div class="spotlight px" id="autoplay-runs">
+      <h3>Save an autoplay run</h3>
+      <p>This is my favourite feature in crazyspotify. When Spotify keeps playing after a song, album or playlist ends, those songs come from an autoplay station. Played records every one of them with a <code>~</code> mark, so you can review what played and turn the good stretch into a playlist.</p>
+      <p>Here is how to do it:</p>
+      <ol class="how">
+        <li>Press <kbd>P</kbd> to open the library, then press <kbd>tab</kbd> until you reach the <b>RE</b> tab.</li>
+        <li>Press <kbd>R</kbd> twice to switch from Recent tracks to Recent contexts to <b>Played</b>.</li>
+        <li>Move to the first song you want and press <kbd>m</kbd>. Move down or up to select the run, then press <kbd>m</kbd> again to stop selecting.</li>
+        <li>Press <kbd>x</kbd> to drop a song from the run. Press <kbd>x</kbd> again to restore it.</li>
+        <li>Press <kbd>+</kbd> to open the playlist picker, choose a playlist or <b>+ New playlist</b>, and press <kbd>enter</kbd>. In full-screen view, <kbd>+</kbd> adds the run directly to the pinned playlist.</li>
+      </ol>
+      <div class="term px">
+        <div class="bar"><i></i><i></i><i></i><span>~ recent / played</span></div>
+        <img loading="lazy" src="assets/autoplay-run.gif" alt="Selecting an autoplayed run in Recent Played, dropping one song, and saving the rest to a new playlist called Autoplay Mix" width="980" height="680">
+      </div>
+      <p class="note-line">It skips songs already in the playlist, keeps each selected song once, and adds them oldest first. Press <kbd>esc</kbd> to clear the selection. The <code>~</code> mark only appears on plays recorded from a <code>spotify:station:</code> context, so older history entries have no mark.</p>
+    </div>
     <div class="shot">
       <div class="text"><h3>The cassette</h3><p>The player is a tape with the track, artist and progress on it. <kbd>z</kbd> is zen mode, which hides everything else. While paused, the tape shows the elapsed time and a pause mark.</p></div>
       <div class="px"><img loading="lazy" src="assets/screens/player.png" alt="Cassette player"></div>
@@ -203,7 +228,7 @@ footer p { margin: 0 0 8px; }
       </div>
     </div>
     <div class="shot">
-      <div class="text"><h3>Recent</h3><p>The Recent tab lists what you played lately. <kbd>R</kbd> switches between songs, playlists or albums, and Played. Played lists every play, newest first, with <code>~</code> on autoplayed songs. There, <kbd>m</kbd> selects a run of songs and <kbd>+</kbd> adds it to a playlist.</p></div>
+      <div class="text"><h3>Recent</h3><p>The Recent tab lists what you played lately. In the <b>RE</b> tab, <kbd>R</kbd> switches between Recent tracks, Recent contexts and Played. Played keeps every play, newest first, with <code>~</code> on autoplayed songs so you can select a run and save it to a playlist. See <a href="#autoplay-runs">Save an autoplay run</a> above.</p></div>
       <div class="pair">
         <div class="px"><img loading="lazy" src="assets/screens/recent.png" alt="Recent tracks"></div>
         <div class="px"><img loading="lazy" src="assets/screens/played.png" alt="A run of songs selected in Played"></div>
@@ -261,6 +286,8 @@ footer p { margin: 0 0 8px; }
     <div class="key"><div class="caps"><kbd>P</kbd></div><span>side panel / full screen / closed</span></div>
     <div class="key"><div class="caps"><kbd>/</kbd><kbd>f</kbd></div><span>search / filter</span></div>
     <div class="key"><div class="caps"><kbd>a</kbd><kbd>Q</kbd></div><span>add to queue / show queue</span></div>
+    <div class="key"><div class="caps"><kbd>R</kbd></div><span>cycle Recent views in RE</span></div>
+    <div class="key"><div class="caps"><kbd>m</kbd><kbd>x</kbd></div><span>select run / drop row in Played</span></div>
     <div class="key"><div class="caps"><kbd>L</kbd><kbd>+</kbd></div><span>like / add to playlist</span></div>
     <div class="key"><div class="caps"><kbd>A</kbd></div><span>auto-add on / off</span></div>
     <div class="key"><div class="caps"><kbd>y</kbd><kbd>v</kbd><kbd>z</kbd></div><span>lyrics / visualizer / zen</span></div>
