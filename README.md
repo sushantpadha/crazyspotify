@@ -3,6 +3,8 @@
 TUI Spotify client for Linux because I hate Electron apps. Forked from
 [lazyspotify](https://github.com/dubeyKartikay/lazyspotify).
 
+[See the tour and first-run setup](https://sushantpadha.github.io/crazyspotify/#install).
+
 ![crazyspotify playing a playlist](docs/assets/hero.gif)
 
 crazyspotify plays Spotify from the terminal. It's a small side project. The Spotify desktop app
@@ -17,13 +19,13 @@ later.
 ## Setup and features, but I value your time
 
 - You need **Spotify Premium**
-- On Ubuntu 24.04 or 26.04, install with:
+- On Ubuntu 24.04 or 26.04 (amd64), install with:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/sushantpadha/crazyspotify/main/install.sh | sh
 ```
 
-- Before the first run, register a free app on the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and put its Client ID in the config. The app can stay in development mode. [First run](#first-run) has detailed steps.
+- Register a free app on the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard). Run `crazyspotify` once to create the config, add your Client ID, then run it again. The app can stay in development mode. [First run](#first-run) has detailed steps.
 - On first launch, approve two Spotify logins in the browser.
 - Use `crazyspotify doctor` to check your setup if anything fails.
 

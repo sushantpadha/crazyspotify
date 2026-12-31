@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>crazyspotify</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="crazyspotify">
+<meta property="og:description" content="A terminal Spotify client for Linux with a play queue, synced lyrics, a visualizer, and playlist editing.">
+<meta property="og:url" content="https://sushantpadha.github.io/crazyspotify/">
+<meta property="og:image" content="https://sushantpadha.github.io/crazyspotify/assets/screens/player.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="crazyspotify: a terminal Spotify client for Linux, forked from lazyspotify.">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -119,7 +125,7 @@ kbd {
 .key span { color: var(--dim); }
 
 ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-ol.steps li { counter-increment: s; padding: 14px 18px 14px 58px; position: relative; color: var(--dim); }
+ol.steps li { counter-increment: s; padding: 14px 18px 14px 58px; overflow-wrap: anywhere; position: relative; color: var(--dim); }
 ol.steps li::before {
   content: counter(s); position: absolute; left: 18px; top: 14px;
   font: 400 18px/24px var(--pixel); color: var(--bg); background: var(--gold); width: 24px; text-align: center;
@@ -163,7 +169,7 @@ footer p { margin: 0 0 8px; }
     <pre id="cmd">curl -fsSL https://raw.githubusercontent.com/sushantpadha/crazyspotify/main/install.sh | sh</pre>
     <button class="copy" data-copy="cmd">COPY</button>
   </div>
-  <p class="note">For Ubuntu 24.04 and 26.04 on amd64. You need Spotify Premium. See <a href="#install">first run</a>.</p>
+  <p class="note">For Ubuntu 24.04 and 26.04 on amd64. You need Spotify Premium and a Spotify developer app. See <a href="#install">install and first-run steps</a>.</p>
 
   <div class="term px">
     <div class="bar"><i></i><i></i><i></i><span>~ crazyspotify</span></div>
