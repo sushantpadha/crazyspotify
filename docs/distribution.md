@@ -17,6 +17,7 @@ at `daemon_commit`.
   `crazyspotify doctor --no-network`. With `publish=true` it then creates the tag and
   the GitHub Release.
 - `.github/workflows/test.yml`: run by hand only (`gh workflow run test.yml`).
+- `.github/workflows/pages.yml`: run by hand on `main` to publish the static site in `docs/`.
 - `scripts/release/build-deb.sh <daemon-dir> [out-dir]`: builds the app and the
   daemon with `debian/` and writes `crazyspotify_amd64.deb`.
 - `scripts/release/validate-manifest.sh`: checks the manifest.
@@ -24,9 +25,21 @@ at `daemon_commit`.
   runs `sudo apt install`. Release assets are `crazyspotify_24.04_amd64.deb` and
   `crazyspotify_26.04_amd64.deb` because library package names differ between the two.
 
+## Publishing the website
+
+GitHub Pages uses GitHub Actions as its publishing source. Pushing `main` updates the
+repository. To publish the website, the maintainer runs **Deploy Pages** on `main` in
+GitHub Actions or runs:
+
+```sh
+gh workflow run pages.yml -R sushantpadha/crazyspotify --ref main
+```
+
+The workflow uploads `docs/` as the site. Agents run it only when asked to deploy Pages.
+
 ## Publishing a release
 
-Both workflows are manual only: nothing runs on push, pull request or tag. A release
+The Release and Test workflows run only on `workflow_dispatch`. A release
 happens only when the maintainer (Sushant) has explicitly said to release that version.
 Agents prepare everything, then stop and ask; they never start the release workflow,
 push a release tag or publish a release on their own.
@@ -52,7 +65,8 @@ For the next version (`vX.Y.Z` below):
 
 `scripts/ship.sh` wraps steps 2-4 for the maintainer. With no argument it runs the checks and
 the tests and reports what is unpushed, without pushing anything. `--docs` pushes docs-only
-commits on `main`, which updates GitHub Pages (served from `docs/` on `main`). `--release-dry` is step 3: the
+commits on `main`. Publish the website with **Deploy Pages** when you want it to go live.
+`--release-dry` is step 3: the
 release workflow with `publish=false`. `--release` is step 4: it asks for the version to be
 typed, then runs the workflow with `publish=true`. Both watch the run they started. Agents never
 run `--docs`, `--release-dry` or `--release`.

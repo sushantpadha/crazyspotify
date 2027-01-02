@@ -2,7 +2,7 @@
 # Ship docs and/or a release from main.
 #
 #   scripts/ship.sh            dry run: run tests and show what --docs and --release would do
-#   scripts/ship.sh --docs     push docs-only commits on main to origin (updates GitHub Pages)
+#   scripts/ship.sh --docs     push docs-only commits on main to origin
 #   scripts/ship.sh --release-dry  run the release workflow with publish=false: builds and
 #                              smoke-tests the .deb files, publishes nothing
 #   scripts/ship.sh --release  run the release workflow with publish=true, which creates tag
