@@ -116,6 +116,12 @@ func (s *sim) start(uri, skipTo string, paused bool) {
 				s.list = a.Tracks
 			}
 		}
+	case strings.HasPrefix(uri, "spotify:artist:"):
+		for _, t := range s.c.Tracks {
+			if "spotify:artist:"+t.artistID == uri {
+				s.list = append(s.list, t)
+			}
+		}
 	default:
 		if t := s.c.ByURI[uri]; t != nil {
 			s.list, s.ctxURI = []*track{t}, ""

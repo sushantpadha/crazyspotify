@@ -49,6 +49,11 @@ func (m *Model) expireNotice() {
 		return
 	}
 	m.noticeUntil, m.noticeHeld = time.Time{}, false
+	m.restoreDisplay()
+}
+
+// restoreDisplay shows the song, or the idle text when there is none.
+func (m *Model) restoreDisplay() {
 	if m.songInfo.Title != "" {
 		m.mediaCenter.SetDisplayFromSong(m.songInfo)
 	} else {

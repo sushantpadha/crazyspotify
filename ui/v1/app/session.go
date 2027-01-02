@@ -23,8 +23,11 @@ func newSession() *session.Saver {
 // is ready. Position and shuffle follow in finishResume, once the daemon has
 // loaded the track. Failures are logged only: the app starts empty.
 // A track already known by then (e.g. transferred here via Spotify Connect)
-// wins over the old snapshot.
+// wins over the old snapshot, and so does `crazyspotify play` (launch.go).
 func (m *Model) resumeSession() tea.Cmd {
+	if m.launching().holdsResume() {
+		return m.reload.start(m, isReady)
+	}
 	snap, ok := m.session.TakeResume()
 	if !ok {
 		return m.reload.start(m, isReady)

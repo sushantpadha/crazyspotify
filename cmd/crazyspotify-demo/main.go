@@ -22,7 +22,9 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"github.com/rs/zerolog"
 
+	"github.com/sushantpadha/crazyspotify/cli"
 	"github.com/sushantpadha/crazyspotify/core/history"
+	"github.com/sushantpadha/crazyspotify/core/launch"
 	"github.com/sushantpadha/crazyspotify/core/logger"
 	corelyrics "github.com/sushantpadha/crazyspotify/core/lyrics"
 	coreplayer "github.com/sushantpadha/crazyspotify/core/player"
@@ -48,7 +50,11 @@ func main() {
 		os.Exit(reexec())
 	}
 	logger.Log = zerolog.Nop()
-	if err := run(*theme, *smoke); err != nil {
+	var start launch.Request
+	if flag.Arg(0) == "play" {
+		start = cli.ParsePlay(flag.Args())
+	}
+	if err := run(*theme, *smoke, start); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
@@ -109,7 +115,7 @@ bars=$(sed -n 's/^bars *= *//p' "$2")
 exec awk -v n="${bars:-24}" 'BEGIN { srand(); for (t = 0; ; t++) { for (i = 0; i < n; i++) { v = int(8 + 6 * sin(t / 4 + i / 3) * sin(t / 9 + i / 5) + rand() * 3); if (v > 16) v = 16; if (v < 0) v = 0; printf "%d;", v } printf "\n"; fflush(); system("sleep 0.05") } }'
 `
 
-func run(theme string, smoke bool) error {
+func run(theme string, smoke bool, start launch.Request) error {
 	cfg := utils.DefaultConfig()
 	cfg.Cache.Enabled = false
 	cfg.Session.Resume = false
@@ -136,7 +142,7 @@ func run(theme string, smoke bool) error {
 		fmt.Print(ansi.Strip(frame))
 		return err
 	}
-	return app.RunDemo(p, web.Client(), lyricsProvider{}, coverProvider{})
+	return app.RunDemo(p, web.Client(), lyricsProvider{}, coverProvider{}, start)
 }
 
 // seedDaemon gives the fake daemon the liked songs and playlists.

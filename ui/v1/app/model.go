@@ -25,6 +25,7 @@ import (
 	"github.com/sushantpadha/crazyspotify/core/cache"
 	"github.com/sushantpadha/crazyspotify/core/history"
 	"github.com/sushantpadha/crazyspotify/core/hooks"
+	"github.com/sushantpadha/crazyspotify/core/launch"
 	"github.com/sushantpadha/crazyspotify/core/logger"
 	coreplayer "github.com/sushantpadha/crazyspotify/core/player"
 	"github.com/sushantpadha/crazyspotify/core/session"
@@ -176,8 +177,10 @@ func newHelpModel() help.Model {
 	return h
 }
 
-func Run() error {
+// Run starts the app, playing start if it names something.
+func Run(start launch.Request) error {
 	model := NewModel()
+	model.playAtStart(start)
 	_, err := tea.NewProgram(model).Run()
 	model.releaseImage(os.Stdout)
 	model.shutdown()

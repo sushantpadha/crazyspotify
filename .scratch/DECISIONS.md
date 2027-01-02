@@ -34,6 +34,24 @@ when a decision changes; old per-lane specs were removed after each release (see
 - Nothing is reloaded while playback is on another Spotify device, so it is never taken away.
   *(orchestrator)*
 
+## Starting from the shell
+
+- `crazyspotify play [song|album|artist|playlist] <name or link>` starts the app and plays it. The user
+  asked for songs, playlists and artists. Albums were added because album links look the same.
+  *(orchestrator)*
+- Without a kind the words name a song. A link plays what it points to, whatever the kind says.
+  *(orchestrator)*
+- Spotify's first result plays when each word typed starts a word of its title, artist or album,
+  ignoring case, punctuation and common Latin accents. Otherwise a picker opens. *(orchestrator)*
+- A playlist is looked for in the user's library first, by full name, then by the words in it. Several
+  matches open the picker. A playlist from outside the library is offered, never started. *(orchestrator)*
+- It replaces the resume. If nothing is found, the song is refused or the picker is closed, the last
+  session resumes. Music started another way meanwhile wins.
+  *(orchestrator)*
+- With no login, the login comes first and the music after it.
+- With crazyspotify already running, the command plays there through the daemon's port and exits. The
+  picker is then a numbered list in the shell. *(orchestrator)*
+
 ## Played view, runs and auto-add
 
 The goal: add a good run of songs to a playlist in a few keys, or have autoplayed songs added as
