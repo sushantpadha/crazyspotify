@@ -96,9 +96,9 @@ func TestPlayInRunning(t *testing.T) {
 		"link":         {req: launch.Request{Kind: launch.Album, URI: "spotify:album:a"}, played: "spotify:album:a", out: "Playing the linked album in"},
 		"song":         {req: launch.Request{Kind: launch.Song, Query: "track 01"}, played: "spotify:track:found01", out: "Playing Track 01 · Artist 01"},
 		"own playlist": {req: launch.Request{Kind: launch.Playlist, Query: "gym"}, played: "spotify:playlist:gym", out: "Playing Gym · 3 songs in"},
-		"picked":       {req: own, in: "2\n", term: true, played: "spotify:playlist:n2", out: "  1  Night Drive · 12 songs\n  2  Night Shift · 1 song\n"},
-		"cancelled":    {req: own, in: "\n", term: true, code: 1, out: "Which playlist?", err: "nothing played"},
-		"out of range": {req: own, in: "3\n", term: true, code: 1, out: "Which playlist?", err: "nothing played"},
+		"picked":       {req: own, in: "2\n", term: true, played: "spotify:playlist:n2", out: "Playing Night Shift", err: "  1  Night Drive · 12 songs\n  2  Night Shift · 1 song\n"},
+		"cancelled":    {req: own, in: "\n", term: true, code: 1, err: "Which playlist?"},
+		"out of range": {req: own, in: "3\n", term: true, code: 1, err: "Which playlist?"},
 		"no terminal":  {req: own, in: "1\n", code: 1, err: "  2  Night Shift · 1 song\nplay: nothing played. Use a longer name or a link"},
 	} {
 		t.Run(name, func(t *testing.T) {

@@ -213,7 +213,7 @@ func (m *Model) handlePlayTrackRequest(request common.MediaRequest) tea.Cmd {
 	m.playing = false
 	m.playbackErrors().playRequested()
 	m.reload.userPlay(m)
-	m.launching().cancel()
+	m.launching().settle(m)
 	m.mediaCenter.CloseLibrary()
 	if request.ContextName != "" {
 		m.history.SetContextName(request.ContextURI, request.ContextName)

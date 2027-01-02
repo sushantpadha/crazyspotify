@@ -1,6 +1,7 @@
 package launch
 
 import (
+	"slices"
 	"strings"
 	"unicode"
 )
@@ -38,17 +39,37 @@ func fold(s string) string {
 	return out
 }
 
-// holds reports whether text has every word of query, or all of it written
-// without the gaps ("acdc" and "AC/DC").
+// holds reports whether each word of query starts a word of text, or whether
+// query is some of its words without the gaps ("acdc" and "AC/DC").
 func holds(text, query string) bool {
-	t, q := fold(text), fold(query)
-	if strings.Contains(strings.ReplaceAll(t, " ", ""), strings.ReplaceAll(q, " ", "")) {
-		return true
+	q := fold(query)
+	if !strings.ContainsFunc(q, func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }) {
+		return strings.Contains(strings.ToLower(text), q) // an emoji, which fold drops from text
 	}
-	for _, w := range strings.Fields(q) {
-		if !strings.Contains(t, w) {
+	words := strings.Fields(fold(text))
+	return startsAll(words, strings.Fields(q)) || joins(words, strings.ReplaceAll(q, " ", ""))
+}
+
+func startsAll(words, query []string) bool {
+	for _, q := range query {
+		if !slices.ContainsFunc(words, func(w string) bool { return strings.HasPrefix(w, q) }) {
 			return false
 		}
 	}
 	return true
+}
+
+func joins(words []string, q string) bool {
+	for i := range words {
+		rest, ok := q, true
+		for _, w := range words[i:] {
+			if rest, ok = strings.CutPrefix(rest, w); !ok {
+				break
+			}
+			if rest == "" {
+				return true
+			}
+		}
+	}
+	return false
 }

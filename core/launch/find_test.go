@@ -138,6 +138,8 @@ func TestHolds(t *testing.T) {
 		{"AC/DC", "acdc", true}, {"AC/DC", "ac dc", true}, {"Don't Stop Me Now", "dont stop", true},
 		{"Sigur Rós", "sigur ros", true}, {"Sigur Ro\u0301s", "sigur ros", true},
 		{"तुम ही हो", "तुम ही", true}, {"Workout", "work", true},
+		{"The Attic", "heat", false}, {"Party", "art", false}, {"The AC/DC Mix", "acdc", true}, {"AC/DC", "acd", false},
+		{"🔥 Gym", "🔥", true},
 		{"Karma Police", "karma chameleon", false}, {"Gym", "🔥", false},
 	} {
 		if got := holds(tc.text, tc.query); got != tc.want {

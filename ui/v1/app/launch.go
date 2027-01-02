@@ -31,7 +31,8 @@ type launchFeature struct {
 	noFeature
 	req   launch.Request
 	state launchState
-	name  string // what was sent, for its error message
+	name  string         // what was sent, for its error message
+	found *launch.Result // a choice that waits for the keyboard to be free
 }
 
 type launchFoundMsg struct {
@@ -55,14 +56,43 @@ func (m *Model) playAtStart(req launch.Request) {
 	}
 }
 
-// holdsResume reports whether the last session must wait for the lookup.
-func (f *launchFeature) holdsResume() bool {
-	return f.state == launchWaiting || f.state == launchFinding || f.state == launchChoosing
+// holdsResume reports whether the last session must wait for the outcome.
+func (f *launchFeature) holdsResume() bool { return f.state != launchDone }
+
+// settle ends the request because something plays: what it asked for, or what
+// the user started meanwhile, which wins. The last session is dropped, so a
+// daemon restart does not bring it back.
+func (f *launchFeature) settle(m *Model) {
+	if f.state == launchDone {
+		return
+	}
+	if m.overlayOpen(launchOverlayID) {
+		m.closeOverlay()
+	}
+	f.state, f.found = launchDone, nil
+	m.session.TakeResume()
 }
 
-// cancel runs when a play request starts. The user's own pick wins over a
-// lookup that is still going.
-func (f *launchFeature) cancel() { f.state = launchDone }
+// event settles the request when music starts some other way, from a phone or
+// from a second `crazyspotify play`.
+func (f *launchFeature) event(m *Model, ev models.PlayerEvent) tea.Cmd {
+	if ev.Type == models.EventTypePlaying && f.state != launchWaiting {
+		f.settle(m)
+	}
+	return nil
+}
+
+// tick opens a picker that was held back, and gives up on one that another
+// overlay replaced.
+func (f *launchFeature) tick(m *Model) tea.Cmd {
+	switch {
+	case f.found != nil:
+		f.choose(m, *f.found)
+	case f.state == launchChoosing && !m.overlayOpen(launchOverlayID):
+		return f.giveUp(m, "")
+	}
+	return nil
+}
 
 func (f *launchFeature) ready(m *Model) tea.Cmd {
 	if f.state != launchWaiting { // a restarted daemon is ready again
@@ -124,21 +154,28 @@ func (f *launchFeature) msg(m *Model, msg tea.Msg) (tea.Cmd, bool) {
 		}
 		return f.giveUp(m, ""), true
 	case playTrackOkMsg:
-		f.cancel()
-	case playTrackErrMsg: // update.go tells the panel, which may be closed
-		if f.state == launchStarting {
-			f.cancel()
-			m.playerReady = true // it is; only this request failed
-			m.updatePlayerStatus()
-			m.showError("Couldn't play " + f.name)
-		}
+		f.settle(m)
 	}
 	return nil, false
 }
 
+// refused runs when the daemon turns a play request down.
+func (f *launchFeature) refused(m *Model) tea.Cmd {
+	if f.state != launchStarting {
+		return nil
+	}
+	m.playerReady = true // it is; only this request failed
+	m.updatePlayerStatus()
+	return f.giveUp(m, "Couldn't play "+f.name)
+}
+
 func (f *launchFeature) choose(m *Model, res launch.Result) {
-	f.state = launchChoosing
-	m.mediaCenter.ResetDisplay()
+	if m.overlay != nil || m.textInputFocused() { // the user's keys are going there
+		f.found = &res
+		return
+	}
+	f.state, f.found = launchChoosing, nil
+	m.restoreDisplay()
 	rows := make([]overlay.Row, len(res.Choices))
 	for i, it := range res.Choices {
 		rows[i] = overlay.Row{ID: it.URI, Label: it.String(), Data: it}
@@ -150,10 +187,10 @@ func (f *launchFeature) choose(m *Model, res launch.Result) {
 }
 
 func (f *launchFeature) play(m *Model, it launch.Item) tea.Cmd {
-	m.session.TakeResume() // the old song must not come back after a daemon restart
 	if f.req.URI == "" && models.IsReplayableContext(it.URI) {
 		m.history.SetContextName(it.URI, it.Name)
 	}
+	f.state = launchDone // so that the request does not settle itself
 	cmd := m.handlePlayTrackRequest(common.MediaRequest{Kind: common.PlayTrack, EntityURI: it.URI})
 	f.state, f.name = launchStarting, it.Name
 	return cmd
@@ -161,8 +198,8 @@ func (f *launchFeature) play(m *Model, it launch.Item) tea.Cmd {
 
 // giveUp starts the app as it would have been without the request.
 func (f *launchFeature) giveUp(m *Model, why string) tea.Cmd {
-	f.cancel()
-	m.mediaCenter.ResetDisplay()
+	f.state, f.found = launchDone, nil
+	m.restoreDisplay()
 	if why != "" {
 		m.holdError(why)
 	}

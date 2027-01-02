@@ -100,7 +100,7 @@ crazyspotify play album ok computer
 crazyspotify play "https://open.spotify.com/playlist/..."
 ```
 
-Spotify's best match plays if it contains every word you typed. Otherwise, or when several of your
+Spotify's best match plays if it contains the words you typed. Otherwise, or when several of your
 playlists match, a list opens and `enter` plays the selected row. If nothing matches, the app says so
 and your last session resumes as usual. Quote links, because a shell reads `?` and `&`. A song whose
 title starts with "artist", "album", "playlist" or "song" needs `play song` in front.

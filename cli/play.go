@@ -127,13 +127,11 @@ func find(env playEnv, req launch.Request) (launch.Item, error) {
 	return pick(env, res)
 }
 
-// pick asks which of several matches to play. Without a terminal it only lists
-// them, and a longer name or a link settles it.
+// pick asks which of several matches to play, on stderr so that the question is
+// seen when stdout is redirected. Without a terminal it only lists them, and a
+// longer name or a link settles it.
 func pick(env playEnv, res launch.Result) (launch.Item, error) {
-	w := env.out
-	if !env.isTerminal() {
-		w = env.err
-	}
+	w := env.err
 	fmt.Fprintln(w, res.Question)
 	for i, it := range res.Choices {
 		fmt.Fprintf(w, "%3d  %s\n", i+1, clean(it.String()))

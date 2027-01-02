@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/sushantpadha/crazyspotify/core/launch"
+	"github.com/sushantpadha/crazyspotify/core/ticker"
 	"github.com/sushantpadha/crazyspotify/librespot/models"
 	"github.com/sushantpadha/crazyspotify/ui/v1/common"
 )
@@ -111,6 +112,55 @@ func TestLaunchPlayRefused(t *testing.T) {
 		h.daemon.SetStatus("/player/play", http.StatusNotFound)
 	})
 	wantErrNotice(t, h, "Couldn't play Gym")
+	assertRequests(t, "startup requests", playerRequests(h.startup), []string{playBody("spotify:playlist:gym"), resumeRequest})
+}
+
+// A song started on a phone, or by a second `crazyspotify play`, ends the
+// lookup and closes the picker, and the song stays on display.
+func TestLaunchLosesToMusicStartedElsewhere(t *testing.T) {
+	for _, state := range []launchState{launchFinding, launchChoosing} {
+		h := launchHarness(t, launch.Request{Kind: launch.Playlist, Query: "night"}, nil)
+		if state == launchFinding {
+			h.m.closeOverlay()
+			h.m.launching().state = state
+		}
+		h.Emit(trackMeta("spotify:track:phone", "Phone Song", ""))
+		h.Emit(playingEvent)
+		h.Send(launchFoundMsg{res: launch.Result{Play: &launch.Item{URI: "spotify:track:late"}}})
+		h.Send(playerReadyMsg{gen: h.m.startup.Gen()})
+		assertRequests(t, "requests", playerRequests(h.daemon.Requests()), nil)
+		if v := h.View(); h.m.overlay != nil || !strings.Contains(v, "Phone Song") {
+			t.Errorf("state %d: picker still open or song hidden:\n%s", state, v)
+		}
+	}
+}
+
+// The picker does not take the keyboard from something the user is typing in,
+// and one that another overlay replaced counts as closed.
+func TestLaunchPickerWaitsForTheKeyboard(t *testing.T) {
+	h := launchHarness(t, launch.Request{Kind: launch.Playlist, Query: "night"}, nil)
+	f := h.m.launching()
+	res := launch.Result{Question: "Which?", Choices: []launch.Item{{URI: "spotify:playlist:a", Name: "A"}}}
+	h.m.closeOverlay()
+	f.state = launchFinding
+	h.Key(",")
+	h.Send(launchFoundMsg{res: res})
+	h.Send(ticker.TickMsg{})
+	if h.m.overlayOpen(launchOverlayID) {
+		t.Fatal("picker replaced the settings menu")
+	}
+	h.Key("esc")
+	h.Send(ticker.TickMsg{})
+	if !h.m.overlayOpen(launchOverlayID) {
+		t.Fatal("picker not opened once the menu closed")
+	}
+	h.Key("esc")
+
+	f.state = launchChoosing
+	h.Send(ticker.TickMsg{})
+	if f.state != launchDone {
+		t.Fatal("replaced picker still counts as open")
+	}
 }
 
 // A song picked by hand while the lookup runs is not replaced by its answer.
