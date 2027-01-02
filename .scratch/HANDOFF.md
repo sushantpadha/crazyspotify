@@ -9,27 +9,14 @@ You are the orchestrator. The user decides features and UX only. You own everyth
 
 ## State (2026-12-24)
 
-- **v0.3.0 is released** from `3eef626`, with the daemon tag `v0.8.0-crazyspotify.3` (`1addeee`).
-- `next` is ahead of `main` by post-release fixes (CHANGELOG "Unreleased") and docs. The website's new
-  favicon shows once `main` has it.
-- Merged branches were deleted, here and on `origin`. Local tags now match `origin`, and `upstream` is set
-  to fetch no tags.
-- Open issues: #47 autoplay repeats (needs a daemon tag and
-  the manifest pin), #4 port back (parked), #51 maintenance and retro, #52 road to v0.3.1,
-  #43 (skins), #53 and #54 are done and on `next`. #44, #45, #46 and #49 (error messages only) are on `next` and closed.
-- The maintainer reports album art works (#50, closed).
-
-- **Daemon**: `lazyspotify-queue` is at `1f434c8` on the fork. It holds upstream v0.10.8.1 and #47, and is
-  not tagged. The app still pins `v0.8.0-crazyspotify.3`. `make qa-live` passed on it (all 7 scenarios).
-
-- **v0.3.1 is ready to merge** from `lane/release-031`. The maintainer passed all release playtests.
-  The release review fixes are in `1b41e9f`.
+- [v0.3.1](https://github.com/sushantpadha/crazyspotify/releases/tag/v0.3.1) shipped from `c541c67`.
+  Both Ubuntu packages passed install and smoke tests. GitHub Pages deployed the docs from the same commit.
+- The release pins daemon tag `v0.10.8-crazyspotify.1` at `1f434c8`. All seven live scenarios passed on that daemon.
+- The maintainer passed the release playtests. Issues #47 and #52 are closed.
 
 ## Next steps
 
-Obtain the maintainer's explicit yes for v0.3.1. Tag the pinned daemon with
-`.agents/memory/local/tag-daemon-v0.3.1.sh`, then merge `lane/release-031` into `next` and `main`
-and push both. Run `scripts/ship.sh --release-dry`, then `scripts/ship.sh --release`.
+#51 tracks maintenance and retro. #4 remains parked.
 
 ## Orchestrator rules
 

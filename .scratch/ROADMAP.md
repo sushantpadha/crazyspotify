@@ -27,7 +27,7 @@ Codebase questions never go to the user.
 
 ## Lane status
 
-All lanes are done and on `main`. v0.1.0 was released on 2026-12-12, v0.2.0 on 2026-12-17, v0.3.0 on 2026-12-24.
+All lanes are done and on `main`. v0.1.0 was released on 2026-12-12, v0.2.0 on 2026-12-17, and v0.3.0 and v0.3.1 on 2026-12-24.
 
 | Lane | Slug | What shipped |
 |---|---|---|
@@ -56,7 +56,7 @@ For v0.3.1 (issue #52):
 
 | Lane | Slug | Tickets, in order | Can run in parallel | Status |
 |---|---|---|---|---|
-| S Skins | `skins` | #55, #56, #57, #58, #59 | #56, #57 and #58 after #55; #59 last | on `next` |
+| S Skins | `skins` | #55, #56, #57, #58, #59 | #56, #57 and #58 after #55; #59 last | released |
 
 #14 closed with #27 and #28.
 
