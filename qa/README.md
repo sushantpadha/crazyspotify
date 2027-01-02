@@ -33,7 +33,7 @@ scenario, then one `qa-judge` process over all of them. Output goes to `qa/resul
 Check every key against `ui/v1/common/keys.go` and the README tables. Name snapshots in the steps
 and cite them in checks and rubric items. Keep rubric items to 3 to 6 and subjective. Use only
 strings the demo library has (`Paper Compass`, `Late Night Compile`, `The Lantern Ledger`).
-Settings are changed through the Settings menu (`,`), since the demo takes only `--theme`.
+Settings are changed through the Settings menu (`,`), since the demo takes only `--theme` and `play ...`.
 
 ## Limits
 

@@ -2,6 +2,12 @@
 
 All notable changes to crazyspotify. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- `crazyspotify play` starts the app with a song, album, artist or playlist, by name or by Spotify link. If crazyspotify is already running, it plays there.
+
 ## [0.3.1] - 2026-12-24
 
 This release bundles the daemon tag `v0.10.8-crazyspotify.1`.

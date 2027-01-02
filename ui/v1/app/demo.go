@@ -9,6 +9,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/sushantpadha/crazyspotify/core/cache"
+	"github.com/sushantpadha/crazyspotify/core/launch"
 	corelyrics "github.com/sushantpadha/crazyspotify/core/lyrics"
 	coreplayer "github.com/sushantpadha/crazyspotify/core/player"
 	"github.com/sushantpadha/crazyspotify/core/ticker"
@@ -30,7 +31,7 @@ func (d demoModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 // RunDemo runs the real UI on injected clients, with no daemon, login or network.
 // Only cmd/crazyspotify-demo calls it. A nil lyrics keeps the configured provider.
 // covers stands in for the cover fetcher and is required.
-func RunDemo(p *coreplayer.Player, api *spotify.SpotifyClient, lyrics corelyrics.Provider, covers ArtFetcher) error {
+func RunDemo(p *coreplayer.Player, api *spotify.SpotifyClient, lyrics corelyrics.Provider, covers ArtFetcher, start launch.Request) error {
 	if lyrics != nil {
 		newLyricsProvider = func() corelyrics.Provider { return lyrics }
 	}
@@ -38,6 +39,7 @@ func RunDemo(p *coreplayer.Player, api *spotify.SpotifyClient, lyrics corelyrics
 	m := NewModel()
 	m.player = p
 	m.spotifyClient = cache.New(api, func() time.Time { return m.now() })
+	m.playAtStart(start)
 	_, err := tea.NewProgram(demoModel{m}).Run()
 	m.releaseImage(os.Stdout)
 	m.shutdown()

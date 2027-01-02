@@ -96,6 +96,10 @@ Not worth a ticket yet.
 15. `crazyspotify skin export <name>`, then import the file on another computer. Link a skin file from a
     dotfiles folder and check that `skin list` says `(linked)`.
 
+16. `crazyspotify play` (branch `t/play-from-shell`, not released): with the app closed, `play karma police`,
+    `play artist radiohead` and `play playlist <part of a name>`. Then the same with the app open in another
+    terminal. Only a real account can confirm that the daemon plays an artist.
+
 ## Loose ends the user owns
 
 - Delete the retired GitHub fork `sushantpadha/lazyspotify` (needs

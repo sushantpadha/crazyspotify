@@ -36,6 +36,7 @@ ship our own fork of it, [sushantpadha/go-librespot](https://github.com/sushantp
 What it does:
 
 - Browse your playlists, albums, liked songs and followed artists, and search all of Spotify.
+- Start from the shell with a song, album, artist or playlist.
 - Filter any list as you type.
 - Queue songs, like them, and add them to playlists.
 - Create, rename, reorder and delete playlists, and remove songs from them.
@@ -87,6 +88,22 @@ song or remove one.
 ![Search results](docs/assets/screens/search.png)
 
 ![Filtering a playlist](docs/assets/screens/filter.png)
+
+**Start with something.** `crazyspotify play` opens the app and plays what you name. If crazyspotify is
+already running, the music plays there and no second window opens.
+
+```sh
+crazyspotify play karma police              # a song; the word "song" is optional
+crazyspotify play artist radiohead
+crazyspotify play playlist late night       # your own playlists first
+crazyspotify play album ok computer
+crazyspotify play "https://open.spotify.com/playlist/..."
+```
+
+Spotify's best match plays if it contains every word you typed. Otherwise, or when several of your
+playlists match, a list opens and `enter` plays the selected row. If nothing matches, the app says so
+and your last session resumes as usual. Quote links, because a shell reads `?` and `&`. A song whose
+title starts with "artist", "album", "playlist" or "song" needs `play song` in front.
 
 **Pick up where you left off.** The Recent tab lists what you played lately. `R` switches it
 between songs, playlists or albums, and Played. Played lists every play, newest first, repeats
